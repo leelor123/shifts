@@ -63,9 +63,11 @@ T.test('the targets the user was given (30 Nov 2026), kind by kind', () => {
   T.ok(doAction.includes("action === 'summary' && App.actions['go-summary']"), 'the summary opens the period\'s summary');
   T.ok(doAction.includes("action === 'notes' && App.actions.insights"), 'the group of notifications: the list');
   T.ok(/action === 'running'[\s\S]{0,300}timer-card[\s\S]{0,300}scrollIntoView/.test(doAction), 'the running shift: its card in view');
-  // the list's kinds: the list opened on that one, in view, marked a moment, read; it waits a little for the record
-  T.ok(openNote.includes('App.actions.insights(has ? rec.key : null)') && openNote.includes('++n > 12'), 'opened on it, after waiting a little for it');
+  // the list's kinds: the list opened on that one, in view, marked a moment, read. A record not here yet never holds the
+  // list back (seen on the phone, 30 Nov 2026: 3.7 s of nothing): it opens at once and goes to the row when it comes
+  T.ok(openNote.includes('later(() => App.actions.insights(rec.key))') && !/setTimeout\(open, 250\)|\+\+n > 12\) App\.actions\.insights/.test(openNote), 'the list at once, on it');
   const li = ins.slice(ins.indexOf('App.actions.insights = (focus)'), ins.indexOf('App.openNote = function'));
+  T.ok(/if \(rec\) toRow\(rec, true\); else if \(focus\) awaitRec\(\);/.test(li) && /sheetEl\.isConnected/.test(li) && /redraw\(\); toRow\(r, false\)/.test(li), 'a record that comes later: its row then, while the list is open');
   T.ok(li.includes("n.id === focusId ? ' nt-focus'") && li.includes('sb.scrollTop = ') && li.includes('read: true'), 'its row: tinted, in view, read');
   T.ok(/\.card-link\.nt-focus::before \{[^}]*opacity: 0; animation: nt-focus/.test(read('src/styles.css')), 'a calm tint that fades');
 });

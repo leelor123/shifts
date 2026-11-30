@@ -9,14 +9,38 @@
   const { icon, esc } = UI;
   const CATS = [['all', 'הכול'], ['summary', 'סיכומים'], ['money', 'שיאים ויעדים'], ['reminder', 'תזכורות']];
 
-  /** The list of notifications; focus (a record's key or id): opened on that one, in view, marked a moment, read. */
+  /** The list of notifications; focus (a record's key or id): opened on that one, in view, marked a moment, read.
+   *  A record not here yet (a cold start, before the account's sync) never holds the list back: it opens at once and
+   *  goes to that row when the record comes, within a few seconds (seen on the phone, 30 Nov 2026: 3.7 s of nothing). */
   App.actions.insights = (focus) => {
     let cat = 'all';
     let sheetEl = null;
-    const rec = focus ? S.notifications.find((x) => x.key === focus || x.id === focus) : null;
+    const find = () => (focus ? S.notifications.find((x) => x.key === focus || x.id === focus) : null);
+    const rec = find();
     // kept in the rows while it fades, so a redraw (marked read, a new one) never cuts the tint off
     let focusId = rec ? rec.id : '';
     if (focusId) setTimeout(() => { focusId = ''; }, 2600);
+    /** That row in the middle of the list (instant: before the sheet rises; else a short scroll), and read. */
+    const toRow = (r, instant) => {
+      const row = [...sheetEl.querySelectorAll('[data-n]')].find((x) => x.dataset.n === r.id);
+      if (!row) return;
+      const sb = sheetEl.querySelector('.sh-body');
+      const top = Math.max(0, row.getBoundingClientRect().top - sb.getBoundingClientRect().top + sb.scrollTop - (sb.clientHeight - row.offsetHeight) / 2);
+      if (instant || matchMedia('(prefers-reduced-motion: reduce)').matches) sb.scrollTop = top; else sb.scrollTo({ top, behavior: 'smooth' });
+      if (!r.read) Store.put('notifications', Object.assign({}, r, { read: true })).catch(() => {});
+    };
+    // not here yet: looked for while the list is open, a quarter second apart, for three seconds
+    const awaitRec = () => {
+      let n = 0;
+      const look = () => {
+        if (!sheetEl || !sheetEl.isConnected || ++n > 12) return;
+        const r = find();
+        if (!r) { setTimeout(look, 250); return; }
+        focusId = r.id; setTimeout(() => { focusId = ''; }, 2600);
+        redraw(); toRow(r, false);
+      };
+      setTimeout(look, 250);
+    };
     const body = () => {
       const live = App.insights ? App.insights.live : [];
       const list = S.notifications.filter((n) => cat === 'all' || n.cat === cat).sort((a, b) => b.createdAt - a.createdAt);
@@ -36,12 +60,7 @@
       onMount: (el) => {
         sheetEl = el;
         // opened from that notification: its row in the middle of the list before the sheet rises (no jump after)
-        const row = rec ? [...el.querySelectorAll('[data-n]')].find((x) => x.dataset.n === rec.id) : null;
-        if (row) {
-          const sb = el.querySelector('.sh-body');
-          sb.scrollTop = Math.max(0, row.getBoundingClientRect().top - sb.getBoundingClientRect().top + sb.scrollTop - (sb.clientHeight - row.offsetHeight) / 2);
-          if (!rec.read) Store.put('notifications', Object.assign({}, rec, { read: true })).catch(() => {});
-        }
+        if (rec) toRow(rec, true); else if (focus) awaitRec();
         el.addEventListener('click', async (e) => {
           const c = e.target.closest('[data-cat]');
           if (c) { cat = c.dataset.cat; redraw(); return; }
@@ -84,15 +103,8 @@
     }
     else if (rec.type === 'monthly' && App.recap && data.pk) later(() => App.recap.open(data.pk));
     // a summary, a record, a goal: the list, where it is explained, opened on that one. A cold start may come before
-    // the record (it comes with the account's sync): it waits for it a little, else the list as it is
-    else if (!inList) later(() => {
-      let n = 0;
-      const open = () => {
-        const has = S.notifications.some((x) => x.key === rec.key || x.id === rec.key);
-        if (has || ++n > 12) App.actions.insights(has ? rec.key : null); else setTimeout(open, 250);
-      };
-      open();
-    });
+    // the record (it comes with the account's sync): the list opens at once and goes to it when it comes
+    else if (!inList) later(() => App.actions.insights(rec.key));
     // read: the record (when the app has it already) is marked as such
     const known = S.notifications.find((x) => x.key === rec.key || x.id === rec.key);
     if (!inList && known && !known.read) Store.put('notifications', Object.assign({}, known, { read: true })).catch(() => {});
