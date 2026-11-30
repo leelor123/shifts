@@ -357,7 +357,6 @@
   "where": [
    "app/app.js:693",
    "app/app.js:1338",
-   "app/nfc.js:46",
    "app/run-note.js:109"
   ]
  },
@@ -591,7 +590,6 @@
   "kind": "lit",
   "where": [
    "app/app.js:1337",
-   "app/nfc.js:38",
    "manifest",
    "manifest"
   ]
@@ -3002,28 +3000,28 @@
   "key": "צריך להתחבר עם חשבון Google",
   "kind": "lit",
   "where": [
-   "app/invite.js:57"
+   "app/invite.js:69"
   ]
  },
  {
   "key": "לא הצלחנו ליצור קישור",
   "kind": "lit",
   "where": [
-   "app/invite.js:59"
+   "app/invite.js:71"
   ]
  },
  {
   "key": "שעתי מחשבת לי את השכר לפי החוק: שבתות, שעות נוספות והכול. מצטרפים עם הקישור שלי ומקבלים חודש Shaati Plus במתנה 🎁",
   "kind": "lit",
   "where": [
-   "app/invite.js:60"
+   "app/invite.js:72"
   ]
  },
  {
   "key": "הקישור הועתק. אפשר להדביק בוואטסאפ 💚",
   "kind": "lit",
   "where": [
-   "app/invite.js:61",
+   "app/invite.js:73",
    "app/views-friends.js:178",
    "app/views-support.js:327"
   ]
@@ -3032,21 +3030,21 @@
   "key": "חבר/ה הצטרף/ה בזכותך: עוד חודש Plus במתנה 🎁",
   "kind": "lit",
   "where": [
-   "app/invite.js:81"
+   "app/invite.js:93"
   ]
  },
  {
   "key": "{0} חברים הצטרפו בזכותך: עוד חודשי Plus במתנה 🎁",
   "kind": "tpl",
   "where": [
-   "app/invite.js:81"
+   "app/invite.js:93"
   ]
  },
  {
   "key": "קיבלת חודש Shaati Plus במתנה 🎁",
   "kind": "lit",
   "where": [
-   "app/invite.js:111"
+   "app/invite.js:123"
   ]
  },
  {
@@ -3055,6 +3053,20 @@
   "where": [
    "app/mascot-voice.js:516",
    "app/views-settings.js:882"
+  ]
+ },
+ {
+  "key": "להתחיל משמרת?",
+  "kind": "lit",
+  "where": [
+   "app/nfc.js:38"
+  ]
+ },
+ {
+  "key": "לסיים משמרת?",
+  "kind": "lit",
+  "where": [
+   "app/nfc.js:46"
   ]
  },
  {
@@ -5424,7 +5436,7 @@
    "app/views-guide.js:24",
    "app/views-home.js:316",
    "app/views-shift.js:39",
-   "core/noteplan.js:306"
+   "core/noteplan.js:307"
   ]
  },
  {
@@ -6143,28 +6155,28 @@
   "key": "הקובץ אינו גיבוי של האפליקציה",
   "kind": "lit",
   "where": [
-   "app/store.js:962"
+   "app/store.js:971"
   ]
  },
  {
   "key": "הגיבוי נוצר בגרסה חדשה יותר של האפליקציה. עדכן קודם את האפליקציה.",
   "kind": "lit",
   "where": [
-   "app/store.js:963"
+   "app/store.js:972"
   ]
  },
  {
   "key": "הקובץ פגום ואי אפשר לשחזר ממנו. הנתונים בטלפון לא השתנו.",
   "kind": "lit",
   "where": [
-   "app/store.js:979"
+   "app/store.js:988"
   ]
  },
  {
   "key": "העבודה שלי",
   "kind": "lit",
   "where": [
-   "app/store.js:1015",
+   "app/store.js:1032",
    "app/views-onboarding.js:147",
    "app/views-onboarding.js:148",
    "app/views-onboarding.js:153",
@@ -6177,7 +6189,7 @@
   "key": "העותק הזה כבר לא שמור בטלפון.",
   "kind": "lit",
   "where": [
-   "app/store.js:1106"
+   "app/store.js:1123"
   ]
  },
  {
@@ -6296,7 +6308,7 @@
   "where": [
    "app/views-admin.js:15",
    "core/insights.js:28",
-   "core/noteplan.js:303"
+   "core/noteplan.js:304"
   ]
  },
  {
@@ -9091,7 +9103,7 @@
   ]
  },
  {
-  "key": "לחיצה על התראה פותחת את מה שההתראה מדברת עליו: התראת ההגעה לעבודה פותחת את השאלה על תחילת המשמרת, התראת משמרת שרצה פותחת את המשמרת, ותזכורת התלוש פותחת את בדיקת התלוש. כשהאפליקציה כבר פתוחה, היא נפתחת שם בלי להיטען מחדש.",
+  "key": "לחיצה על התראה פותחת את מה שההתראה מדברת עליו: התראת ההגעה לעבודה פותחת את השאלה על תחילת המשמרת, התראת משמרת שרצה פותחת את המשמרת, ותזכורת התלוש פותחת את בדיקת התלוש. כשהאפליקציה כבר פתוחה, היא נפתחת שם בלי להיטען מחדש. כשנוגעים במדבקת NFC, האפליקציה שואלת לפני שהיא מתחילה או מסיימת משמרת.",
   "kind": "lit",
   "where": [
    "app/views-guide.js:237"
@@ -10919,70 +10931,70 @@
   "key": "<div class=\"chips\">{0}</div>\n        {1}\n        <div class=\"row-flex small\" style=\"margin:4px 4px 8px\"><span>{2} התראות{3}</span><span class=\"spacer\"></span>{4}<button class=\"btn text sm\" data-settings>{5} הגדרות</button></div>\n        {6}\n        <div class=\"tiny muted\" style=\"margin:10px 4px\">התראות פוש: {7} · לכל היותר התראת חריגה אחת ביום; תזכורות קריטיות בנפרד.</div>",
   "kind": "tpl",
   "where": [
-   "app/views-insights.js:21"
+   "app/views-insights.js:26"
   ]
  },
  {
   "key": " · {0} חדשות",
   "kind": "tpl",
   "where": [
-   "app/views-insights.js:23"
+   "app/views-insights.js:28"
   ]
  },
  {
   "key": "<button class=\"btn text sm\" data-readall>סמן הכול כנקרא</button>",
   "kind": "lit",
   "where": [
-   "app/views-insights.js:23"
+   "app/views-insights.js:28"
   ]
  },
  {
   "key": "אין התראות",
   "kind": "lit",
   "where": [
-   "app/views-insights.js:25"
+   "app/views-insights.js:30"
   ]
  },
  {
   "key": "כאן יופיעו הסיכום השבועי והחודשי, שיאים ויעדים, ותזכורות חשובות בלבד.",
   "kind": "lit",
   "where": [
-   "app/views-insights.js:25"
+   "app/views-insights.js:30"
   ]
  },
  {
   "key": "מופעלות",
   "kind": "lit",
   "where": [
-   "app/views-insights.js:26"
+   "app/views-insights.js:31"
   ]
  },
  {
   "key": "חסומות בדפדפן",
   "kind": "lit",
   "where": [
-   "app/views-insights.js:26"
+   "app/views-insights.js:31"
   ]
  },
  {
   "key": "לא אושרו עדיין",
   "kind": "lit",
   "where": [
-   "app/views-insights.js:26"
+   "app/views-insights.js:31"
   ]
  },
  {
   "key": "לא נתמכות",
   "kind": "lit",
   "where": [
-   "app/views-insights.js:26"
+   "app/views-insights.js:31"
   ]
  },
  {
   "key": "התראות ותובנות",
   "kind": "lit",
   "where": [
-   "app/views-insights.js:30",
+   "app/views-insights.js:35",
    "app/views-settings.js:146"
   ]
  },
@@ -10990,7 +11002,7 @@
   "key": "השבוע \u2066{0}⁠–⁠{1}\u2069",
   "kind": "tpl",
   "where": [
-   "app/views-insights.js:86"
+   "app/views-insights.js:107"
   ]
  },
  {
@@ -13759,7 +13771,7 @@
   "where": [
    "app/views-payslip.js:1207",
    "app/views-payslip.js:1211",
-   "core/noteplan.js:321"
+   "core/noteplan.js:322"
   ]
  },
  {
@@ -19497,7 +19509,7 @@
   "where": [
    "app/views-settings.js:790",
    "core/insights.js:40",
-   "core/noteplan.js:296"
+   "core/noteplan.js:297"
   ]
  },
  {
@@ -19520,7 +19532,7 @@
   "where": [
    "app/views-settings.js:793",
    "core/insights.js:29",
-   "core/noteplan.js:301"
+   "core/noteplan.js:302"
   ]
  },
  {
@@ -19536,7 +19548,7 @@
   "where": [
    "app/views-settings.js:793",
    "core/insights.js:42",
-   "core/noteplan.js:314"
+   "core/noteplan.js:315"
   ]
  },
  {
@@ -24597,7 +24609,7 @@
   "kind": "lit",
   "where": [
    "core/insights.js:38",
-   "core/noteplan.js:311"
+   "core/noteplan.js:312"
   ]
  },
  {
@@ -26102,106 +26114,106 @@
   "key": "לפחות 2 תווים",
   "kind": "lit",
   "where": [
-   "core/leaderboard.js:144"
+   "core/leaderboard.js:149"
   ]
  },
  {
   "key": "עד 16 תווים",
   "kind": "lit",
   "where": [
-   "core/leaderboard.js:145"
+   "core/leaderboard.js:150"
   ]
  },
  {
   "key": "רק אותיות, מספרים ורווחים",
   "kind": "lit",
   "where": [
-   "core/leaderboard.js:146"
+   "core/leaderboard.js:151"
   ]
  },
  {
   "key": "כל האותיות מאותה שפה",
   "kind": "lit",
   "where": [
-   "core/leaderboard.js:147"
+   "core/leaderboard.js:152"
   ]
  },
  {
   "key": "בלי מספרים ארוכים (כמו מספר טלפון)",
   "kind": "lit",
   "where": [
-   "core/leaderboard.js:148"
+   "core/leaderboard.js:153"
   ]
  },
  {
   "key": "צריך לפחות אות אחת",
   "kind": "lit",
   "where": [
-   "core/leaderboard.js:149"
+   "core/leaderboard.js:154"
   ]
  },
  {
   "key": "השם הזה לא מתאים לטבלה",
   "kind": "lit",
   "where": [
-   "core/leaderboard.js:153",
-   "core/leaderboard.js:154"
+   "core/leaderboard.js:158",
+   "core/leaderboard.js:159"
   ]
  },
  {
   "key": "כינוי שנראה כמו צוות האפליקציה שמור",
   "kind": "lit",
   "where": [
-   "core/leaderboard.js:156"
+   "core/leaderboard.js:161"
   ]
  },
  {
   "key": "מתאפס בעוד {0} שעות",
   "kind": "tpl",
   "where": [
-   "core/leaderboard.js:177"
+   "core/leaderboard.js:182"
   ]
  },
  {
   "key": "מתאפס בעוד {0} דקות",
   "kind": "tpl",
   "where": [
-   "core/leaderboard.js:177"
+   "core/leaderboard.js:182"
   ]
  },
  {
   "key": "מתאפס מחר (יום ראשון)",
   "kind": "lit",
   "where": [
-   "core/leaderboard.js:179"
+   "core/leaderboard.js:184"
   ]
  },
  {
   "key": "מתאפס בעוד {0} ימים",
   "kind": "tpl",
   "where": [
-   "core/leaderboard.js:179"
+   "core/leaderboard.js:184"
   ]
  },
  {
   "key": "מתאפס ב-{0}",
   "kind": "tpl",
   "where": [
-   "core/leaderboard.js:180"
+   "core/leaderboard.js:185"
   ]
  },
  {
   "key": "מתאפס ב-{0} {1}",
   "kind": "tpl",
   "where": [
-   "core/leaderboard.js:181"
+   "core/leaderboard.js:186"
   ]
  },
  {
   "key": "השיאים של כל הזמנים",
   "kind": "lit",
   "where": [
-   "core/leaderboard.js:182"
+   "core/leaderboard.js:187"
   ]
  },
  {
@@ -26619,77 +26631,77 @@
   "key": "לכל הזכויות",
   "kind": "lit",
   "where": [
-   "core/noteplan.js:291"
+   "core/noteplan.js:292"
   ]
  },
  {
   "key": "השבוע שלך: {0} ברוטו",
   "kind": "tpl",
   "where": [
-   "core/noteplan.js:295"
+   "core/noteplan.js:296"
   ]
  },
  {
   "key": "סיכום חודשי",
   "kind": "lit",
   "where": [
-   "core/noteplan.js:298"
+   "core/noteplan.js:299"
   ]
  },
  {
   "key": "לסיפור של החודש",
   "kind": "lit",
   "where": [
-   "core/noteplan.js:299"
+   "core/noteplan.js:300"
   ]
  },
  {
   "key": "יום משכורת! 💸",
   "kind": "lit",
   "where": [
-   "core/noteplan.js:305"
+   "core/noteplan.js:306"
   ]
  },
  {
   "key": "לבדוק את התלוש",
   "kind": "lit",
   "where": [
-   "core/noteplan.js:307"
+   "core/noteplan.js:308"
   ]
  },
  {
   "key": "הנתונים שלך שמורים רק בטלפון",
   "kind": "lit",
   "where": [
-   "core/noteplan.js:309"
+   "core/noteplan.js:310"
   ]
  },
  {
   "key": " גיבוי לוקח פחות מדקה.",
   "kind": "lit",
   "where": [
-   "core/noteplan.js:310"
+   "core/noteplan.js:311"
   ]
  },
  {
   "key": "לגבות עכשיו",
   "kind": "lit",
   "where": [
-   "core/noteplan.js:312"
+   "core/noteplan.js:313"
   ]
  },
  {
   "key": "כסף שמגיע לך",
   "kind": "lit",
   "where": [
-   "core/noteplan.js:316"
+   "core/noteplan.js:317"
   ]
  },
  {
   "key": "לחצו כדי לראות בשעתי",
   "kind": "lit",
   "where": [
-   "core/noteplan.js:321"
+   "core/noteplan.js:322"
   ]
  },
  {

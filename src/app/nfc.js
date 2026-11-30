@@ -3,7 +3,7 @@
  * Android and the Android app); a touch of the phone on it then opens the app at the sticker's address
  * (?action=nfc&tag=…, core/nfc.js), which starts a shift, or ends the running one, the way the home screen's
  * buttons do. The stickers this account wrote (id and role) are kept in the settings, so they work on each of
- * the account's phones; an address with an id the account does not know asks first, as ?action=start does.
+ * the account's phones. Every open asks first with one tap, as ?action=start does: an address cannot prove a touch.
  * Nothing leaves the phone for this: the sticker holds the app's address and the id only.
  * ============================================================ */
 (function (root) {
@@ -35,7 +35,7 @@
     // a touch counts as handled once it is acted on: one answered "cancel" is not a touch, so touching again a moment
     // later asks again (it was ignored for 10 seconds)
     if (d.kind === 'start') {
-      if (d.ask && !(await ask('התחל משמרת', 'התחלה'))) return;
+      if (d.ask && !(await ask('להתחיל משמרת?', 'התחלה'))) return;
       setLast(Date.now());
       if (S.activeShift) return;
       // the sticker's own role, while it is still in use; otherwise the home screen's start button decides
@@ -43,7 +43,7 @@
       else App.actions['timer-start']();
       return;
     }
-    if (d.ask && !(await ask('סיום משמרת', 'סיום'))) return;
+    if (d.ask && !(await ask('לסיים משמרת?', 'סיום'))) return;
     setLast(Date.now());
     if (S.activeShift) App.stopShift();
   };

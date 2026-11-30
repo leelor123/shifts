@@ -149,6 +149,28 @@ T.test('the server refuses every team-like name the app refuses (firestore.rules
   T.ok(rules.includes('&& notStaff(n)') && /validLb[\s\S]*?validNick\(d\.n\)/.test(rules), 'nicknames, invitations and the table all check it');
   for (const w of staff) T.ok(words.some((x) => w.includes(x)), 'the rules cover ' + w);
 });
+// security audit 30 Nov 2026: accented Latin look-alikes and "rn" for "m" passed both the app and the server
+T.test('accented and "rn" look-alikes of the team are refused by the app and by firestore.rules (run as written)', () => {
+  const fs = require('fs'); const path = require('path');
+  const LB = globalThis.Leaderboard;
+  const fake = ['Ádmin', 'Suppórt', 'Shaatí', 'SHAATÍ', 'Adrnin', 'Mõderator', 'Sùppórt Têam', 'Shäati'];
+  const fine = ['Léa', 'Lucía', 'José', 'Bjørn', 'Ana Ruiz', 'Arnon', 'Ornit', 'Zoë'];
+  for (const n of fake) T.ok(LB.nickProblem(n), n + ' is refused by the app');
+  for (const n of fine) T.eq(LB.nickProblem(n), '', n + ' passes the app');
+  // the rules' own text: foldNick's replace() chain and notStaff's pattern, applied the way the rules read them
+  const rules = fs.readFileSync(path.join(__dirname, '..', 'firestore.rules'), 'utf8');
+  const body = rules.match(/function foldNick\(n\) \{\s*return n\.lower\(\)([\s\S]*?);\s*\}/)[1];
+  const pairs = [...body.matchAll(/\.replace\((['"])(.*?)\1, '(.*?)'\)/g)].map((m) => [new RegExp(m[2], 'g'), m[3]]);
+  T.ok(pairs.length > 20, 'the fold chain was read');
+  const pat = new RegExp('^' + rules.match(/notStaff\(n\) \{\s*return !foldNick\(n\)\.matches\('(.*?)'\)/)[1] + '$');
+  // lower() taken both ways (every letter, or only A-Z), so the rules hold whichever the server does
+  const lowers = [(s) => s.toLowerCase(), (s) => s.replace(/[A-Z]/g, (c) => c.toLowerCase())];
+  for (const lower of lowers) {
+    const notStaff = (n) => !pat.test(pairs.reduce((x, [re, to]) => x.replace(re, to), lower(n)));
+    for (const n of fake) T.ok(!notStaff(n), n + ' is refused by the rules');
+    for (const n of fine) T.ok(notStaff(n), n + ' passes the rules');
+  }
+});
 T.test('a best with no date counts for 2026 (the games came out then): the year is never below all time', () => {
   const LB = globalThis.Leaderboard;
   // a friend joined with a best kept before the phone kept its copy: only all time went up, and they were missing

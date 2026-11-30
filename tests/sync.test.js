@@ -508,6 +508,34 @@ T.atest('restoring a backup keeps the account link and uploads the restored data
   T.eq(A.S.roles[0].color, '#888888', 'unsafe colour value replaced');
 });
 
+// security audit 30 Nov 2026: a file's friend list gave its maker the restorer's pay card, and its invitation code
+// credited them and stopped the account's deletion; the account's own sharing settings stay as they are
+T.atest('a backup file never brings the friend list, invite code, table, workplace codes or stickers of whoever made it', async () => {
+  const be = fakeBackend();
+  const A = await phone(be); await A.add('s1', 'mine');
+  await A.Cloud.connect(user); await wait(30);
+  await A.Store.setSettings((s) => {
+    s.fr = { on: true, n: 'Me', e: '🦊', f: ['myfriend'] }; s.refCode = 'mycode12345'; s.lb = { on: false, n: 'Me' };
+    s.nfcTags = [{ id: 'mytag12345', roleId: null, at: 1 }];
+  });
+  const before = JSON.stringify(['fr', 'lb', 'refCode', 'wpShare', 'nfcTags'].map((k) => A.S.settings[k]));
+  const backup = JSON.parse(JSON.stringify(await A.Store.exportBackup(false)));
+  Object.assign(backup.settings, {
+    fr: { on: true, n: 'X', e: '🦊', hide: false, f: ['attacker'] }, refCode: 'theircode123', lb: { on: true, n: 'X' },
+    wpShare: { emp1: { c: 'theirwpcode1' } }, nfcTags: [{ id: 'planted123', roleId: null, at: 1 }],
+    goal: Object.assign({}, backup.settings.goal, { amount: 4321 }),
+  });
+  await A.Store.importBackup(backup, 'replace'); await wait(50);
+  T.eq(JSON.stringify(['fr', 'lb', 'refCode', 'wpShare', 'nfcTags'].map((k) => A.S.settings[k])), before, 'the account\'s own sharing settings');
+  T.eq(A.S.settings.goal.amount, 4321, 'the rest of the settings come from the file');
+  // a fresh phone (no settings of its own yet) takes the defaults, not the file's
+  const B = await phone(fakeBackend());
+  await B.Store.importBackup(JSON.parse(JSON.stringify(backup)), 'replace'); await wait(50);
+  T.ok(!B.S.settings.fr || !(B.S.settings.fr.f || []).includes('attacker'), 'no planted friend');
+  T.ok(B.S.settings.refCode !== 'theircode123', 'no planted invitation code');
+  T.ok(!(B.S.settings.nfcTags || []).some((t) => t && t.id === 'planted123'), 'no planted sticker');
+});
+
 // security scan 1 Nov 2026: a backup's ids, template times, payslip counts and files reached the page as HTML
 T.atest('a crafted backup cannot put markup into the page: unsafe records are dropped or repaired', async () => {
   const be = fakeBackend();

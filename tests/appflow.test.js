@@ -278,6 +278,33 @@ T.atest('NFC: a touch answered "cancel" is not a touch; touching again asks agai
   T.eq(asked.length, 3, 'one question for a double read');
 });
 
+// security audit 30 Nov 2026: a known sticker's address can come from any link (anyone at work can read the sticker)
+T.atest('NFC: a sticker this account wrote asks once too; yes starts with its role, no does nothing', async () => {
+  const store = {};
+  const asked = []; const did = [];
+  let reply = false;
+  const S = { settings: { nfcTags: [{ id: 'aaaaaa1111', roleId: 'r_1', at: 1 }] }, activeShift: null };
+  const ctx = {
+    console, setTimeout, clearTimeout, Date,
+    localStorage: { getItem: (k) => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } },
+    Nfc: globalThis.Nfc, U: globalThis.U, Store: { S },
+    UI: { icon: () => '', esc: (s) => String(s), confirm: async (t) => { asked.push(t); return reply; } },
+    App: { actions: {}, roles: () => [{ id: 'r_1' }], startShift: async (r) => { did.push('start:' + r); }, stopShift: () => { did.push('stop'); } },
+  };
+  ctx.window = ctx;
+  vm.createContext(ctx);
+  vm.runInContext(read('app/nfc.js'), ctx, { filename: 'nfc.js' });
+  await ctx.App.nfcOpen('aaaaaa1111');
+  T.eq(asked.join(), 'להתחיל משמרת?', 'asked before a start');
+  T.eq(did.length, 0, 'no answer, no shift');
+  reply = true; await ctx.App.nfcOpen('aaaaaa1111');
+  T.eq(did.join(), 'start:r_1', 'yes: the sticker\'s role starts');
+  S.activeShift = { id: 'x' }; store['shaati.nfcLast'] = '0';
+  reply = false; await ctx.App.nfcOpen('aaaaaa1111');
+  T.eq(asked[asked.length - 1], 'לסיים משמרת?', 'asked before an end');
+  T.eq(did.join(), 'start:r_1', 'no: the shift goes on');
+});
+
 T.test('the payslip check screen: emptied hours or amount drop the rate worked out from them; the shifts list filters entries by planned/done', () => {
   const vp = read('app/views-payslip.js');
   const ri = vp.slice(vp.indexOf('function readInputs()'), vp.indexOf('function redraw(openKey)'));

@@ -2,8 +2,9 @@
  * nfc.js — the pure parts of the NFC sticker at work (tested in tests/nfc.test.js).
  *   - the address a sticker holds: the app's own address with ?action=nfc and the sticker's id, so Android opens
  *     the installed app (its link filter takes /shifts/) and the app knows which sticker it was;
- *   - what a touch does: no shift running starts one, a running one ends; a sticker this account wrote does it at
- *     once, any other link with ?action=nfc (another site could make one) asks first, as ?action=start does;
+ *   - what a touch does: no shift running starts one, a running one ends, always after one tap on a question. The
+ *     address cannot tell a touch from a link: anyone who reads the sticker at work can send its address, so a known
+ *     sticker asks too (security audit, 30 Nov 2026); it still brings its own role;
  *   - a second open within a few seconds is the same touch read twice, or a reload, and does nothing;
  *   - which message a failed write shows (Web NFC's error names).
  * The glue (the sheet in Settings, writing, the open from a touch) is app/nfc.js.
@@ -51,7 +52,8 @@
     if (last && now - last >= 0 && now - last < SAME_TOUCH) return { kind: 'same' };
     const list = Array.isArray(o.tags) ? o.tags : [];
     const known = validId(o.tag) ? list.find((t) => t && t.id === o.tag) : null;
-    return { kind: o.active ? 'stop' : 'start', ask: !known, roleId: (known && known.roleId) || null };
+    // ask: always (a link and a touch open the same address); known: a sticker this account wrote, which keeps its role
+    return { kind: o.active ? 'stop' : 'start', ask: true, known: !!known, roleId: (known && known.roleId) || null };
   }
 
   /** The account's stickers with a new one added (the newest last, at most MAX_TAGS). */
