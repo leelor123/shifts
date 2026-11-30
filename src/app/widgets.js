@@ -153,6 +153,9 @@
     // this Android app signs in to Google with Android's own account picker (app/native-signin.js); it says so right
     // after the widgets' hello, so an app whose next hello is another one is an app before 1.44
     if (data === 'shaati:signin') { if (root.NativeSignIn) root.NativeSignIn.hello(); return; }
+    // a tap on one of the Android app's notifications (or a widget) while the app is open (NoteOpen.java): its target,
+    // here without loading the page again. Not a hello: before the sign-in's check of one
+    if (typeof data === 'string' && data.startsWith('shaati:open ')) { App.openTarget(data.slice(12)); return; }
     if (typeof data === 'string' && data.startsWith('shaati:') && root.NativeSignIn) root.NativeSignIn.other();
     // this Android app shows the notifications itself, at their time, also while the app is closed (app/phone-notes.js)
     if (data === 'shaati:notes') { if (App.phoneNotes) App.phoneNotes.hello(); return; }

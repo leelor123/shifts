@@ -59,7 +59,8 @@ T.test('the worker and the app use the same tag and the same kept-tap place', ()
   T.ok(sw.includes(`const RUN_TAG = '${R.TAG}'`), 'sw.js RUN_TAG matches RunNote.TAG');
   T.ok(sw.includes("'./__runnote'") && app.includes("'./__runnote'"), 'the same cache key');
   T.ok(sw.includes("'shaati-run-stop'") && app.includes("'shaati-run-stop'"), 'the same message to end the shift');
-  T.ok(sw.includes("'shaati-go-home'") && app.includes("'shaati-go-home'"), 'the same message to go home');
+  // the body: the running shift, through the one handler of a target (App.openTarget; tests/note-targets.test.js)
+  T.ok(sw.includes("{ type: 'shaati-open', url }") && app.includes("url: './?action=running#home'"), 'the same target: the running shift');
   T.ok(/silent: true/.test(app) && /requireInteraction: true/.test(app), 'silent and staying');
   T.ok(/action: 'stop'/.test(app) && /e\.action === 'stop'/.test(sw), 'the button the worker listens for');
 });

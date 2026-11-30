@@ -156,16 +156,8 @@
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.addEventListener('message', (e) => {
       if (!e.data || e.data.type !== 'shaati-open' || typeof e.data.url !== 'string') return;
-      let u;
-      try { u = new URL(e.data.url, location.href); } catch (err) { return; }
-      if (u.origin !== location.origin) return;
-      const p = u.searchParams;
-      const action = p.get('action');
-      if (action === 'start' || action === 'arrive') App.pendingEmp = root.Arrive ? root.Arrive.cleanEmp(p.get('emp')) : '';
-      if (action === 'arrive') App.pendingArrive = root.Arrive ? root.Arrive.arrivedAt(p.get('t'), Date.now()) : null;
-      if (action === 'note') App.pendingNote = { type: p.get('type') || '', key: p.get('key') || '', ref: p.get('ref') || '', data: { pk: p.get('pk') || '', year: p.get('year') || '' } };
-      if (action && App.doAction && !App.blocking) App.doAction(action);
-      else if (!action && !App.blocking && !document.querySelector('.sheet, .dialog') && App.tab !== 'home') App.go('home');
+      // the one handler of a target (app.js): what it asks, once the app is on the screen
+      App.openTarget(e.data.url);
     });
   }
 })(typeof window !== 'undefined' ? window : globalThis);

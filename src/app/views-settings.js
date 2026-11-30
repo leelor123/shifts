@@ -845,7 +845,7 @@
         // a test looks like the real ones: the phone's own inside the Android app, the browser's only in a browser (App.webNote)
         const look = { title: 'מעקב משמרות', body: 'ההתראות עובדות 👍', sub: '', ch: 'money', url: './#home', acts: [], when: 0 };
         if (App.androidApp) { if (App.phoneNotes) App.phoneNotes.later({ key: 'test-' + Date.now(), type: 'test' }, look); return; }
-        App.webNote(look.title, { body: look.body, icon: 'icon-192.png', badge: 'badge-96.png', lang: U.LANG, dir: U.RTL ? 'rtl' : 'ltr' });
+        App.webNote(look.title, { body: look.body, data: { url: look.url, acts: {} }, icon: 'icon-192.png', badge: 'badge-96.png', lang: U.LANG, dir: U.RTL ? 'rtl' : 'ltr' });
       };
     },
   };

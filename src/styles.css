@@ -194,6 +194,10 @@ svg.i.l { width: 32px; height: 32px; }
 .card .card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
 .card .card-head h3 { margin: 0; flex: 1; }
 .card-link { cursor: pointer; }
+/* the notification a tap on the phone opened (App.actions.insights focus): a calm tint that fades, nothing moves */
+.card-link.nt-focus { position: relative; }
+.card-link.nt-focus::before { content: ''; position: absolute; inset: 0 -6px; border-radius: 12px; background: color-mix(in srgb, var(--primary) 16%, transparent); pointer-events: none; opacity: 0; animation: nt-focus 2.4s cubic-bezier(0.23, 1, 0.32, 1) both; }
+@keyframes nt-focus { 0%, 45% { opacity: 1; } 100% { opacity: 0; } }
 
 .kpis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 .kpis.three { grid-template-columns: repeat(3, 1fr); }

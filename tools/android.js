@@ -217,6 +217,15 @@ function patchLauncher() {
                     androidx.browser.customtabs.CustomTabsSession ss = widgetSession();
                     if (ss != null) ss.postMessage(m, null);
                 });
+                // a tap on a notification (or a widget) while the page is open: its target goes to the page here, and the
+                // page opens it without loading again (NoteOpen; src/app/widgets.js, App.openTarget). Not taken (the
+                // channel gone, the page loading again): NoteOpen opens the app at that address, as before
+                mOpenSink = (url) -> {
+                    if (isFinishing()) return false;
+                    androidx.browser.customtabs.CustomTabsSession os = widgetSession();
+                    return os != null && os.postMessage("shaati:open " + url, null) == androidx.browser.customtabs.CustomTabsService.RESULT_SUCCESS;
+                };
+                NoteOpen.sink = mOpenSink;
                 // this app shows the notifications itself, at their time, also while closed (NoteCenter): the page
                 // sends it the list of the coming days and the ones of now (src/app/phone-notes.js)
                 if (s != null) s.postMessage("shaati:notes", null);
@@ -258,6 +267,15 @@ ${WORK_GEOFENCE ? `                // this app can suggest a shift at the workpl
                 WidgetData.save(getApplicationContext(), message);
             }
         };
+    }
+
+    // the open page, for a tap on a notification (NoteOpen): forgotten with this launcher
+    private NoteOpen.Sink mOpenSink;
+
+    @Override
+    protected void onDestroy() {
+        if (NoteOpen.sink == mOpenSink) NoteOpen.sink = null;
+        super.onDestroy();
     }
 
     // the starts and ends tapped on a widget (WidgetData) go to the page, which saves them as shifts
@@ -397,6 +415,10 @@ function patchWidgets() {
                 <data android:scheme="shaati-signin" android:host="google" />
             </intent-filter>
         </activity>
+        <!-- a tap on a notification, a widget or the tile (NoteOpen): to the open page over its channel, else the app opens
+             at the address. See-through, never kept, not open to other apps. -->
+        <activity android:name=".NoteOpen" android:exported="false" android:theme="@style/SignInTheme" android:noHistory="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|uiMode|density|fontScale|locale|layoutDirection|keyboard|keyboardHidden|navigation" />
         <!-- Shaati: the message channel the widgets' numbers come through, and the widgets -->
         <service android:name="androidx.browser.customtabs.PostMessageService" android:exported="true" />
         <!-- choosing a widget's look: the launcher opens it when a widget is added, and from the widget's settings -->

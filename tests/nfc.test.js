@@ -66,7 +66,8 @@ T.test('a failed write: the message by Web NFC error name', () => {
 });
 T.test('the app reads the sticker id before it clears the address, and hands it to the toggle', () => {
   const app = fs.readFileSync(path.join(__dirname, '..', 'src', 'app', 'app.js'), 'utf8');
-  const read = app.indexOf('App.pendingTag = ');
+  const read = app.indexOf('App.pendingAction = App.readTarget(location.search);');
+  T.ok(app.includes("App.pendingTag = action === 'nfc' && root.Nfc ? root.Nfc.readOpen("), 'App.readTarget reads the sticker');
   const clear = app.indexOf("if (App.pendingAction) history.replaceState(");
   T.ok(read > 0 && read < clear, 'pendingTag is read first');
   T.ok(/action === 'nfc' && App\.nfcOpen\) App\.nfcOpen\(App\.pendingTag/.test(app), 'the toggle runs after the code lock');

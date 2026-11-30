@@ -85,7 +85,8 @@ abstract class ShaatiWidget extends AppWidgetProvider {
     /** Opens Shaati; with an action ("start", "stop") the app does it as it opens. */
     static PendingIntent open(Context c, String action, int request) {
         Uri u = Uri.parse(SITE + (action == null ? "" : "&action=" + action));
-        Intent i = new Intent(Intent.ACTION_VIEW, u, c, LauncherActivity.class);
+        // through NoteOpen: while the app is open the page does it there, without loading again
+        Intent i = new Intent(Intent.ACTION_VIEW, u, c, NoteOpen.class);
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         return PendingIntent.getActivity(c, request, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
