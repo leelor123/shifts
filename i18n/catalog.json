@@ -139,14 +139,14 @@
   "key": "בית",
   "kind": "lit",
   "where": [
-   "app/app.js:229"
+   "app/app.js:230"
   ]
  },
  {
   "key": "לוח שנה",
   "kind": "lit",
   "where": [
-   "app/app.js:230",
+   "app/app.js:231",
    "app/views-quick.js:52"
   ]
  },
@@ -154,7 +154,7 @@
   "key": "הוספה",
   "kind": "lit",
   "where": [
-   "app/app.js:231",
+   "app/app.js:232",
    "app/views-shift.js:29",
    "app/views-shift.js:693"
   ]
@@ -163,49 +163,49 @@
   "key": "דוחות",
   "kind": "lit",
   "where": [
-   "app/app.js:232"
+   "app/app.js:233"
   ]
  },
  {
   "key": "הגדרות",
   "kind": "lit",
   "where": [
-   "app/app.js:233"
+   "app/app.js:234"
   ]
  },
  {
   "key": "<div><button class=\"fab\" data-act=\"add-menu\" aria-label=\"הוספה\">{0}</button></div>",
   "kind": "tpl",
   "where": [
-   "app/app.js:251"
+   "app/app.js:252"
   ]
  },
  {
   "key": "לחצו שוב על \"חזרה\" כדי לצאת",
   "kind": "lit",
   "where": [
-   "app/app.js:301"
+   "app/app.js:302"
   ]
  },
  {
   "key": "<div class=\"empty render-err\">{0}<h3>משהו השתבש במסך הזה</h3>\n        <div class=\"small muted\">הנתונים שלך שמורים. אפשר לנסות שוב או לעבור למסך אחר.</div>\n        <div class=\"btn-row\" style=\"margin-top:14px;justify-content:center\"><button class=\"btn\" data-act=\"render-retry\">נסה שוב</button><button class=\"btn tonal\" data-act=\"support\">דיווח על תקלה</button></div></div>",
   "kind": "tpl",
   "where": [
-   "app/app.js:360"
+   "app/app.js:361"
   ]
  },
  {
   "key": "בואו נשמור על שפה נקייה 🙂 יש כאן מילה שלא מתאימה",
   "kind": "lit",
   "where": [
-   "app/app.js:424"
+   "app/app.js:425"
   ]
  },
  {
   "key": "בואו נשמור על שפה נקייה 🙂",
   "kind": "lit",
   "where": [
-   "app/app.js:436",
+   "app/app.js:437",
    "app/views-shift.js:749"
   ]
  },
@@ -213,56 +213,56 @@
   "key": "{0} משמרות!",
   "kind": "tpl",
   "where": [
-   "app/app.js:461"
+   "app/app.js:462"
   ]
  },
  {
   "key": "כל הכבוד על ההתמדה",
   "kind": "lit",
   "where": [
-   "app/app.js:461"
+   "app/app.js:462"
   ]
  },
  {
   "key": "עברת {0}",
   "kind": "tpl",
   "where": [
-   "app/app.js:462"
+   "app/app.js:463"
   ]
  },
  {
   "key": "שהרווחת מאז שהתחלת לרשום",
   "kind": "lit",
   "where": [
-   "app/app.js:462"
+   "app/app.js:463"
   ]
  },
  {
   "key": "השמירה בטלפון לא עובדת כרגע. ",
   "kind": "lit",
   "where": [
-   "app/app.js:484"
+   "app/app.js:485"
   ]
  },
  {
   "key": "הנתונים נשמרים בחשבון שלך ☁️",
   "kind": "lit",
   "where": [
-   "app/app.js:484"
+   "app/app.js:485"
   ]
  },
  {
   "key": "כדאי להתחבר לחשבון כדי לא לאבד נתונים.",
   "kind": "lit",
   "where": [
-   "app/app.js:484"
+   "app/app.js:485"
   ]
  },
  {
   "key": "לא היו שינויים לשמור",
   "kind": "lit",
   "where": [
-   "app/app.js:506",
+   "app/app.js:507",
    "app/views-friends.js:147",
    "app/views-leaderboard.js:572"
   ]
@@ -271,8 +271,8 @@
   "key": "ביטול",
   "kind": "lit",
   "where": [
-   "app/app.js:509",
-   "app/app.js:719",
+   "app/app.js:510",
+   "app/app.js:720",
    "app/salary-check.js:73",
    "app/salary-check.js:190",
    "app/shift-end.js:31",
@@ -293,56 +293,56 @@
   "key": "בוטל: ",
   "kind": "lit",
   "where": [
-   "app/app.js:516"
+   "app/app.js:517"
   ]
  },
  {
   "key": "אי אפשר לבטל כי משמרת אחרת כבר רצה",
   "kind": "lit",
   "where": [
-   "app/app.js:516"
+   "app/app.js:517"
   ]
  },
  {
   "key": "אין מה לבטל",
   "kind": "lit",
   "where": [
-   "app/app.js:516"
+   "app/app.js:517"
   ]
  },
  {
   "key": "הוסף תפקיד בהגדרות",
   "kind": "lit",
   "where": [
-   "app/app.js:646"
+   "app/app.js:647"
   ]
  },
  {
   "key": "המשמרת התחילה. בהצלחה!",
   "kind": "lit",
   "where": [
-   "app/app.js:658"
+   "app/app.js:659"
   ]
  },
  {
   "key": "משמרת קצרה מאוד",
   "kind": "lit",
   "where": [
-   "app/app.js:685"
+   "app/app.js:686"
   ]
  },
  {
   "key": "המשמרת נמשכה פחות מדקה. לשמור בכל זאת?",
   "kind": "lit",
   "where": [
-   "app/app.js:685"
+   "app/app.js:686"
   ]
  },
  {
   "key": "שמור",
   "kind": "lit",
   "where": [
-   "app/app.js:685",
+   "app/app.js:686",
    "app/import.js:326",
    "app/ui.js:477",
    "app/views-settings.js:398",
@@ -355,9 +355,8 @@
   "key": "סיום משמרת",
   "kind": "lit",
   "where": [
-   "app/app.js:692",
-   "app/app.js:1299",
-   "app/nfc.js:46",
+   "app/app.js:693",
+   "app/app.js:1300",
    "app/run-note.js:109"
   ]
  },
@@ -365,84 +364,84 @@
   "key": "המשמרת הראשונה שלך נשמרה! 🎉",
   "kind": "lit",
   "where": [
-   "app/app.js:718"
+   "app/app.js:719"
   ]
  },
  {
   "key": "נשמר: {0} שעות · {1}",
   "kind": "tpl",
   "where": [
-   "app/app.js:719"
+   "app/app.js:720"
   ]
  },
  {
   "key": "שכחת לעצור?",
   "kind": "lit",
   "where": [
-   "app/app.js:722"
+   "app/app.js:723"
   ]
  },
  {
   "key": "הטיימר רץ {0} שעות, מ-{1} ב-{2}{3}. אפשר לתקן עכשיו את שעת הסיום.",
   "kind": "tpl",
   "where": [
-   "app/app.js:722"
+   "app/app.js:723"
   ]
  },
  {
   "key": ", ובדרך כלל המשמרות שלך נמשכות כ-{0}",
   "kind": "tpl",
   "where": [
-   "app/app.js:722"
+   "app/app.js:723"
   ]
  },
  {
   "key": "לתקן",
   "kind": "lit",
   "where": [
-   "app/app.js:722"
+   "app/app.js:723"
   ]
  },
  {
   "key": "חזרת מהפסקה",
   "kind": "lit",
   "where": [
-   "app/app.js:735"
+   "app/app.js:736"
   ]
  },
  {
   "key": "הפסקה: הזמן לא נספר",
   "kind": "lit",
   "where": [
-   "app/app.js:736"
+   "app/app.js:737"
   ]
  },
  {
   "key": "עברת ל",
   "kind": "lit",
   "where": [
-   "app/app.js:744"
+   "app/app.js:745"
   ]
  },
  {
   "key": "הסיכום של {0} מוכן ✨",
   "kind": "tpl",
   "where": [
-   "app/app.js:839"
+   "app/app.js:840"
   ]
  },
  {
   "key": "{0} · {1} שעות · {2} ברוטו. לחצו לסיפור של החודש.",
   "kind": "tpl",
   "where": [
-   "app/app.js:840"
+   "app/app.js:841"
   ]
  },
  {
   "key": "משמרת אחת",
   "kind": "lit",
   "where": [
-   "app/app.js:840",
+   "app/app.js:841",
    "app/import.js:222",
    "app/schedule-import.js:145",
    "app/views-settings.js:977",
@@ -453,7 +452,7 @@
   "key": "{0} משמרות",
   "kind": "tpl",
   "where": [
-   "app/app.js:840",
+   "app/app.js:841",
    "app/import.js:222",
    "app/schedule-import.js:145",
    "app/views-settings.js:977",
@@ -464,64 +463,64 @@
   "key": "שיא אישי חדש!",
   "kind": "lit",
   "where": [
-   "app/app.js:891"
+   "app/app.js:892"
   ]
  },
  {
   "key": "נעילת Shaati",
   "kind": "lit",
   "where": [
-   "app/app.js:931"
+   "app/app.js:932"
   ]
  },
  {
   "key": "<h2 style=\"--i:0\">{0} האפליקציה נעולה</h2><div class=\"small muted lock-say\" style=\"--i:0\">{1}</div>\n        <div class=\"pin-dots\" style=\"--i:1\">{2}</div>\n        <div class=\"pin-pad\" style=\"--i:2\">{3}</div>",
   "kind": "tpl",
   "where": [
-   "app/app.js:973"
+   "app/app.js:974"
   ]
  },
  {
   "key": "יותר מדי ניסיונות. אפשר לנסות שוב בעוד {0} שניות",
   "kind": "tpl",
   "where": [
-   "app/app.js:973",
-   "app/app.js:1013"
+   "app/app.js:974",
+   "app/app.js:1014"
   ]
  },
  {
   "key": "הזן קוד",
   "kind": "lit",
   "where": [
-   "app/app.js:973"
+   "app/app.js:974"
   ]
  },
  {
   "key": "<button data-bio aria-label=\"פתח בטביעת אצבע\">{0}</button>",
   "kind": "tpl",
   "where": [
-   "app/app.js:975"
+   "app/app.js:976"
   ]
  },
  {
   "key": "הקוד הנוכחי",
   "kind": "lit",
   "where": [
-   "app/app.js:1014"
+   "app/app.js:1015"
   ]
  },
  {
   "key": "כדי לשנות את הנעילה",
   "kind": "lit",
   "where": [
-   "app/app.js:1014"
+   "app/app.js:1015"
   ]
  },
  {
   "key": "המשך",
   "kind": "lit",
   "where": [
-   "app/app.js:1014",
+   "app/app.js:1015",
    "app/run-note.js:145",
    "app/views-leaderboard.js:431",
    "app/views-settings.js:920"
@@ -531,28 +530,28 @@
   "key": "הקוד שגוי",
   "kind": "lit",
   "where": [
-   "app/app.js:1020"
+   "app/app.js:1021"
   ]
  },
  {
   "key": "קובץ הגיבוי נשמר",
   "kind": "lit",
   "where": [
-   "app/app.js:1049"
+   "app/app.js:1050"
   ]
  },
  {
   "key": "שתף ל-⁠Drive",
   "kind": "lit",
   "where": [
-   "app/app.js:1049"
+   "app/app.js:1050"
   ]
  },
  {
   "key": "גיבוי משמרות",
   "kind": "lit",
   "where": [
-   "app/app.js:1049",
+   "app/app.js:1050",
    "app/views-settings.js:1035"
   ]
  },
@@ -560,28 +559,28 @@
   "key": "הדפדפן לא נתן לשעתי לפתוח את הנתונים שבטלפון. סגרו את שעתי בלשוניות אחרות ונסו שוב. בגלישה בסתר, פתחו את שעתי בחלון רגיל.",
   "kind": "lit",
   "where": [
-   "app/app.js:1075"
+   "app/app.js:1076"
   ]
  },
  {
   "key": "לא הצלחנו לפתוח את הנתונים",
   "kind": "lit",
   "where": [
-   "app/app.js:1076"
+   "app/app.js:1077"
   ]
  },
  {
   "key": "<button class=\"btn\" data-boot-retry>נסו שוב</button>",
   "kind": "lit",
   "where": [
-   "app/app.js:1076"
+   "app/app.js:1077"
   ]
  },
  {
   "key": "באיזה תפקיד?",
   "kind": "lit",
   "where": [
-   "app/app.js:1288",
+   "app/app.js:1289",
    "app/views-home.js:683",
    "app/views-shift.js:406"
   ]
@@ -590,8 +589,7 @@
   "key": "התחל משמרת",
   "kind": "lit",
   "where": [
-   "app/app.js:1298",
-   "app/nfc.js:38",
+   "app/app.js:1299",
    "manifest",
    "manifest"
   ]
@@ -600,7 +598,7 @@
   "key": "התחלה",
   "kind": "lit",
   "where": [
-   "app/app.js:1298",
+   "app/app.js:1299",
    "app/export.js:26",
    "app/nfc.js:38"
   ]
@@ -609,7 +607,7 @@
   "key": "סיום",
   "kind": "lit",
   "where": [
-   "app/app.js:1299",
+   "app/app.js:1300",
    "app/export.js:26",
    "app/nfc.js:46",
    "app/views-onboarding.js:269"
@@ -1716,7 +1714,7 @@
   "key": "לא מחובר",
   "kind": "lit",
   "where": [
-   "app/cloud.js:893",
+   "app/cloud.js:895",
    "app/views-settings.js:138"
   ]
  },
@@ -1724,35 +1722,35 @@
   "key": "מסונכרן",
   "kind": "lit",
   "where": [
-   "app/cloud.js:894"
+   "app/cloud.js:896"
   ]
  },
  {
   "key": "מסנכרן…",
   "kind": "lit",
   "where": [
-   "app/cloud.js:895"
+   "app/cloud.js:897"
   ]
  },
  {
   "key": "אין חיבור. יסונכרן כשתחזור הרשת",
   "kind": "lit",
   "where": [
-   "app/cloud.js:896"
+   "app/cloud.js:898"
   ]
  },
  {
   "key": "שגיאת סנכרון: ",
   "kind": "lit",
   "where": [
-   "app/cloud.js:897"
+   "app/cloud.js:899"
   ]
  },
  {
   "key": "מחובר",
   "kind": "lit",
   "where": [
-   "app/cloud.js:898"
+   "app/cloud.js:900"
   ]
  },
  {
@@ -3002,28 +3000,28 @@
   "key": "צריך להתחבר עם חשבון Google",
   "kind": "lit",
   "where": [
-   "app/invite.js:57"
+   "app/invite.js:69"
   ]
  },
  {
   "key": "לא הצלחנו ליצור קישור",
   "kind": "lit",
   "where": [
-   "app/invite.js:59"
+   "app/invite.js:71"
   ]
  },
  {
   "key": "שעתי מחשבת לי את השכר לפי החוק: שבתות, שעות נוספות והכול. מצטרפים עם הקישור שלי ומקבלים חודש Shaati Plus במתנה 🎁",
   "kind": "lit",
   "where": [
-   "app/invite.js:60"
+   "app/invite.js:72"
   ]
  },
  {
   "key": "הקישור הועתק. אפשר להדביק בוואטסאפ 💚",
   "kind": "lit",
   "where": [
-   "app/invite.js:61",
+   "app/invite.js:73",
    "app/views-friends.js:178",
    "app/views-support.js:327"
   ]
@@ -3032,21 +3030,21 @@
   "key": "חבר/ה הצטרף/ה בזכותך: עוד חודש Plus במתנה 🎁",
   "kind": "lit",
   "where": [
-   "app/invite.js:81"
+   "app/invite.js:93"
   ]
  },
  {
   "key": "{0} חברים הצטרפו בזכותך: עוד חודשי Plus במתנה 🎁",
   "kind": "tpl",
   "where": [
-   "app/invite.js:81"
+   "app/invite.js:93"
   ]
  },
  {
   "key": "קיבלת חודש Shaati Plus במתנה 🎁",
   "kind": "lit",
   "where": [
-   "app/invite.js:111"
+   "app/invite.js:123"
   ]
  },
  {
@@ -3055,6 +3053,20 @@
   "where": [
    "app/mascot-voice.js:516",
    "app/views-settings.js:882"
+  ]
+ },
+ {
+  "key": "להתחיל משמרת?",
+  "kind": "lit",
+  "where": [
+   "app/nfc.js:38"
+  ]
+ },
+ {
+  "key": "לסיים משמרת?",
+  "kind": "lit",
+  "where": [
+   "app/nfc.js:46"
   ]
  },
  {
@@ -6143,28 +6155,28 @@
   "key": "הקובץ אינו גיבוי של האפליקציה",
   "kind": "lit",
   "where": [
-   "app/store.js:962"
+   "app/store.js:971"
   ]
  },
  {
   "key": "הגיבוי נוצר בגרסה חדשה יותר של האפליקציה. עדכן קודם את האפליקציה.",
   "kind": "lit",
   "where": [
-   "app/store.js:963"
+   "app/store.js:972"
   ]
  },
  {
   "key": "הקובץ פגום ואי אפשר לשחזר ממנו. הנתונים בטלפון לא השתנו.",
   "kind": "lit",
   "where": [
-   "app/store.js:979"
+   "app/store.js:988"
   ]
  },
  {
   "key": "העבודה שלי",
   "kind": "lit",
   "where": [
-   "app/store.js:1015",
+   "app/store.js:1032",
    "app/views-onboarding.js:147",
    "app/views-onboarding.js:148",
    "app/views-onboarding.js:153",
@@ -6177,7 +6189,7 @@
   "key": "העותק הזה כבר לא שמור בטלפון.",
   "kind": "lit",
   "where": [
-   "app/store.js:1106"
+   "app/store.js:1123"
   ]
  },
  {
@@ -26095,106 +26107,106 @@
   "key": "לפחות 2 תווים",
   "kind": "lit",
   "where": [
-   "core/leaderboard.js:144"
+   "core/leaderboard.js:149"
   ]
  },
  {
   "key": "עד 16 תווים",
   "kind": "lit",
   "where": [
-   "core/leaderboard.js:145"
+   "core/leaderboard.js:150"
   ]
  },
  {
   "key": "רק אותיות, מספרים ורווחים",
   "kind": "lit",
   "where": [
-   "core/leaderboard.js:146"
+   "core/leaderboard.js:151"
   ]
  },
  {
   "key": "כל האותיות מאותה שפה",
   "kind": "lit",
   "where": [
-   "core/leaderboard.js:147"
+   "core/leaderboard.js:152"
   ]
  },
  {
   "key": "בלי מספרים ארוכים (כמו מספר טלפון)",
   "kind": "lit",
   "where": [
-   "core/leaderboard.js:148"
+   "core/leaderboard.js:153"
   ]
  },
  {
   "key": "צריך לפחות אות אחת",
   "kind": "lit",
   "where": [
-   "core/leaderboard.js:149"
+   "core/leaderboard.js:154"
   ]
  },
  {
   "key": "השם הזה לא מתאים לטבלה",
   "kind": "lit",
   "where": [
-   "core/leaderboard.js:153",
-   "core/leaderboard.js:154"
+   "core/leaderboard.js:158",
+   "core/leaderboard.js:159"
   ]
  },
  {
   "key": "כינוי שנראה כמו צוות האפליקציה שמור",
   "kind": "lit",
   "where": [
-   "core/leaderboard.js:156"
+   "core/leaderboard.js:161"
   ]
  },
  {
   "key": "מתאפס בעוד {0} שעות",
   "kind": "tpl",
   "where": [
-   "core/leaderboard.js:177"
+   "core/leaderboard.js:182"
   ]
  },
  {
   "key": "מתאפס בעוד {0} דקות",
   "kind": "tpl",
   "where": [
-   "core/leaderboard.js:177"
+   "core/leaderboard.js:182"
   ]
  },
  {
   "key": "מתאפס מחר (יום ראשון)",
   "kind": "lit",
   "where": [
-   "core/leaderboard.js:179"
+   "core/leaderboard.js:184"
   ]
  },
  {
   "key": "מתאפס בעוד {0} ימים",
   "kind": "tpl",
   "where": [
-   "core/leaderboard.js:179"
+   "core/leaderboard.js:184"
   ]
  },
  {
   "key": "מתאפס ב-{0}",
   "kind": "tpl",
   "where": [
-   "core/leaderboard.js:180"
+   "core/leaderboard.js:185"
   ]
  },
  {
   "key": "מתאפס ב-{0} {1}",
   "kind": "tpl",
   "where": [
-   "core/leaderboard.js:181"
+   "core/leaderboard.js:186"
   ]
  },
  {
   "key": "השיאים של כל הזמנים",
   "kind": "lit",
   "where": [
-   "core/leaderboard.js:182"
+   "core/leaderboard.js:187"
   ]
  },
  {

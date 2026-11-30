@@ -26,15 +26,17 @@ T.test('readOpen: another action is not a sticker; a missing or strange id is an
 });
 const tags = [{ id: 'aaaaaa1111', roleId: 'r_1', at: 1 }];
 const now = 1_800_000_000_000;
-T.test('no shift running: a known sticker starts one at once, with its role', () => {
-  T.eq(JSON.stringify(N.decide({ active: false, tags, tag: 'aaaaaa1111', last: 0, now })), JSON.stringify({ kind: 'start', ask: false, roleId: 'r_1' }));
+// security audit 30 Nov 2026: the sticker's address is readable by anyone at work and any link can open it, so a
+// known sticker asks too (one tap); it keeps its role
+T.test('no shift running: a known sticker asks once, then starts with its role', () => {
+  T.eq(JSON.stringify(N.decide({ active: false, tags, tag: 'aaaaaa1111', last: 0, now })), JSON.stringify({ kind: 'start', ask: true, known: true, roleId: 'r_1' }));
 });
-T.test('a shift running: a known sticker ends it at once', () => {
+T.test('a shift running: a known sticker asks once, then ends it', () => {
   T.eq(N.decide({ active: true, tags, tag: 'aaaaaa1111', last: 0, now }).kind, 'stop');
-  T.eq(N.decide({ active: true, tags, tag: 'aaaaaa1111', last: 0, now }).ask, false);
+  T.eq(N.decide({ active: true, tags, tag: 'aaaaaa1111', last: 0, now }).ask, true);
 });
 T.test('an id this account did not write (or none) asks first', () => {
-  T.eq(JSON.stringify(N.decide({ active: false, tags, tag: 'bbbbbb2222', last: 0, now })), JSON.stringify({ kind: 'start', ask: true, roleId: null }));
+  T.eq(JSON.stringify(N.decide({ active: false, tags, tag: 'bbbbbb2222', last: 0, now })), JSON.stringify({ kind: 'start', ask: true, known: false, roleId: null }));
   T.eq(N.decide({ active: true, tags, tag: '', last: 0, now }).ask, true);
   T.eq(N.decide({ active: false, tags: null, tag: 'aaaaaa1111', last: 0, now }).ask, true);
 });
@@ -70,4 +72,15 @@ T.test('the app reads the sticker id before it clears the address, and hands it 
   T.ok(/action === 'nfc' && App\.nfcOpen\) App\.nfcOpen\(App\.pendingTag/.test(app), 'the toggle runs after the code lock');
   const intro = fs.readFileSync(path.join(__dirname, '..', 'src', 'app', 'intro.js'), 'utf8');
   T.ok(intro.includes('const fromShortcut = /[?&]action=/'), 'the opening show treats it as a shortcut (no full show)');
+});
+
+T.test('the app glue starts or ends a shift from an address only after the question (app/nfc.js)', () => {
+  const src = require('fs').readFileSync(require('path').join(__dirname, '..', 'src', 'app', 'nfc.js'), 'utf8');
+  const body = src.match(/App\.nfcOpen = async function \(tag\) \{[\s\S]*?\n  \};/)[0];
+  // every way to start or end a shift in it comes after an asked question that returns when it is not answered yes
+  const firstAct = Math.min(...['App.startShift', "App.actions['timer-start']", 'App.stopShift'].map((s) => body.indexOf(s)).filter((i) => i >= 0));
+  const asks = [...body.matchAll(/if \(d\.ask && !\(await ask\('/g)].map((m) => m.index);
+  T.ok(!/\bd\.known\b/.test(body), 'a known sticker is not let past the question');
+  T.ok(asks.length === 2 && asks[0] < firstAct, 'a question before the first start');
+  T.ok(asks[1] < body.indexOf('App.stopShift'), 'a question before the end');
 });

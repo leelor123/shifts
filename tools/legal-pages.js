@@ -76,13 +76,13 @@ const DELETE = (L) => `<p class="meta">מחיקת חשבון ונתונים · A
 <li>היכנסו ל<b>הגדרות › אני והחשבון › חשבון וסנכרון</b>.</li>
 <li>לחצו <b>"מחק את כל הנתונים מהחשבון"</b> ואשרו.</li>
 </ol>
-<p>המחיקה מיידית וסופית: כל הנתונים שנשמרו בחשבון (משמרות, תפקידים ותעריפים, הגדרות, תלושים, פערים, ימי חופשה ומחלה) נמחקים מהענן, החשבון עצמו נמחק ממערכת ההתחברות, והנתונים נמחקים גם מהמכשיר. גם השורה בטבלת האלופים, הכרטיס בתחרות עם החברים, הזמנות לתחרות ששלחת או אישרת, הפניות לתמיכה וקוד ההזמנה שלך נמחקים. נשארים רק מזהי חשבון, בלי שם, אימייל או נתונים: הרשומה של מי הזמין את מי, כדי שכל חשבון יוזמן פעם אחת, והמזהה שלך ברשימת החברים של מי שהיו חברים שלך בתחרות, עד שהם מסירים אותו. אם השתמשת בטלפון אחר, רשומת סטטיסטיקת השימוש האנונימית שלו (בלי מזהה החשבון) נמחקת עד 13 חודשים אחרי השימוש האחרון בו. לפני המחיקה אפשר לייצא גיבוי (הגדרות › גיבוי, ייבוא ונתונים).</p>
+<p>המחיקה מיידית וסופית: כל הנתונים שנשמרו בחשבון (משמרות, תפקידים ותעריפים, הגדרות, תלושים, פערים, ימי חופשה ומחלה) נמחקים מהענן, החשבון עצמו נמחק ממערכת ההתחברות, והנתונים נמחקים גם מהמכשיר. גם השורה בטבלת האלופים, הכרטיס בתחרות עם החברים, הזמנות לתחרות ששלחת או אישרת, הפניות לתמיכה ששלחת מתוך החשבון וקוד ההזמנה שלך נמחקים. פנייה ששלחת בלי להתחבר לא קשורה לחשבון, ולכן היא לא נמחקת איתו: נמחק אותה מיד לפי בקשה באימייל, ובכל מקרה עד 12 חודשים אחרי שנסגרה. נשארים רק מזהי חשבון, בלי שם, אימייל או נתונים: הרשומה של מי הזמין את מי, כדי שכל חשבון יוזמן פעם אחת, והמזהה שלך ברשימת החברים של מי שהיו חברים שלך בתחרות, עד שהם מסירים אותו. אם השתמשת בטלפון אחר, רשומת סטטיסטיקת השימוש האנונימית שלו (בלי מזהה החשבון) נמחקת עד 13 חודשים אחרי השימוש האחרון בו. לפני המחיקה אפשר לייצא גיבוי (הגדרות › גיבוי, ייבוא ונתונים).</p>
 <h2 id="data">מחיקת חלק מהנתונים, בלי למחוק את החשבון</h2>
 <ul>
 <li><b>משמרת או כל רשומה אחרת:</b> פותחים אותה ולוחצים על סמל הפח. המחיקה מגיעה גם לענן.</li>
 <li><b>טבלת האלופים:</b> בטבלת האלופים לוחצים על הכינוי שלכם › <b>יציאה מהטבלה</b>. השורה והתוצאות נמחקות מהענן.</li>
 <li><b>סטטיסטיקת שימוש:</b> <b>הגדרות › אני והחשבון › חשבון וסנכרון</b> › מכבים את <b>שיתוף סטטיסטיקת שימוש</b>. הרשומה נמחקת מהענן.</li>
-<li><b>פניות לתמיכה:</b> אפשר לבקש בפנייה שנמחק אותן.</li>
+<li><b>פניות לתמיכה:</b> אפשר לבקש בפנייה או באימייל שנמחק אותן, גם פנייה ששלחת בלי להתחבר.</li>
 <li><b>הנתונים בטלפון:</b> <b>התנתק</b> (באותו מקום בהגדרות) מוחק את הנתונים מהמכשיר ומשאיר אותם בחשבון. תמונת הרקע של כרטיס השכר ודוחות שעות שמייבאים נשמרים בטלפון בלבד.</li>
 </ul>
 <p>אין לכם גישה לאפליקציה? כתבו לנו באימייל ${MAIL} מהכתובת של החשבון, ונחזור אליכם כדי לוודא שהחשבון שלכם.</p>
@@ -91,13 +91,13 @@ const DELETE = (L) => `<p class="meta">מחיקת חשבון ונתונים · A
 <li>Open the app (or <a href="${APP_URL}">${APP_URL}</a> in any browser) and sign in with the same account.</li>
 <li>Go to <b>Settings › Me &amp; my account › Account &amp; sync</b> (הגדרות › אני והחשבון › חשבון וסנכרון).</li>
 <li>Tap <b>Delete all data</b> (מחק את כל הנתונים מהחשבון) and confirm.</li></ol>
-<p>Deletion is immediate and permanent: all data stored for the account in the cloud is deleted, the sign-in account is deleted, and local data on the device is cleared. Your champions-table row, your card in the friends' competition, competition invitations you sent or accepted, support requests and your invite code are deleted too. Only account IDs remain, with no name, email or data: the record of who invited whom (so an account is invited only once), and your ID in the friend lists of people who were your friends in the competition, until they remove it. If you used another phone, its anonymous usage-statistics record (not linked to the account) is deleted within 13 months of its last use. If you cannot access the app, email ${MAIL} from the account's address and we will contact you to verify it is yours.</p>
+<p>Deletion is immediate and permanent: all data stored for the account in the cloud is deleted, the sign-in account is deleted, and local data on the device is cleared. Your champions-table row, your card in the friends' competition, competition invitations you sent or accepted, support requests you sent while signed in, and your invite code are deleted too. A request you sent without signing in is not linked to the account, so it is not deleted with it: we delete it as soon as you ask by email, and in any case within 12 months after it was closed. Only account IDs remain, with no name, email or data: the record of who invited whom (so an account is invited only once), and your ID in the friend lists of people who were your friends in the competition, until they remove it. If you used another phone, its anonymous usage-statistics record (not linked to the account) is deleted within 13 months of its last use. If you cannot access the app, email ${MAIL} from the account's address and we will contact you to verify it is yours.</p>
 <h2 id="data-en">Deleting some data without deleting the account</h2>
 <ul>
 <li><b>A shift or any other record:</b> open it and tap the trash icon. The deletion reaches the cloud too.</li>
 <li><b>Champions table:</b> tap your nickname › <b>Leave the table</b> (יציאה מהטבלה). Your row and scores are deleted from the cloud.</li>
 <li><b>Usage statistics:</b> Settings › Me &amp; my account › Account &amp; sync › turn off <b>usage statistics</b> (שיתוף סטטיסטיקת שימוש). The record is deleted.</li>
-<li><b>Support requests:</b> ask in a request and we delete them.</li>
+<li><b>Support requests:</b> ask in a request or by email and we delete them, including one you sent without signing in.</li>
 <li><b>Data on the phone:</b> <b>Sign out</b> (התנתק, same place) clears the device and keeps the data in the account. The pay-card photo and imported timesheets stay on the phone only.</li>
 </ul></div>`;
 
