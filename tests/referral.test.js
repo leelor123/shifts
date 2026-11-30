@@ -48,3 +48,54 @@ T.test('who may take a link\'s gift: someone new, within 30 days of opening it',
   T.ok(!R.canClaim({ hadShifts: false, linkAt: now + D, now }), 'a link from the future');
   T.ok(!R.canClaim(null));
 });
+
+// security audit 30 Nov 2026: a code kept in the settings (an old backup made by another account) is used only once
+// the account is seen to own it, and deleting the account never tries to delete someone else's code
+T.section('invite: my code is mine');
+{
+  const fs0 = require('fs'); const path0 = require('path'); const vm = require('vm');
+  const src = fs0.readFileSync(path0.join(__dirname, '..', 'src', 'app', 'invite.js'), 'utf8');
+  function load(refCode, docs) {
+    const S = { settings: { refCode }, meta: {} };
+    const calls = { set: [], del: [] };
+    const fs = {
+      doc: (db, col, id) => col + '/' + id,
+      getDoc: async (p) => ({ exists: () => docs.has(p), data: () => docs.get(p) }),
+      setDoc: async (p, d) => { calls.set.push(p); docs.set(p, d); },
+      deleteDoc: async (p) => { calls.del.push(p); docs.delete(p); },
+    };
+    const ctx = {
+      Store: { S, setSettings: async (f) => f(S.settings), setMeta: async (o) => Object.assign(S.meta, o) },
+      UI: {}, App: {}, Referral: R, U: globalThis.U,
+      Cloud: { user: { uid: 'me' }, sdk: async () => ({ fs, db: {} }) },
+      location: { search: '', href: 'https://leelor123.github.io/shifts/' }, history: { replaceState() {} },
+      localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, crypto: require('crypto').webcrypto,
+      Uint8Array, URL, Promise, JSON, Date, Math, Object, Array, String, RegExp, console,
+    };
+    ctx.window = ctx;
+    vm.runInNewContext(src, ctx);
+    return { Invite: ctx.Invite, S, calls, docs };
+  }
+  T.atest('a code another account owns is replaced by a new one of mine', async () => {
+    const x = load('theircode123', new Map([['refc/theircode123', { by: 'them' }]]));
+    const link = await x.Invite.link();
+    T.ok(!link.endsWith('?ref=theircode123'), 'the link does not carry their code');
+    T.ok(x.S.settings.refCode !== 'theircode123', 'a new code is kept');
+    T.eq(x.docs.get('refc/' + x.S.settings.refCode).by, 'me', 'and the account owns it');
+  });
+  T.atest('my own code is kept, and asked about once', async () => {
+    const x = load('mycode123456', new Map([['refc/mycode123456', { by: 'me' }]]));
+    T.ok((await x.Invite.link()).endsWith('?ref=mycode123456'));
+    x.docs.clear(); // a second ask does not need the server
+    T.ok((await x.Invite.link()).endsWith('?ref=mycode123456'));
+    T.eq(x.calls.set.length, 0, 'no new code');
+  });
+  T.atest('deleting the account leaves a code it does not own alone, and does not fail', async () => {
+    const x = load('theircode123', new Map([['refc/theircode123', { by: 'them' }]]));
+    await x.Invite.forget({ strict: true });
+    T.eq(x.calls.del.length, 0, 'their code is not touched');
+    const y = load('mycode123456', new Map([['refc/mycode123456', { by: 'me' }]]));
+    await y.Invite.forget({ strict: true });
+    T.eq(y.calls.del.join(), 'refc/mycode123456', 'my own code goes');
+  });
+}

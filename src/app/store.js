@@ -293,7 +293,16 @@
     'adminUid', // the account this phone last heard is an admin (the server's rules decide what an admin may do)
     'guest', // this phone is used without an account, by choice (its data lives here only)
     'setupAt', 'settingsEditedAt', // when this phone's setup was saved, and its settings last edited here (cloud.js initialMerge)
-    'ledgerChain']; // this phone's own chain in the signed shift log (another phone, or a restored backup, starts its own)
+    'ledgerChain', // this phone's own chain in the signed shift log (another phone, or a restored backup, starts its own)
+    'refOk']; // "<uid>:<code>": the invitation code this account was seen to own (invite.js myCode)
+  /* Settings that belong to the signed-in account and what it shares, never taken from a backup file: anyone may have
+   * made the file, and these name other people or the account's own codes. The friends card's list of who may read it
+   * (fr.f) and its switch, the champions table's switch and name, the invitation code (refCode), the workplace codes
+   * this account shares (wpShare), and the NFC stickers that start a shift without a question (nfcTags). A file with
+   * someone else's friend list gave them the restorer's pay card, and their invitation code made the restorer's
+   * invites credit them and stopped the account from being deleted (security audit, 30 Nov 2026). The account's own
+   * phones still share these through the account (settings sync). */
+  const ACCOUNT_SETTINGS = ['fr', 'lb', 'refCode', 'wpShare', 'nfcTags'];
   // (restorePending: a "replace" restore the account does not know of yet, cloud.js settleRestore)
   const SYNC_META = ['pendingDeletes', 'settingsDirty', 'activeDirty', 'activeUpdatedAt', 'restorePending'];
   /*
@@ -984,12 +993,20 @@
     const keepPlus = (S.settings && S.settings.plusKey) || '';
     // the code lock is this phone's: a backup never turns it off, changes the code or brings another phone's
     const keepLock = Object.assign({}, root.Defaults.defaultSettings().lock, S.settings && S.settings.lock);
+    const keepAccount = {};
+    for (const k of ACCOUNT_SETTINGS) keepAccount[k] = S.settings ? S.settings[k] : undefined;
     for (const s of SYNC_STORES) for (const x of incoming[s]) delete x._syncedAt; // that sync state belongs to the device that made the backup
     if (mode === 'replace') {
       S.settings = mergeDeep(root.Defaults.defaultSettings(), incoming.settings || {});
       S.settings.ai.apiKey = keepKey;
       S.settings.lock = keepLock;
       S.settings.plusKey = keepPlus;
+      const def = root.Defaults.defaultSettings();
+      for (const k of ACCOUNT_SETTINGS) {
+        const v = keepAccount[k] !== undefined ? keepAccount[k] : def[k];
+        if (v === undefined) delete S.settings[k];
+        else S.settings[k] = JSON.parse(JSON.stringify(v));
+      }
       // keep this phone's account link and sync bookkeeping; take everything else from the backup
       const device = {};
       for (const k of DEVICE_META) if (S.meta[k] !== undefined) device[k] = S.meta[k];
