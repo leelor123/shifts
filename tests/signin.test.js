@@ -293,7 +293,7 @@ T.test('LauncherActivity: the hello right after the widgets\' one, the ask taken
   const hw = ready.indexOf('postMessage("shaati:widgets"'), hs = ready.indexOf('postMessage("shaati:signin"');
   T.ok(hw > 0 && hs > hw, 'the sign-in hello after the widgets\' hello');
   for (const other of ['shaati:notes', 'shaati:review', 'shaati:geo']) T.ok(ready.indexOf('"' + other + '"') > hs, 'before ' + other);
-  T.ok(/SignInActivity\.sink = \(m\) -> runOnUiThread\(\(\) -> \{\s*if \(isFinishing\(\)\) return;[\s\S]{0,160}ss\.postMessage\(m, null\)/.test(ready), 'answers go to the page');
+  T.ok(/SignInActivity\.sink = \(m\) -> main\.post\(\(\) -> \{\s*androidx\.browser\.customtabs\.CustomTabsSession ss = sessionOf\(tl\);\s*if \(ss != null\) ss\.postMessage\(m, null\)/.test(ready), 'answers go to the page');
   const post = a.slice(a.indexOf('public void onPostMessage'), a.indexOf('// the starts and ends tapped on a widget'));
   const take = post.indexOf('if (SignInActivity.isSignIn(message)) { SignInActivity.expect(message); return; }');
   T.ok(take > 0 && take < post.indexOf('WidgetData.save'), 'the ask never reaches the widgets\' numbers');

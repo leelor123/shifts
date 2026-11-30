@@ -136,6 +136,11 @@ T.test('a tap while the app is open reaches the page over its channel (no second
   T.ok(/overridePendingTransition\(0, 0\)/.test(no), 'it never shows a frame of its own');
   const and = read('tools/android.js');
   T.ok(/NoteOpen\.sink = /.test(and) && /"shaati:open " \+ url/.test(and) && /RESULT_SUCCESS/.test(and), 'the launcher hands the address to the page, and says whether the page took it');
-  T.ok(/if \(NoteOpen\.sink == mOpenSink\) NoteOpen\.sink = null;/.test(and), 'and forgets it when it goes');
+  // the launcher finishes itself right after Chrome opens (seen on the phone, 30 Nov 2026): what goes to the page later
+  // must not hang on it, or every tap on a notification starts the app again and the page loads again
+  const ready = and.slice(and.indexOf('public void onMessageChannelReady'), and.indexOf('public void onPostMessage'));
+  T.ok(ready.length > 0 && !/isFinishing\(\)|runOnUiThread/.test(ready), 'the later messages to the page do not depend on the launcher being alive');
+  T.ok((ready.match(/sessionOf\(tl\)/g) || []).length >= 3 && /final com\.google\.androidbrowserhelper\.trusted\.TwaLauncher tl = mShaatiLauncher;/.test(ready), 'sign-in, the notification target and the workplace status go over the session itself');
+  T.ok(!/NoteOpen\.sink = null/.test(and), 'the open page is not forgotten when the launcher goes');
   T.ok(/<activity android:name="\.NoteOpen"[^>]*android:theme="@style\/SignInTheme"[^>]*android:noHistory="true"/.test(and) && /<activity android:name="\.NoteOpen"[^>]*android:exported="false"/.test(and), 'registered: see-through, not kept, not open to other apps');
 });

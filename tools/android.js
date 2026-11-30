@@ -212,20 +212,24 @@ function patchLauncher() {
                 // Google sign-in in Android's own account picker (SignInActivity): said right after the widgets' hello,
                 // so a page that hears another hello first knows it is in an app without it (src/app/native-signin.js)
                 if (s != null) s.postMessage("shaati:signin", null);
-                SignInActivity.sink = (m) -> runOnUiThread(() -> {
-                    if (isFinishing()) return;
-                    androidx.browser.customtabs.CustomTabsSession ss = widgetSession();
+                // What goes to the page later (sign-in, a notification's target, the workplace status) goes over the
+                // Chrome session itself, never through this activity: it finishes itself right after Chrome opens
+                // (seen on the phone, 30 Nov 2026: a guard on this activity's end turned every tap on a notification into
+                // a new start and a page that loads again). The session lives on with the page; a message the page
+                // no longer takes comes back refused, and then the caller does what it did before.
+                final com.google.androidbrowserhelper.trusted.TwaLauncher tl = mShaatiLauncher;
+                final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
+                SignInActivity.sink = (m) -> main.post(() -> {
+                    androidx.browser.customtabs.CustomTabsSession ss = sessionOf(tl);
                     if (ss != null) ss.postMessage(m, null);
                 });
                 // a tap on a notification (or a widget) while the page is open: its target goes to the page here, and the
                 // page opens it without loading again (NoteOpen; src/app/widgets.js, App.openTarget). Not taken (the
                 // channel gone, the page loading again): NoteOpen opens the app at that address, as before
-                mOpenSink = (url) -> {
-                    if (isFinishing()) return false;
-                    androidx.browser.customtabs.CustomTabsSession os = widgetSession();
+                NoteOpen.sink = (url) -> {
+                    androidx.browser.customtabs.CustomTabsSession os = sessionOf(tl);
                     return os != null && os.postMessage("shaati:open " + url, null) == androidx.browser.customtabs.CustomTabsService.RESULT_SUCCESS;
                 };
-                NoteOpen.sink = mOpenSink;
                 // this app shows the notifications itself, at their time, also while closed (NoteCenter): the page
                 // sends it the list of the coming days and the ones of now (src/app/phone-notes.js)
                 if (s != null) s.postMessage("shaati:notes", null);
@@ -238,9 +242,8 @@ ${WORK_GEOFENCE ? `                // this app can suggest a shift at the workpl
                 if (s != null) s.postMessage("shaati:geo", null);
                 // and its later answers: Google Play services may refuse the circle after the status went out (Location
                 // Accuracy off), and the page shows it as needing attention, not as on
-                WorkGeo.sink = (st) -> runOnUiThread(() -> {
-                    if (isFinishing()) return;
-                    androidx.browser.customtabs.CustomTabsSession gs = widgetSession();
+                WorkGeo.sink = (st) -> main.post(() -> {
+                    androidx.browser.customtabs.CustomTabsSession gs = sessionOf(tl);
                     if (gs != null) gs.postMessage(st, null);
                 });
 ` : ''}                sendTaps(s);
@@ -269,15 +272,6 @@ ${WORK_GEOFENCE ? `                // this app can suggest a shift at the workpl
         };
     }
 
-    // the open page, for a tap on a notification (NoteOpen): forgotten with this launcher
-    private NoteOpen.Sink mOpenSink;
-
-    @Override
-    protected void onDestroy() {
-        if (NoteOpen.sink == mOpenSink) NoteOpen.sink = null;
-        super.onDestroy();
-    }
-
     // the starts and ends tapped on a widget (WidgetData) go to the page, which saves them as shifts
     private void sendTaps(androidx.browser.customtabs.CustomTabsSession s) {
         String taps = WidgetData.tapsMessage(getApplicationContext());
@@ -298,12 +292,17 @@ ${WORK_GEOFENCE ? `                // this app can suggest a shift at the workpl
 
     // the launcher's session (it keeps it private): found by its type, which survives code shrinking
     private androidx.browser.customtabs.CustomTabsSession widgetSession() {
-        if (mShaatiLauncher == null) return null;
+        return sessionOf(mShaatiLauncher);
+    }
+
+    // the launcher's Chrome session; TwaLauncher.destroy() (this activity's end) unbinds the service but keeps it
+    private static androidx.browser.customtabs.CustomTabsSession sessionOf(com.google.androidbrowserhelper.trusted.TwaLauncher launcher) {
+        if (launcher == null) return null;
         for (java.lang.reflect.Field f : com.google.androidbrowserhelper.trusted.TwaLauncher.class.getDeclaredFields()) {
             if (!androidx.browser.customtabs.CustomTabsSession.class.isAssignableFrom(f.getType())) continue;
             try {
                 f.setAccessible(true);
-                return (androidx.browser.customtabs.CustomTabsSession) f.get(mShaatiLauncher);
+                return (androidx.browser.customtabs.CustomTabsSession) f.get(launcher);
             } catch (Exception e) {
                 return null;
             }
