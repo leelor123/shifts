@@ -33,7 +33,12 @@
   // the letters of one language in a name, and the name read without separators and with look-alike letters and digits
   // as the Latin ones, as firestore.rules reads it ("Sha.ati Supp.ort", a Cyrillic "ЅНААТІ"; security scan, 2 Nov 2026)
   const ONE_SCRIPT = [/^[א-ת0-9 _.'׳-]+$/, /^[a-zA-ZÀ-ÖØ-öø-ÿ0-9 _.'׳-]+$/, /^[Ѐ-ӿ0-9 _.'׳-]+$/, /^[؀-ۿ0-9 _.'׳-]+$/];
-  const FOLD = [[/[ _.'׳-]/g, ''], [/[ѕ5]/g, 's'], [/[һн]/g, 'h'], [/[а4]/g, 'a'], [/[т7]/g, 't'], [/[іl1]/g, 'i'], [/р/g, 'p'], [/[о0]/g, 'o'], [/[е3]/g, 'e'],
+  // and the accented Latin letters the names allow as plain ones, and "rn" as "m" ("Ádmin", "Suppórt", "Adrnin"
+  // passed both; security audit, 30 Nov 2026). The same pairs as firestore.rules foldNick (tests/leaderboard.test.js).
+  const FOLD = [[/[ _.'׳-]/g, ''],
+    [/[àáâãäåæ]/g, 'a'], [/ç/g, 'c'], [/[èéêë]/g, 'e'], [/[ìíîï]/g, 'i'], [/ñ/g, 'n'], [/[òóôõöø]/g, 'o'], [/[ùúûü]/g, 'u'],
+    [/[ýÿ]/g, 'y'], [/ð/g, 'd'], [/[ßþ]/g, 's'], [/rn/g, 'm'],
+    [/[ѕ5]/g, 's'], [/[һн]/g, 'h'], [/[а4]/g, 'a'], [/[т7]/g, 't'], [/[іl1]/g, 'i'], [/р/g, 'p'], [/[о0]/g, 'o'], [/[е3]/g, 'e'],
     [/с/g, 'c'], [/у/g, 'y'], [/к/g, 'k'], [/м/g, 'm'], [/х/g, 'x'], [/в/g, 'b'], [/ј/g, 'j']];
   const fold = (n) => FOLD.reduce((x, [re, to]) => x.replace(re, to), String(n).toLowerCase());
 

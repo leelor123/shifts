@@ -246,8 +246,14 @@ service cloud.firestore {
     // a write straight to the database once put "Shaati Support" on the public table (security scan, 1 Nov 2026)
     // checked as read, not as typed (the rules' lower() leaves Cyrillic capitals as they are, so both cases are listed): without the separators, and with the letters and digits that look like Latin ones
     // read as those ("Sha.ati Supp.ort", "ЅНААТІ" in Cyrillic and "5upp0rt" passed; security scan, 2 Nov 2026)
+    // and the accented Latin letters the names allow read as plain ones, and "rn" as "m" ("Ádmin", "Suppórt" and
+    // "Adrnin" passed; security audit, 30 Nov 2026; both cases listed, as lower() may leave them)
     function foldNick(n) {
-      return n.lower().replace("[ _.'׳-]", '').replace('[ѕЅ5]', 's').replace('[һнҺН]', 'h').replace('[аА4]', 'a').replace('[тТ7]', 't')
+      return n.lower().replace("[ _.'׳-]", '')
+        .replace('[àáâãäåæÀÁÂÃÄÅÆ]', 'a').replace('[çÇ]', 'c').replace('[èéêëÈÉÊË]', 'e').replace('[ìíîïÌÍÎÏ]', 'i')
+        .replace('[ñÑ]', 'n').replace('[òóôõöøÒÓÔÕÖØ]', 'o').replace('[ùúûüÙÚÛÜ]', 'u').replace('[ýÿÝ]', 'y').replace('[ðÐ]', 'd')
+        .replace('[ßþÞ]', 's').replace('rn', 'm')
+        .replace('[ѕЅ5]', 's').replace('[һнҺН]', 'h').replace('[аА4]', 'a').replace('[тТ7]', 't')
         .replace('[іІl1]', 'i').replace('[рР]', 'p').replace('[оО0]', 'o').replace('[еЕ3]', 'e').replace('[сС]', 'c').replace('[уУ]', 'y')
         .replace('[кК]', 'k').replace('[мМ]', 'm').replace('[хХ]', 'x').replace('[вВ]', 'b').replace('[јЈ]', 'j');
     }

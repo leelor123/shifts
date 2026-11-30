@@ -42,14 +42,26 @@
 
   /** My invitation code (made once, kept in the settings so every phone of the account shares it). */
   // (one at a time: two taps at once made two codes, and the first one's link pointed nowhere the account kept)
+  // A kept code is used only once the account is seen to own it (refc/{code}.by): a code that came from elsewhere
+  // (an old backup file made by another account) would credit that account and could not be deleted with this one
+  // (security audit, 30 Nov 2026). Seen once per account and code (meta.refOk, this phone's); no answer (offline)
+  // keeps the code as before, and only a clear "someone else's" or "gone" makes a new one.
   const myCode = root.U.single(async function () {
-    if (/^[a-z0-9]{10,20}$/.test(S.settings.refCode || '')) return S.settings.refCode;
-    const c = R.code(rand);
+    const old = /^[a-z0-9]{10,20}$/.test(S.settings.refCode || '') ? S.settings.refCode : '';
     const { fs, db } = await Cloud().sdk();
+    if (old) {
+      if (S.meta.refOk === uid() + ':' + old) return old;
+      let snap = null;
+      try { snap = await fs.getDoc(fs.doc(db, 'refc', old)); } catch (e) { return old; }
+      if (snap.exists() && (snap.data() || {}).by === uid()) { await Store.setMeta({ refOk: uid() + ':' + old }); return old; }
+    }
+    const c = R.code(rand);
     await fs.setDoc(fs.doc(db, 'refc', c), { by: uid() });
     await Store.setSettings((s) => { s.refCode = c; });
+    await Store.setMeta({ refOk: uid() + ':' + c });
     return c;
   });
+  Invite._myCode = myCode;
   Invite.link = async () => APP_URL + '?ref=' + (await myCode());
 
   /** Sends my link (the phone's share sheet, or copied). */
@@ -153,7 +165,8 @@
         const { fs, db } = await Cloud().sdk();
         const ref = fs.doc(db, 'refc', c);
         const snap = await fs.getDoc(ref);
-        if (snap.exists()) await fs.deleteDoc(ref);
+        // only a code this account owns (a code from elsewhere is not ours to delete, and the rules refuse it)
+        if (snap.exists() && (snap.data() || {}).by === uid()) await fs.deleteDoc(ref);
       } catch (e) { if (opts && opts.strict) throw e; }
     }
     await Store.setMeta({ plusGift: null });
