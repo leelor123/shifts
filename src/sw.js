@@ -225,12 +225,14 @@ async function runClick(e) {
   const d = e.notification.data || {};
   const stop = e.action === 'stop';
   if (stop && d.run) await runKept((o) => { o.stop = { at: Date.now(), start: d.run }; }).catch(() => {});
-  const msg = { type: stop ? 'shaati-run-stop' : 'shaati-go-home' };
+  // the body: the running shift (its target, app.js App.openTarget), as every other notification's body
+  const url = d.url || './?action=running#home';
+  const msg = stop ? { type: 'shaati-run-stop' } : { type: 'shaati-open', url };
   const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
   for (const c of all) {
     if ('focus' in c) { try { await c.focus(); } catch (err) { /* ignore */ } c.postMessage(msg); return; }
   }
-  if (self.clients.openWindow) await self.clients.openWindow('./#home');
+  if (self.clients.openWindow) await self.clients.openWindow(stop ? './#home' : url);
 }
 self.addEventListener('notificationclose', (e) => {
   const d = e.notification.data || {};

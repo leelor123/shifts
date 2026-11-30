@@ -105,7 +105,7 @@
       await App.webNote(c.title, {
         body: c.body, tag: R.TAG, renotify: false, silent: true, requireInteraction: true, timestamp: a.start,
         icon: 'icon-192.png', badge: 'badge-96.png', lang: U.LANG, dir: U.RTL ? 'rtl' : 'ltr',
-        data: { url: './#home', run: a.start }, oldApp: true,
+        data: { url: './?action=running#home', run: a.start }, oldApp: true,
         actions: [{ action: 'stop', title: 'סיום משמרת' }],
       });
       last = { key, at: now };

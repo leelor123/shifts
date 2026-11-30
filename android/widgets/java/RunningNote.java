@@ -96,7 +96,7 @@ final class RunningNote {
         String title = run.optString("title"), body = run.optString("body"), pub = run.optString("pub", title);
         long total = Math.max(60 * MIN, run.optLong("total", 8 * 60 * MIN));
         Bitmap coin = NoteCenter.bitmap(c, R.drawable.w_coin_happy);
-        PendingIntent stop = ShaatiWidget.tap(c, "stop", 7401), open = NoteCenter.open(c, "./#home", 7400);
+        PendingIntent stop = ShaatiWidget.tap(c, "stop", 7401), open = NoteCenter.open(c, "./?action=running#home", 7400);
         Notification n;
         if (Build.VERSION.SDK_INT >= 36) {
             // Android's own live look: the bar from the start to the usual length, the coin riding on it

@@ -142,8 +142,9 @@ final class NoteCenter {
         return r.buildUpon().appendQueryParameter("source", "twa").build();
     }
 
+    /** A tap on a notification: its target, through NoteOpen (to the page while the app is open, else the app opens there). */
     static PendingIntent open(Context c, String url, int code) {
-        Intent i = new Intent(Intent.ACTION_VIEW, address(url), c, LauncherActivity.class)
+        Intent i = new Intent(Intent.ACTION_VIEW, address(url), c, NoteOpen.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         return PendingIntent.getActivity(c, code, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
@@ -261,7 +262,7 @@ final class NoteCenter {
                 .setGroupSummary(true)
                 .setGroupAlertBehavior(NotificationCompat.GROUP_ALERT_CHILDREN)
                 .setAutoCancel(true)
-                .setContentIntent(open(c, "./#home", 7300));
+                .setContentIntent(open(c, "./?action=notes#home", 7300)); // the list of notifications
         nm.notify(SUMMARY, 1, b.build());
     }
 

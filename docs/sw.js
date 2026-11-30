@@ -5,7 +5,7 @@
  * background and activates when the user taps "עדכן".
  * IndexedDB data is never touched by updates.
  * ============================================================ */
-const VERSION = '1.47.0-e7476981';
+const VERSION = '1.48.0-dda9f2bb';
 const SHELL = 'shiftpay-shell-' + VERSION;
 const RUNTIME = 'shiftpay-runtime-v1';
 const FONTS = ['rubik-hebrew', 'rubik-latin', 'rubik-latin-ext', 'rubik-arabic', 'rubik-cyrillic', 'rubik-cyrillic-ext', 'fredoka-hebrew', 'fredoka-latin', 'fredoka-latin-ext'].map((f) => './fonts/' + f + '.woff2');
@@ -225,12 +225,14 @@ async function runClick(e) {
   const d = e.notification.data || {};
   const stop = e.action === 'stop';
   if (stop && d.run) await runKept((o) => { o.stop = { at: Date.now(), start: d.run }; }).catch(() => {});
-  const msg = { type: stop ? 'shaati-run-stop' : 'shaati-go-home' };
+  // the body: the running shift (its target, app.js App.openTarget), as every other notification's body
+  const url = d.url || './?action=running#home';
+  const msg = stop ? { type: 'shaati-run-stop' } : { type: 'shaati-open', url };
   const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
   for (const c of all) {
     if ('focus' in c) { try { await c.focus(); } catch (err) { /* ignore */ } c.postMessage(msg); return; }
   }
-  if (self.clients.openWindow) await self.clients.openWindow('./#home');
+  if (self.clients.openWindow) await self.clients.openWindow(stop ? './#home' : url);
 }
 self.addEventListener('notificationclose', (e) => {
   const d = e.notification.data || {};

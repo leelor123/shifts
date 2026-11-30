@@ -256,13 +256,16 @@
         n.body = `התחלת ב-${U.epochHM(start)}. שכחת לעצור? אפשר לסיים עכשיו ולתקן את שעת הסיום.`;
       }
       n.sub = 'טיימר פעיל';
-      n.acts.push({ id: 'stop', title: 'לסיים ולתקן', url: './?action=stop#home' });
+      // the body too: the end of the shift (it opened the list of notifications; the user, 30 Nov 2026)
+      n.url = './?action=stop#home';
+      n.acts.push({ id: 'stop', title: 'לסיים ולתקן', url: n.url });
     } else if (t === 'away') {
       const d = (a.data && a.data.days) || 3;
       n.title = 'שכחת לרשום משמרת?';
       n.body = `לא נכנסת לשעתי כבר ${d} ימים. אם עבדת בהם, רישום של דקה שומר את השכר שלך מדויק.`;
       n.sub = 'תזכורת';
-      n.acts.push({ id: 'add', title: 'להוסיף משמרת', url: './?action=add#home' });
+      n.url = './?action=add#home';
+      n.acts.push({ id: 'add', title: 'להוסיף משמרת', url: n.url });
     } else if (t === 'daily' && a.data) {
       const D = a.data;
       n.sub = 'הודעה יומית';
@@ -279,7 +282,8 @@
       } else if (D.kind === 'month') {
         n.title = `בתקופת השכר עד עכשיו: ${U.money(D.gross, 0)} ברוטו`;
         n.body = `${D.shifts === 1 ? 'משמרת אחת' : `${D.shifts} משמרות`} · ${U.num(D.hours, 1)} שעות. ${D.left === 0 ? 'התקופה נגמרת היום.' : D.left === 1 ? 'התקופה נגמרת מחר.' : `עוד ${D.left} ימים עד סוף התקופה.`}`;
-        n.url = './#home';
+        // the pay period's own summary (reports › summary), not the bare home screen
+        n.url = './?action=summary#home';
       } else if (D.kind === 'tip') {
         const tip = TIPS.find((x) => x.id === D.tip) || TIPS[0];
         n.title = tip.title;

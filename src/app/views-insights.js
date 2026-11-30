@@ -9,9 +9,14 @@
   const { icon, esc } = UI;
   const CATS = [['all', 'הכול'], ['summary', 'סיכומים'], ['money', 'שיאים ויעדים'], ['reminder', 'תזכורות']];
 
-  App.actions.insights = () => {
+  /** The list of notifications; focus (a record's key or id): opened on that one, in view, marked a moment, read. */
+  App.actions.insights = (focus) => {
     let cat = 'all';
     let sheetEl = null;
+    const rec = focus ? S.notifications.find((x) => x.key === focus || x.id === focus) : null;
+    // kept in the rows while it fades, so a redraw (marked read, a new one) never cuts the tint off
+    let focusId = rec ? rec.id : '';
+    if (focusId) setTimeout(() => { focusId = ''; }, 2600);
     const body = () => {
       const live = App.insights ? App.insights.live : [];
       const list = S.notifications.filter((n) => cat === 'all' || n.cat === cat).sort((a, b) => b.createdAt - a.createdAt);
@@ -21,7 +26,7 @@
       return `<div class="chips">${cats.length > 2 ? cats.map(([k, l]) => `<button class="chip ${cat === k ? 'on' : ''}" data-cat="${k}">${l}</button>`).join('') : ''}</div>
         ${live.length && (cat === 'all' || cat === 'money') ? `<div class="card tonal">${live.map((a) => App.insightRow(a)).join('')}</div>` : ''}
         <div class="row-flex small" style="margin:4px 4px 8px"><span>${list.length} התראות${unread ? ` · ${unread} חדשות` : ''}</span><span class="spacer"></span>${unread ? '<button class="btn text sm" data-readall>סמן הכול כנקרא</button>' : ''}<button class="btn text sm" data-settings>${icon('settings', 's')} הגדרות</button></div>
-        ${list.length ? `<div class="card" style="padding:4px 12px">${list.map((n) => `<div class="card-link" data-n="${esc(n.id)}">${App.insightRow(n, { notif: true })}</div>`).join('')}</div>`
+        ${list.length ? `<div class="card" style="padding:4px 12px">${list.map((n) => `<div class="card-link${n.id === focusId ? ' nt-focus' : ''}" data-n="${esc(n.id)}">${App.insightRow(n, { notif: true })}</div>`).join('')}</div>`
           : UI.emptyState('bell', 'אין התראות', 'כאן יופיעו הסיכום השבועי והחודשי, שיאים ויעדים, ותזכורות חשובות בלבד.')}
         <div class="tiny muted" style="margin:10px 4px">התראות פוש: ${('Notification' in window) ? (Notification.permission === 'granted' ? 'מופעלות' : Notification.permission === 'denied' ? 'חסומות בדפדפן' : 'לא אושרו עדיין') : 'לא נתמכות'} · לכל היותר התראת חריגה אחת ביום; תזכורות קריטיות בנפרד.</div>`;
     };
@@ -30,6 +35,13 @@
       title: 'התראות ותובנות', full: true, body: body(),
       onMount: (el) => {
         sheetEl = el;
+        // opened from that notification: its row in the middle of the list before the sheet rises (no jump after)
+        const row = rec ? [...el.querySelectorAll('[data-n]')].find((x) => x.dataset.n === rec.id) : null;
+        if (row) {
+          const sb = el.querySelector('.sh-body');
+          sb.scrollTop = Math.max(0, row.getBoundingClientRect().top - sb.getBoundingClientRect().top + sb.scrollTop - (sb.clientHeight - row.offsetHeight) / 2);
+          if (!rec.read) Store.put('notifications', Object.assign({}, rec, { read: true })).catch(() => {});
+        }
         el.addEventListener('click', async (e) => {
           const c = e.target.closest('[data-cat]');
           if (c) { cat = c.dataset.cat; redraw(); return; }
@@ -71,7 +83,16 @@
       if (slip) later(() => App.sheetsApi.payslip(slip.id)); else later(() => App.actions['payslip-new']());
     }
     else if (rec.type === 'monthly' && App.recap && data.pk) later(() => App.recap.open(data.pk));
-    else if (!inList) later(() => App.actions.insights()); // a summary, a record, a goal: the list, where it is explained
+    // a summary, a record, a goal: the list, where it is explained, opened on that one. A cold start may come before
+    // the record (it comes with the account's sync): it waits for it a little, else the list as it is
+    else if (!inList) later(() => {
+      let n = 0;
+      const open = () => {
+        const has = S.notifications.some((x) => x.key === rec.key || x.id === rec.key);
+        if (has || ++n > 12) App.actions.insights(has ? rec.key : null); else setTimeout(open, 250);
+      };
+      open();
+    });
     // read: the record (when the app has it already) is marked as such
     const known = S.notifications.find((x) => x.key === rec.key || x.id === rec.key);
     if (!inList && known && !known.read) Store.put('notifications', Object.assign({}, known, { read: true })).catch(() => {});

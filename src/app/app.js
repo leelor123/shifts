@@ -1162,16 +1162,11 @@
       document.addEventListener('click', App.linkOut);
     }
     App.fieldHints(document); // fields that are not personal never get Chrome's address, card and password offers
-    App.pendingAction = params.get('action');
+    // what the address asks (a tap on a notification, a widget, a shortcut, the NFC sticker): App.readTarget, the one
+    // reader of a target, also for a tap while the app is open (App.openTarget)
+    App.pendingAction = App.readTarget(location.search);
     // the website page that sent this device (?from=seo-<page>): the first one is kept, for the anonymous statistics
     if (root.Stats && !S.meta.firstFrom) { const src = root.Stats.cleanFrom(params.get('from')); if (src) Store.setMeta({ firstFrom: src }); }
-    // the suggestion at one of several workplaces (core/arrive.js): the employer its shift starts at
-    App.pendingEmp = App.pendingAction === 'start' && root.Arrive ? root.Arrive.cleanEmp(params.get('emp')) : '';
-    // its "start a shift" from the Android app 1.45 (?action=arrive&t=…&emp=…): the employer, and when the person came
-    if (App.pendingAction === 'arrive' && root.Arrive) { App.pendingEmp = root.Arrive.cleanEmp(params.get('emp')); App.pendingArrive = root.Arrive.arrivedAt(params.get('t'), Date.now()); }
-    // a tap on the phone's notification: what it is about (core/noteplan.js noteUrl)
-    App.pendingNote = App.pendingAction === 'note' ? { type: params.get('type') || '', key: params.get('key') || '', ref: params.get('ref') || '', data: { pk: params.get('pk') || '', year: params.get('year') || '' } } : null;
-    App.pendingTag = root.Nfc ? root.Nfc.readOpen(location.search) : null; // ?action=nfc&tag=… (a touch on an NFC sticker)
     if (App.pendingAction) history.replaceState(null, '', location.pathname + location.hash);
 
     // Google sign-in is required. Nothing on screen waits for Google to load: a returning user goes
@@ -1288,6 +1283,49 @@
     if (last || roles.length === 1) { App.startShift((last || roles[0]).id); return; }
     App.sheetsApi.pickRole('באיזה תפקיד?', (rid) => App.startShift(rid), roles);
   };
+  /** A target's address (?action=… and what it needs): its action, with what goes with it kept for App.doAction. The one
+   *  reader, for the address the app opens with and for a tap while it is open (App.openTarget). */
+  App.readTarget = function (search) {
+    const p = new URLSearchParams(search || '');
+    const action = p.get('action') || null;
+    // the suggestion at one of several workplaces (core/arrive.js): the employer its shift starts at; its "start a
+    // shift" from the Android app 1.45 (?action=arrive&t=…&emp=…): the employer, and when the person came
+    App.pendingEmp = (action === 'start' || action === 'arrive') && root.Arrive ? root.Arrive.cleanEmp(p.get('emp')) : '';
+    App.pendingArrive = action === 'arrive' && root.Arrive ? root.Arrive.arrivedAt(p.get('t'), Date.now()) : null;
+    // a tap on the phone's notification: what it is about (core/noteplan.js noteUrl)
+    App.pendingNote = action === 'note' ? { type: p.get('type') || '', key: p.get('key') || '', ref: p.get('ref') || '', data: { pk: p.get('pk') || '', year: p.get('year') || '' } } : null;
+    App.pendingTag = action === 'nfc' && root.Nfc ? root.Nfc.readOpen('?' + p.toString()) : null; // ?action=nfc&tag=… (a touch on an NFC sticker)
+    return action;
+  };
+  /** A tap on a notification (or a widget) while the app is open: the worker's message in a browser (app/phone-notes.js,
+   *  run-note.js), the Android app's over its channel (NoteOpen.java, app/widgets.js). The app goes there without
+   *  loading again, once it is on the screen (a sheet rises in view, not behind the phone's own animation), and a
+   *  second tap on the same one within moments does nothing (the same sheet never opens twice). */
+  let lastTarget = { url: '', at: 0 };
+  App.openTarget = function (url) {
+    let u;
+    try { u = new URL(String(url), location.href); } catch (e) { return false; }
+    if (u.origin !== location.origin) return false;
+    const key = u.search + u.hash;
+    const same = key === lastTarget.url && Date.now() - lastTarget.at < 2500;
+    if (same) return true;
+    lastTarget = { url: key, at: Date.now() };
+    const go = () => {
+      if (App.blocking || !App.model || !S.settings) { setTimeout(go, 400); return; }
+      const action = App.readTarget(u.search);
+      if (action) App.doAction(action);
+      // no action (a widget's "open the app"): the home screen, unless something is half-filled on the screen
+      else if (!document.querySelector('.sheet, .dialog') && App.tab !== 'home') App.go('home');
+    };
+    if (document.visibilityState === 'visible') go();
+    else {
+      const seen = () => { if (document.visibilityState !== 'visible') return; document.removeEventListener('visibilitychange', seen); clearTimeout(t); go(); };
+      // the page may never hear it (an old Chrome): it goes on after a moment anyway
+      const t = setTimeout(() => { document.removeEventListener('visibilitychange', seen); go(); }, 1500);
+      document.addEventListener('visibilitychange', seen);
+    }
+    return true;
+  };
   App.doAction = function (action) {
     App.afterUnlock(() => {
       const emp = (action === 'start' || action === 'arrive') && App.pendingEmp ? S.employers.find((e) => e.id === App.pendingEmp) : null;
@@ -1301,6 +1339,20 @@
       if (action === 'note' && App.openNote) App.openNote(App.pendingNote || {}); // a tap on the phone's notification (core/noteplan.js noteUrl)
       if (action === 'nfc' && App.nfcOpen) App.nfcOpen(App.pendingTag || ''); // a touch on the NFC sticker at work (app/nfc.js): starts or ends a shift
       if (action === 'add') App.sheetsApi.shiftEditor();
+      // the running shift's notification: the running shift's card, in view on home (unless something is half-filled)
+      if (action === 'running' && !document.querySelector('.sheet, .dialog')) {
+        if (App.tab !== 'home') App.go('home');
+        setTimeout(() => {
+          const card = document.querySelector('#view .timer-card');
+          if (!card) return;
+          const r = card.getBoundingClientRect();
+          if (r.top < 0 || r.bottom > innerHeight) card.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+        }, 350);
+      }
+      // the pay period so far (the daily message): its summary
+      if (action === 'summary' && App.actions['go-summary']) App.actions['go-summary']();
+      // several of the Android app's notifications in one group: the list of notifications
+      if (action === 'notes' && App.actions.insights) setTimeout(() => App.actions.insights(), 300);
       if (action === 'rights' && App.actions.rights) setTimeout(() => App.actions.rights(), 300); // the daily message's fact on a right (core/noteplan.js)
       if (action === 'schedule' && App.importSchedule) App.importSchedule(); // the app icon's shortcut
       if (action === 'share-in' && App.receiveShare) App.receiveShare(); // shared to the app (sw.js)

@@ -440,6 +440,11 @@ final class WorkGeo {
             String body = lc.getString(start ? R.string.w_geo_in_b : R.string.w_geo_out_b);
             String tag = start ? TAG_IN : TAG_OUT;
             boolean quiet = quietHour(now);
+            // where a tap goes, the body as the first button (the user, 30 Nov 2026: a tap on the arrival notification
+            // opened only the home screen). Arriving: "start a shift" opens the app at ?action=arrive with this moment (t)
+            // and the place's employer, and the app asks when the person came and whether they are still at work
+            // (app/arrive.js App.arriveSheet). Leaving: the end of the shift.
+            String go = start ? "./?action=arrive&t=" + now + (emp.isEmpty() ? "" : "&emp=" + Uri.encode(emp)) : "./?action=stop";
             NotificationCompat.Builder b = new NotificationCompat.Builder(c, "shaati_shifts")
                     .setSmallIcon(R.drawable.ic_notification_icon)
                     .setColor(COLOR)
@@ -452,16 +457,13 @@ final class WorkGeo {
                     // at night it still comes (a night shift starts then), without sound or vibration
                     .setPriority(quiet ? NotificationCompat.PRIORITY_LOW : NotificationCompat.PRIORITY_HIGH)
                     .setSilent(quiet)
-                    .setContentIntent(NoteCenter.open(c, "./#home", tag.hashCode()))
+                    .setContentIntent(NoteCenter.open(c, go, tag.hashCode()))
                     .setTimeoutAfter((start ? 3 * 60 : 2 * 60) * MIN)
                     .setWhen(now)
                     .setShowWhen(true)
-                    // arriving (the user, 26 Nov 2026): "start a shift" or "no, thanks". The start opens the app at
-                    // ?action=arrive with this moment (t) and the place's employer: the app asks when the person came and
-                    // whether they are still at work (app/arrive.js App.arriveSheet). Leaving: "end the shift" or turn
+                    // arriving (the user, 26 Nov 2026): "start a shift" or "no, thanks". Leaving: "end the shift" or turn
                     // that place's suggestions off.
-                    .addAction(0, lc.getString(start ? R.string.w_geo_start : R.string.w_geo_stop),
-                            NoteCenter.open(c, start ? "./?action=arrive&t=" + now + (emp.isEmpty() ? "" : "&emp=" + Uri.encode(emp)) : "./?action=stop", tag.hashCode() + 1))
+                    .addAction(0, lc.getString(start ? R.string.w_geo_start : R.string.w_geo_stop), NoteCenter.open(c, go, tag.hashCode() + 1))
                     .addAction(0, lc.getString(start ? R.string.w_geo_no : R.string.w_geo_off), start ? noIntent(c) : offIntent(c, id));
             // which place, when it has a name (the user's own word for it, e.g. the employer)
             if (!name.isEmpty()) b.setSubText(name);
@@ -483,7 +485,7 @@ final class WorkGeo {
                     .setAutoCancel(true)
                     .setSilent(true)
                     .setCategory(NotificationCompat.CATEGORY_REMINDER)
-                    .setContentIntent(NoteCenter.open(c, "./#home", TAG_SUM.hashCode()))
+                    .setContentIntent(NoteCenter.open(c, go, TAG_SUM.hashCode()))
                     .setTimeoutAfter((start ? 3 * 60 : 2 * 60) * MIN)
                     .build());
         } catch (Exception e) {

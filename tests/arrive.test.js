@@ -88,9 +88,9 @@ T.test('review fixes (15 Nov 2026): an emoji is never cut in half, the next plac
 });
 T.test('?action=start&emp=: the shift starts at that employer, after the same question', () => {
   const app = read('src/app/app.js');
-  T.ok(app.includes("App.pendingEmp = App.pendingAction === 'start' && root.Arrive ? root.Arrive.cleanEmp(params.get('emp')) : '';"), 'read and cleaned');
+  T.ok(app.includes("App.pendingEmp = (action === 'start' || action === 'arrive') && root.Arrive ? root.Arrive.cleanEmp(p.get('emp')) : '';"), 'read and cleaned (App.readTarget)');
   T.ok(/UI\.confirm\('התחל משמרת', emp && S\.employers\.length > 1 \? emp\.name \|\| '' : '', 'התחלה'\)\.then\(\(ok\) => \{ if \(ok && !S\.activeShift\) startAt\(emp\); \}\);/.test(app), 'asks first');
-  T.ok(read('src/app/phone-notes.js').includes("App.pendingEmp = root.Arrive ? root.Arrive.cleanEmp(p.get('emp')) : '';"), 'a tap while the app is open too');
+  T.ok(read('src/app/phone-notes.js').includes('App.openTarget(e.data.url);') && /App\.openTarget = function[\s\S]*?App\.readTarget\(u\.search\)/.test(app), 'a tap while the app is open too (the same reader)');
 });
 T.test('the arrival suggestion (1.45): "start a shift" asks when you came; "no, thanks" only closes it', () => {
   const j = read('android/widgets/java/WorkGeo.java');
@@ -99,8 +99,10 @@ T.test('the arrival suggestion (1.45): "start a shift" asks when you came; "no, 
   T.ok(rc.includes('if (WorkGeo.ACTION_NO.equals(a)) {') && j.includes('if (nm != null) cancel(nm, TAG_IN);'), 'no, thanks closes the arrival suggestion and nothing else');
   for (const l of ['', '-en', '-ru', '-ar', '-fr', '-es', '-am']) T.ok(/<string name="w_geo_no">[^<]+<\/string>/.test(read('android/widgets/res/values' + l + '/w_strings.xml')), 'w_geo_no ' + (l || 'he'));
   const app = read('src/app/app.js');
-  T.ok(app.includes("App.pendingArrive = root.Arrive.arrivedAt(params.get('t'), Date.now());") && app.includes("if (action === 'arrive' && !S.activeShift && App.arriveSheet) App.arriveSheet(emp, came);"), 'the app asks');
-  T.ok(read('src/app/phone-notes.js').includes("if (action === 'arrive') App.pendingArrive"), 'a tap while the app is open too');
+  T.ok(app.includes("App.pendingArrive = action === 'arrive' && root.Arrive ? root.Arrive.arrivedAt(p.get('t'), Date.now()) : null;") && app.includes("if (action === 'arrive' && !S.activeShift && App.arriveSheet) App.arriveSheet(emp, came);"), 'the app asks');
+  T.ok(read('src/app/phone-notes.js').includes('App.openTarget(e.data.url);') && read('src/app/widgets.js').includes("App.openTarget(data.slice(12))"), 'a tap while the app is open too (a browser, the Android app)');
+  // the notification's body opens what "start a shift" opens (the user, 30 Nov 2026)
+  T.ok(j.includes('NoteCenter.open(c, go, tag.hashCode())'), 'the body: the arrival question too');
   // when you came: the moment the phone had stayed inside, less the dwell, on the whole minute
   const now = new Date(2026, 10, 26, 13, 7, 30).getTime();
   T.eq(A.arrivedAt(String(now - 60000), now), new Date(2026, 10, 26, 13, 1).getTime());
