@@ -969,7 +969,11 @@ let errors = [];
     await page.waitForFunction(() => window.App && App.model && !document.getElementById('intro'), { timeout: 15000 });
     await sleep(1500);
   };
-  await step('NFC sticker: a touch starts the shift, a repeat or a reload does nothing, the next touch ends it', async () => {
+  // every sticker open asks with one tap (security audit, 30 Nov 2026: an address cannot tell a touch from a link);
+  // the question's title, then a real tap on its last button, the "yes"
+  const askTitle = () => ev(() => { const d = [...document.querySelectorAll('.dialog')].find((x) => !x.classList.contains('out')); return d ? d.querySelector('h3').textContent : ''; });
+  const tapYes = async () => { await page.tap('.dialog:not(.out) .actions [data-i]:last-child'); await sleep(800); };
+  await step('NFC sticker: a touch asks once, "yes" starts the shift with its role, a repeat or a reload does nothing, the next touch ends it', async () => {
     await ev(async () => {
       await UI.closeAll();
       if (Store.S.settings.lock.enabled) await Store.setSettings((s) => { s.lock.enabled = false; });
@@ -978,30 +982,37 @@ let errors = [];
       localStorage.removeItem('shaati.nfcLast');
     });
     await openAt('?action=nfc&tag=e2etag0001');
-    const a = await ev(() => ({ on: !!Store.S.activeShift, role: Store.S.activeShift && Store.S.activeShift.roleId, want: App.roles()[0].id, q: location.search, full: window.Intro ? Intro.full : null, dlg: !!document.querySelector('.dialog') }));
+    const q1 = await askTitle();
+    if (q1 !== 'להתחיל משמרת?') throw new Error('a known sticker did not ask first: ' + JSON.stringify(q1));
+    if (await ev(() => !!Store.S.activeShift)) throw new Error('started before the answer');
+    await tapYes();
+    const a = await ev(() => ({ on: !!Store.S.activeShift, role: Store.S.activeShift && Store.S.activeShift.roleId, want: App.roles()[0].id, q: location.search, full: window.Intro ? Intro.full : null }));
     if (!a.on || a.role !== a.want) throw new Error('not started: ' + JSON.stringify(a));
     if (a.q) throw new Error('the address still holds the action: ' + a.q);
     if (a.full) throw new Error('the full opening show played for a sticker');
-    if (a.dlg) throw new Error('a known sticker asked first');
     const start = await ev(() => Store.S.activeShift.start);
     await page.reload({ waitUntil: 'load' }); await sleep(1500);
     await openAt('?action=nfc&tag=e2etag0001'); // the same touch read again a moment later
     const b = await ev(() => ({ on: !!Store.S.activeShift, start: Store.S.activeShift && Store.S.activeShift.start }));
     if (!b.on || b.start !== start) throw new Error('a repeat toggled the shift: ' + JSON.stringify(b));
+    if (await askTitle()) throw new Error('a repeat asked again');
     // the next touch, later: half an hour of work, then the end
     await ev(async () => { await Store.setActive(Object.assign({}, Store.S.activeShift, { start: Date.now() - 30 * 60000 })); localStorage.setItem('shaati.nfcLast', String(Date.now() - 60000)); });
     const before = await ev(() => Store.S.shifts.filter((x) => x.status === 'done').length);
     await openAt('?action=nfc&tag=e2etag0001');
+    const q2 = await askTitle();
+    if (q2 !== 'לסיים משמרת?') throw new Error('the end did not ask: ' + JSON.stringify(q2));
+    await tapYes();
     const c = await ev(() => ({ on: !!Store.S.activeShift, done: Store.S.shifts.filter((x) => x.status === 'done').length }));
     await closeAll();
     if (c.on || c.done !== before + 1) throw new Error('not ended: ' + JSON.stringify(c));
   });
-  await step('NFC sticker: an address with an id this account never wrote asks first', async () => {
+  await step('NFC sticker: an address with an id this account never wrote asks too, and "cancel" starts nothing', async () => {
     await ev(() => localStorage.removeItem('shaati.nfcLast'));
     await openAt('?action=nfc&tag=zzzzzz9999');
     const d = await ev(() => ({ dlg: (document.querySelector('.dialog h3') || {}).textContent || '', on: !!Store.S.activeShift }));
     await closeAll();
-    if (d.dlg !== 'התחל משמרת' || d.on) throw new Error('did not ask: ' + JSON.stringify(d));
+    if (d.dlg !== 'להתחיל משמרת?' || d.on) throw new Error('did not ask: ' + JSON.stringify(d));
     if (await ev(() => !!Store.S.activeShift)) throw new Error('started after "cancel"');
   });
   await step('NFC sticker: writing one (Web NFC mocked), its errors, and the message where it cannot', async () => {
