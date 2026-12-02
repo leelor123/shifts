@@ -187,10 +187,11 @@
     die: (inner) => `<g class="die">${inner}</g>${inner}`,
   });
   HolArt.pic = pic;
-  // ids inside the small pictures are made unique for each copy: a gradient defined in a copy that is not shown (a
-  // hidden screen) is not painted for the copies that refer to it
-  let uid = 0;
-  const own = (s) => { if (!s || s.indexOf('id="') < 0) return s; const n = ++uid; return s.replace(/id="([^"]+)"/g, `id="$1-${n}"`).replace(/url\(#([^)]+)\)/g, `url(#$1-${n})`); };
+  // ids inside the small pictures get a suffix of their own drawing (a hash of it): the same drawing keeps the same
+  // markup on every redraw (a redraw that changed it would replace the element: a flash), and two different drawings
+  // never share an id
+  const hash = (t) => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+  const own = (s) => { if (!s || s.indexOf('id="') < 0) return s; const n = hash(s); return s.replace(/id="([^"]+)"/g, `id="$1-${n}"`).replace(/url\(#([^)]+)\)/g, `url(#$1-${n})`); };
   /** The home screen's picture: markup of a div.hol-home (empty string when the look has none). */
   HolArt.home = function (look) {
     const art = artOf(look);

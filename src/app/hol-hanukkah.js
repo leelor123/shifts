@@ -140,13 +140,17 @@
         + '<g fill="#ffffff"><circle cx="11" cy="20" r=".9"/><circle cx="14" cy="15.5" r=".8"/><circle cx="27" cy="15.5" r=".9"/><circle cx="29.5" cy="20.5" r=".8"/><circle cx="25" cy="24" r=".7"/><circle cx="14.5" cy="24.5" r=".8"/><circle cx="31" cy="23" r=".6"/></g>';
     },
     costume() {
-      // a chocolate coin: crimped gold foil over the coin, its embossed rim, crinkles catching the light
+      // a chocolate coin: gold foil crimped round its edge, an embossed rim, a bright fold of light and crinkles (solid
+      // colours only: no gradient to go missing in a copy that is not shown)
       let crimp = 'M';
-      for (let i = 0; i < 48; i++) { const a = (i / 48) * Math.PI * 2, r = i % 2 ? 40.6 : 42; crimp += `${(60 + r * Math.cos(a)).toFixed(1)} ${(64 + r * Math.sin(a)).toFixed(1)} ${i < 47 ? 'L' : 'Z'}`; }
+      for (let i = 0; i < 64; i++) { const t = (i / 64) * Math.PI * 2, r = i % 2 ? 39.6 : 43.2; crimp += `${(60 + r * Math.cos(t)).toFixed(1)} ${(64 + r * Math.sin(t)).toFixed(1)} ${i < 63 ? 'L' : 'Z'}`; }
       return {
-        coin: '<defs><radialGradient id="hk-foil" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff1b0"/><stop offset=".45" stop-color="#f2c84b"/><stop offset="1" stop-color="#b98522"/></radialGradient></defs>'
-          + `<path d="${crimp}" fill="url(#hk-foil)"/><circle cx="60" cy="64" r="33.5" fill="none" stroke="#c99a2e" stroke-width="2.2"/><circle cx="60" cy="64" r="36.5" fill="none" stroke="#ffe7a0" stroke-width="1" opacity=".8"/>`
-          + '<path d="M32 50 l7 3 M84 40 l-5 6 M88 78 l-7 -2 M40 88 l5 -6 M70 96 l2 -6" stroke="#fff6cf" stroke-width="1.6" stroke-linecap="round" opacity=".85"/>',
+        coin: `<path d="${crimp}" fill="#d9a531" stroke="#b07d16" stroke-width="1" stroke-linejoin="round"/>`
+          + '<circle cx="60" cy="64" r="37.6" fill="#f2c94f"/><circle cx="60" cy="64" r="33.2" fill="none" stroke="#c18c1d" stroke-width="2.6"/>'
+          + '<circle cx="60" cy="64" r="35.6" fill="none" stroke="#fff0b5" stroke-width="1.1" opacity=".9"/>'
+          + '<path d="M30 52 Q40 34 62 28 Q50 38 44 56 Z" fill="#fff8d8" opacity=".7"/>'
+          + '<path d="M34 76 l6 -3 M80 38 l-4 6 M88 72 l-6 -1 M46 92 l4 -5 M72 95 l1 -6 M86 54 l-5 3" stroke="#fff6cf" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>'
+          + '<path d="M38 82 l5 -2 M76 30 l-3 5 M92 64 l-5 1" stroke="#b9861a" stroke-width="1.3" stroke-linecap="round" opacity=".7"/>',
       };
     },
   });
