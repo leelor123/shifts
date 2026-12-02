@@ -1,9 +1,10 @@
 /* ============================================================
- * hol-lagbaomer.js — Lag BaOmer (HOLIDAY-THEMES-PLAN.md §12). On the eve, by day, a pile of wood waits beside the
- * house (part 'wood'); from sunset it burns as a bonfire and sparks rise slowly all night ('fire', the one motion that
- * goes on); the next day glowing embers with a thin smoke ('embers'). On open and on a tap, a puff of sparks rises from
- * the fire or the embers; by the pile of wood, its top plank is set in place. Sticker: a marshmallow on a stick. The
- * coin: holds one.
+ * hol-lagbaomer.js — Lag BaOmer (HOLIDAY-THEMES-PLAN.md §12). On the edge (the pay card's, the sheet's): a big bonfire
+ * in the middle, a stack of spare logs at its left, potatoes in foil and a marshmallow on a planted stick at its right.
+ * On the eve, by day, the bonfire is a pile of wood (part 'wood'); from sunset it burns and sparks rise slowly all night
+ * ('fire', the one motion that goes on); the next day glowing embers with a thin smoke ('embers'), the marshmallow
+ * toasting as the days go. On open and on a tap a puff of sparks rises from the fire or the embers; by the pile of
+ * wood, its top plank is set in place. Sticker: a marshmallow on a stick. The coin: holds one.
  * ============================================================ */
 (function (root) {
   'use strict';
@@ -66,15 +67,13 @@
   }
 
   /* ---------------- the sparks ---------------- */
-  // all night, slowly: [x, where it starts (above the pile's foot), how high it goes, seconds, delay, which drift, where
-  // it rests when nothing moves (0..1 of the way)]
-  const NIGHT = [[-6, -22, 42, 4.6, 0, 1, .2], [4, -26, 46, 5.2, -1.3, 2, .5], [-1, -20, 38, 4.2, -2.6, 1, .74], [8, -18, 40, 5.6, -3.4, 2, .34],
-    [-9, -16, 36, 4.9, -.7, 2, .6], [2, -30, 44, 5.8, -4.4, 1, .86], [-3, -24, 40, 4.4, -2, 2, .42]];
-  // a puff on open and on a tap: [x, where it starts, how high, delay, which way]
-  const PUFF = [[-5, -24, 50, 0, 1], [3, -28, 56, .08, 2], [0, -22, 46, .16, 3], [-8, -20, 42, .22, 1], [7, -20, 44, .3, 3], [-2, -30, 52, .36, 2]];
-  const spark = (x, y, s) => `<circle cx="${n2(x)}" cy="${n2(y)}" r="${n2(1.8 * s)}" fill="#ffb547" opacity=".28"/><circle cx="${n2(x)}" cy="${n2(y)}" r="${n2(.9 * s)}" fill="#ffe9a6"/>`;
-  /** a spark's box: 10 wide, from where it starts up to how high it goes; the spark at its foot */
-  const sparkBox = (x, y, rise, s) => [x - 5 * s, y - rise, 10 * s, rise + 2.5 * s];
+  // all night, slowly, from the flames: [x from the middle, where it starts, how high it goes, seconds, delay, which
+  // drift, where it rests when nothing moves (0..1 of the way)]
+  const NIGHT = [[-14, 30, 30, 4.6, 0, 1, .2], [10, 24, 30, 5.2, -1.3, 2, .5], [-3, 20, 26, 4.2, -2.6, 1, .74], [17, 34, 30, 5.6, -3.4, 2, .34],
+    [-20, 38, 30, 4.9, -.7, 2, .6], [4, 14, 22, 5.8, -4.4, 1, .86], [-8, 26, 28, 4.4, -2, 2, .42]];
+  // a puff on open and on a tap: [x from the middle, where it starts, how high, delay, which way]
+  const PUFF = [[-10, 26, 34, 0, 1], [6, 20, 38, .08, 2], [0, 30, 34, .16, 3], [-18, 34, 32, .22, 1], [15, 32, 34, .3, 3], [-4, 16, 30, .36, 2]];
+  const spark = (x, y) => `<circle cx="${n2(x)}" cy="${n2(y)}" r="2.7" fill="#ffb547" opacity=".3"/><circle cx="${n2(x)}" cy="${n2(y)}" r="1.35" fill="#ffe9a6"/>`;
 
   const css = [
     // all night: each spark rises and fades on its own beat (counted from the clock: two drawings move as one)
@@ -94,53 +93,67 @@
     '@keyframes lb-set{0%,100%{transform:none}22%{transform:rotate(-9deg)}48%{transform:rotate(5deg)}70%{transform:rotate(-2.5deg)}86%{transform:rotate(1deg)}}',
   ].join('');
 
-  // the parts of the home screen's picture: a span over a rect of it (the same rects as the sky's small parts)
-  const mini = (cls, [bx, by, bw, bh], inner, style) => `<span class="hl ${cls}" style="inset:auto;left:${n2((bx / 80) * 100)}%;top:${n2((by / 60) * 100)}%;width:${n2((bw / 80) * 100)}%;height:${n2((bh / 60) * 100)}%${style ? ';' + style : ''}"><svg viewBox="${n2(bx)} ${n2(by)} ${n2(bw)} ${n2(bh)}" preserveAspectRatio="none" aria-hidden="true">${inner}</svg></span>`;
-  /** the sparks as parts: each [rect, its spark, its class, its style], for the sky (c.box) or the picture (mini) */
-  function sparks(x, g, s, part, rise) {
-    const out = [];
-    if (part === 'fire') NIGHT.forEach(([dx, dy, up, t, d, v, rest]) => {
-      const sx = x + dx * s, sy = g + dy * s, r = sparkBox(sx, sy, up * rise, s);
-      out.push([r, spark(sx, sy, s), 'lb-up' + v, `--t:${t}s;--d:${d}s;opacity:${n2(1 - rest * .75)};transform:translate(${v === 1 ? 20 : -20}%,${n2(-rest * 96)}%)`]);
-    });
-    if (part !== 'wood') PUFF.forEach(([dx, dy, up, d, v]) => {
-      // from the embers: lower, and not so high
-      const k = part === 'embers' ? .62 : 1, sx = x + dx * s, sy = g + (part === 'embers' ? -6 + (dy + 20) * .3 : dy) * s, r = sparkBox(sx, sy, up * rise * k, s);
-      out.push([r, spark(sx, sy, s), 'lb-pp lb-p' + v, `--pd:${d}s`]);
-    });
-    return out;
+  /* ---------------- the edge ---------------- */
+  const X = 180, G = 80, S = 2.2; // the bonfire's middle, the edge, its size
+  // a part of the edge over a rect of it (its own drawing of that rect), so its motion is counted in its own box
+  const span = (cls, [bx, by, bw, bh], inner, style) => `<span class="hl ${cls}" style="inset:auto;left:${n2((bx / 360) * 100)}%;top:${n2((by / 80) * 100)}%;width:${n2((bw / 360) * 100)}%;height:${n2((bh / 80) * 100)}%${style ? ';' + style : ''}"><svg viewBox="${n2(bx)} ${n2(by)} ${n2(bw)} ${n2(bh)}" preserveAspectRatio="none" aria-hidden="true">${inner}</svg></span>`;
+  /** a spark as a part: a box 16 wide from where it starts up to how high it goes, the spark at its foot */
+  const sparkPart = (cls, x, y, rise, style) => span(cls, [x - 8, y - rise, 16, rise + 4], spark(x, y), style);
+
+  /** the spare logs stacked by the fire, seen end on: three, two, one (r: a log's radius) */
+  function stack(x, g, r) {
+    let m = `<ellipse cx="${x}" cy="${g - .5}" rx="${n2(r * 3.4)}" ry="2.2" fill="#000" opacity=".18"/>`;
+    [[-2, 0, 2], [-1, 1], [0]].forEach((row, j) => row.forEach((k) => {
+      const cx = n2(x + k * r), cy = n2(g - r - j * r * 1.74);
+      m += `<circle cx="${cx}" cy="${cy}" r="${n2(r - .5)}" fill="${WOOD.end}" stroke="${WOOD.bark}" stroke-width="${n2(r * .24)}"/>`
+        + `<circle cx="${cx}" cy="${cy}" r="${n2(r * .5)}" fill="none" stroke="${WOOD.ring}" stroke-width="${n2(r * .12)}"/><circle cx="${cx}" cy="${cy}" r="${n2(r * .14)}" fill="${WOOD.ring}"/>`;
+    }));
+    return m;
+  }
+  /** a potato wrapped in foil, waiting for the fire: a crinkled silver lump gathered at the top, its facets catching
+   *  the light, a bright streak or two */
+  function potato(x, g, w, h) {
+    const P = (u, v) => `${n2(x + u * w)} ${n2(g - v * h)}`;
+    const out = `M${P(-.5, 0)}L${P(-.53, .3)}L${P(-.45, .56)}L${P(-.3, .8)}L${P(-.14, .9)}L${P(-.06, 1.1)}L${P(.07, .96)}L${P(.21, .93)}L${P(.37, .74)}L${P(.49, .48)}L${P(.53, .2)}L${P(.5, 0)}Z`;
+    return `<path d="${out}" fill="#cdd4de"/>`
+      + `<path d="M${P(-.5, 0)}L${P(-.53, .3)}L${P(-.45, .56)}L${P(-.3, .8)}L${P(-.14, .9)}L${P(-.08, .5)}L${P(-.18, 0)}Z" fill="#eef1f5"/>`
+      + `<path d="M${P(.5, 0)}L${P(.53, .2)}L${P(.49, .48)}L${P(.37, .74)}L${P(.21, .93)}L${P(.15, .45)}L${P(.22, 0)}Z" fill="#a7b0bd"/>`
+      + `<path d="M${P(-.08, .5)}L${P(.15, .45)}M${P(-.14, .9)}L${P(-.08, .5)}M${P(.21, .93)}L${P(.15, .45)}" stroke="#949eae" stroke-width=".8" stroke-linecap="round" fill="none"/>`
+      + `<path d="M${P(-.36, .42)}L${P(-.24, .7)}M${P(.02, .66)}L${P(.08, .8)}" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round"/>`
+      + `<path d="${out}" fill="none" stroke="#6f7888" stroke-width="1" stroke-linejoin="round"/>`;
+  }
+  /** a marshmallow on a stick planted by the fire, leaning over towards it: white on the eve, golden at night, well
+   *  toasted the next day */
+  function roast(part) {
+    const T = [255, 16], C = [264.9, 24.4], w = 19, hh = 15, r = 5.6, L = C[0] - w / 2, Y = C[1] - hh / 2;
+    const toast = part === 'fire' ? ['#eeb56a', '#d0893f'] : part === 'embers' ? ['#d4914a', '#a8662c'] : null;
+    return `<path d="M330 79L${T[0]} ${T[1]}" stroke="#5e3d1f" stroke-width="4.4" stroke-linecap="round"/><path d="M330 79L${T[0]} ${T[1]}" stroke="#a7713e" stroke-width="2.6" stroke-linecap="round"/>`
+      + `<g transform="rotate(40.5 ${C[0]} ${C[1]})"><rect x="${n2(L)}" y="${n2(Y)}" width="${w}" height="${hh}" rx="${r}" fill="#fff6ea"/>`
+      + (toast ? `<path d="M${n2(L)} ${n2(C[1] + .6)}h${w}v${n2(hh / 2 - .6 - r)}a${r} ${r} 0 0 1 ${-r} ${r}h${n2(-(w - 2 * r))}a${r} ${r} 0 0 1 ${-r} ${-r}z" fill="${toast[0]}"/>`
+        + `<path d="M${n2(L + 2)} ${n2(Y + hh - 2.8)}q${n2(w / 2 - 2)} 3 ${n2(w - 4)} 0" stroke="${toast[1]}" stroke-width="1.6" stroke-linecap="round" fill="none"/>` : '')
+      + `<ellipse cx="${n2(C[0] - w * .18)}" cy="${n2(C[1] - hh * .22)}" rx="4" ry="1.5" fill="#ffffff"/>`
+      + `<rect x="${n2(L)}" y="${n2(Y)}" width="${w}" height="${hh}" rx="${r}" fill="none" stroke="#b9a07e" stroke-width=".9"/></g>`;
   }
 
   A.add('lagbaomer', {
     css,
-    scene(c) {
-      const { look, house: hs } = c, part = look.part || 'wood';
-      const x = hs.x - hs.w / 2 - 26, g = hs.base, s = 1, st = c.still();
-      if (part === 'fire') st.innerHTML = glow(x, g, s, c.id + 'lbg', .5, 40) + pile(x, g, s, BURNT) + flames(x, g, s);
-      else if (part === 'embers') st.innerHTML = embers(x, g, s, c.id + 'lbe', 1);
+    perch(look, h) {
+      const part = look.part || 'wood';
+      const sides = stack(64, G, 8.5) + potato(284, G, 24, 16) + potato(308, G, 19, 13) + roast(part);
+      let m;
+      if (part === 'fire') m = h.svg(glow(X, G, 2, 'lb-pg', .5, 60) + sides + pile(X, G, S, BURNT) + flames(X, G, 2));
+      else if (part === 'embers') m = h.svg(sides + embers(X, G, 2.5, 'lb-pe', .5));
       else {
-        // the pile of wood, its shadow, and the top plank apart (it is set in place on open)
-        st.innerHTML = `<ellipse cx="${n2(x)}" cy="${n2(g + .6)}" rx="21" ry="2" fill="#000" opacity=".2"/>` + pile(x, g, s, WOOD, TOP);
-        const [fx, tx, ty] = PLANKS[TOP], bx = x + tx - 4, by = g + ty - 3, bw = fx - tx + 8, bh = -ty + 5;
-        const b = c.box('lb-pk', bx, by, bw, bh, `transform-origin:${n2(((x + fx - bx) / bw) * 100)}% ${n2(((g - by) / bh) * 100)}%`);
-        b.innerHTML = plank(x, g, s, TOP, WOOD);
+        // the pile of wood, its shadow, and its top plank apart (it is set in place on open)
+        m = h.svg(sides + `<ellipse cx="${X}" cy="${G - .5}" rx="${n2(21 * S)}" ry="2.6" fill="#000" opacity=".2"/>` + pile(X, G, S, WOOD, TOP))
+          + h.part('lb-pk', plank(X, G, S, TOP, WOOD), h.origin(X + PLANKS[TOP][0] * S, G));
       }
-      sparks(x, g, s, part, 1).forEach(([r, inner, cls, style]) => { c.box(cls, r[0], r[1], r[2], r[3], style).innerHTML = inner; });
-    },
-    home(look, h) {
-      const part = look.part || 'wood', x = 40, g = 54, s = 1.3;
-      let m = '';
-      if (part === 'fire') m = h.svg(glow(x, g, s, 'lb-hg', .5, 27) + pile(x, g, s, BURNT) + flames(x, g, s * .92));
-      else if (part === 'embers') m = h.svg(embers(x, g, s * 1.2, 'lb-he', .62));
-      else {
-        const [fx] = PLANKS[TOP];
-        m = h.svg(`<ellipse cx="${x}" cy="${g + .8}" rx="27" ry="2.4" fill="#000" opacity=".22"/>` + pile(x, g, s, WOOD, TOP))
-          + h.part('lb-pk', plank(x, g, s, TOP, WOOD), h.origin(x + fx * s, g));
-      }
-      sparks(x, g, s, part, .38).forEach(([r, inner, cls, style]) => { m += mini(cls, r, inner, style); });
+      // all night the sparks rise from the flames; on open and on a tap a puff of them (from the embers: lower, fewer)
+      if (part === 'fire') NIGHT.forEach(([dx, y, up, t, d, v, rest]) => { m += sparkPart('lb-up' + v, X + dx, y, up, `--t:${t}s;--d:${d}s;opacity:${n2(1 - rest * .75)};transform:translate(${v === 1 ? 20 : -20}%,${n2(-rest * 96)}%)`); });
+      if (part !== 'wood') PUFF.forEach(([dx, y, up, d, v], i) => { if (part === 'embers' && i > 3) return; m += sparkPart('lb-pp lb-p' + v, X + dx * (part === 'embers' ? 1.3 : 1), part === 'embers' ? 56 - i * 2 : y, part === 'embers' ? up * .8 : up, `--pd:${d}s`); });
       return m;
     },
-    homeZone: () => 'side',
+    perchZone: () => 'house',
     sticker(look, h) {
       // a toasted marshmallow on a stick: the stick, the marshmallow along it, the stick's tip through it
       const stick = '<path d="M6.5 35L31.5 8" stroke="#a0662f" stroke-width="2.6" stroke-linecap="round"/>';
