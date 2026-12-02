@@ -169,6 +169,7 @@
   /* ---------------- what's new (once per big update, for people who already used the app) ---------------- */
   const WHATS_NEW = {
     id: '1.48.1',
+    // 1.49.0 (the holiday looks) opens no sheet: each look says itself, with no notes (the user, 2 Dec 2026).
     // 1.48.1 (a notification tap with the app open goes there without a reload; the list opens at once) opens no sheet.
     // 1.48.0 (a tap on a notification opens what it is about, the app open or closed) opens no sheet.
     // 1.47.0 (a review of the whole app: pay and tax checks, undo, security, dark mode, accessibility, texts) opens no sheet.
@@ -235,6 +236,7 @@
   /* ---------------- every update (settings › about › all the updates) ---------------- */
   // newest first: [version, the day it went out, what changed — said to the user, not to a developer]
   const CHANGELOG = [
+    ['1.49.0', '2026-12-04', 'קישוטי חגים: בכל חג יש ציור קטן בשמיים, ברכה, מדבקה על כפתור המשמרת ושעתי בתחפושת. בימי הזיכרון האפליקציה אפורה ויש נר זיכרון, וביום כיפור שעתי נחה עד צאת הצום. אפשר לכבות בהגדרות › מראה.'],
     ['1.48.1', '2026-11-30', 'כשהאפליקציה פתוחה, לחיצה על התראה עוברת ישר למסך שלה בלי לטעון את האפליקציה מחדש. רשימת ההתראות נפתחת מיד, בלי המתנה של כמה שניות.'],
     ['1.48.0', '2026-11-30', 'לחיצה על התראה פותחת את מה שההתראה מדברת עליו: התראת ההגעה לעבודה פותחת את השאלה על תחילת המשמרת, התראת משמרת שרצה פותחת את המשמרת, ותזכורת התלוש פותחת את בדיקת התלוש. כשהאפליקציה כבר פתוחה, היא נפתחת שם בלי להיטען מחדש. כשנוגעים במדבקת NFC, האפליקציה שואלת לפני שהיא מתחילה או מסיימת משמרת.'],
     ['1.47.0', '2026-11-27', 'בדיקה של כל האפליקציה ותיקונים: חישוב מס ונקודות זיכוי של נוער, בדיקת תלוש בשבת ובכמה מקומות עבודה, החזר מס עם כמה תלושים בחודש, ביטול אחרי סיום משמרת, תלוש סרוק בכמה עמודים, מצב כהה ברור יותר, טקסט שגדל עם גודל הגופן בטלפון, והגנה טובה יותר על הנתונים.'],
