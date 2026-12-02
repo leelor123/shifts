@@ -6,7 +6,7 @@
  *
  *   art = {
  *     css: '...',                  rules for its motion (keyframes on .hol-play / .hol-tap), injected once when seen
- *     house: true,                 the house is drawn (default); false for a holiday that does without it
+ *     house: true,                 the house is drawn (default); false, or house(look) for a choice by the moment
  *     scene(c),                    draws into the sky (c below), after the land and the weather
  *     home(look, h) -> markup      the home screen's picture, viewBox 0 0 80 60 (h below)
  *     sticker(look, h) -> markup   the sticker, viewBox 0 0 40 40, drawn twice by h.die for its white edge
@@ -133,7 +133,8 @@
     c.origin = (x, y) => { const [a, b] = px(x, y); return `transform-origin:${a} ${b}`; };
     c.at = (x, y) => { const [a, b] = px(x, y); return `left:${a};top:${b}`; };
     c.houseLit = typeof art.lit === 'function' ? art.lit(look) : look.lit;
-    if (art.house !== false) c.house = house(c);
+    // (house: false, or a function of the look: the summer's night has none)
+    if (typeof art.house === 'function' ? art.house(look) : art.house !== false) c.house = house(c);
     try { art.scene(c); } catch (e) { console.warn('holiday art', look.art, e); }
     // the motion on open, counted from the moment it began, so two drawings of it move as one (the clock of the
     // drawing's own start, not the scene's moment: the screen under the opening is drawn a little after it)

@@ -81,15 +81,13 @@
       + `49%{transform:scale(1.12);opacity:1;${OUT}}62%{transform:scale(.76);opacity:.75;${IN}}75%{transform:scale(1.05);opacity:1;${OUT}}82%{transform:scale(.92);opacity:.92;${IN}}89%{transform:none;opacity:1}100%{transform:none;opacity:1}}`,
   ].join('');
 
-  // the look of the moment is the night's: the shared layer asks lit() just before it draws the house, and the house
-  // getter below answers from it (at night the sky is a plain summer sky: no house, nothing added)
-  let night = false;
   const keep = (c) => c;
 
   A.add('summer', {
     css,
-    lit(look) { night = !!look.lit; return false; },
-    get house() { return !night; },
+    lit: () => false, // the window stays dark
+    // at night the sky is a plain summer sky: no house, nothing added
+    house: (look) => !look.lit,
     scene(c) {
       const hs = c.house;
       if (!hs || c.look.lit) return;
