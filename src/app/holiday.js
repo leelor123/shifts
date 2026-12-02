@@ -80,6 +80,8 @@
     if (!box) return;
     if (root.Dom) root.Dom.keep(box, ['style', 'data-tap'], ['hol-play', 'hol-tap', 'hol-live']); // set here: a redraw keeps them
     if (HL.playing() && !box.classList.contains('hol-play')) HL.play(box, HL.playAt);
+    // the words' width changes when the fonts arrive: placed again then
+    if (document.fonts && document.fonts.status !== 'loaded' && !HL.placeHome.wait) { HL.placeHome.wait = true; document.fonts.ready.then(() => { HL.placeHome.wait = false; HL.placeHome(v); }); }
     const top = v.querySelector('.home-top'), titles = top && top.querySelector('.titles'), btns = top ? [...top.querySelectorAll('.icon-btn')] : [];
     if (!titles || !btns.length) { box.style.display = 'none'; return; }
     const op = box.offsetParent || top, tb = op.getBoundingClientRect(), rtl = getComputedStyle(top).direction === 'rtl';

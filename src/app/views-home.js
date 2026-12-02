@@ -473,7 +473,9 @@
     const unread = S.notifications.filter((n) => !n.read && n.cat !== 'summary').length;
     const today = U.todayKey();
     const hd = HebCal.hebrewDate(today);
-    const hol = HebCal.holidaysOn(today).map((h) => h.name).join(', ');
+    // (a holiday's look says the holiday in the greeting: the line under it keeps only the dates, and the room for its
+    // picture; "Hanukkah (the first candle the evening before)" took two lines and left none)
+    const hol = holLook() ? '' : HebCal.holidaysOn(today).map((h) => h.name).join(', ');
     const results = [...App.model.results.values()];
     const now = Date.now();
     // planned shifts whose time has passed wait for a "done" tap, so they come first
