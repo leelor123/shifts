@@ -11,15 +11,18 @@ const SRC = path.join(ROOT, 'src');
 const DIST = process.env.OUT ? path.resolve(process.env.OUT) : path.join(ROOT, 'docs');
 const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
 
-const JS_ORDER = [
+// HOL_ONLY=a,b (while drawing the holidays in parallel): only these holiday drawings go in, so another drawing still
+// being written cannot stop this build
+const JS_ORDER0 = [
   'core/util.js', 'core/clean.js', 'core/timesheet.js', 'core/schedule.js', 'core/places-data.js', 'core/places.js', 'core/hebcal.js', 'core/holiday.js', 'core/defaults.js', 'core/netlearn.js', 'core/engine.js', 'core/planner.js', 'core/taxrefund.js', 'core/insights.js', 'core/payslip.js', 'core/slipplus.js', 'core/games.js', 'core/recap.js', 'core/analysis.js', 'core/leaderboard.js', 'core/friends.js', 'core/referral.js', 'core/ledger.js', 'core/workplace.js', 'core/moments.js', 'core/hourscheck.js', 'core/runnote.js', 'core/noteplan.js', 'core/funnel.js', 'core/nfc.js', 'core/arrive.js',
-  'app/ui.js', 'app/dom.js', 'app/pickers.js', 'app/fx.js', 'app/gamefx.js', 'app/music.js', 'app/sky.js', 'app/intro.js', 'app/lang.js', 'app/store.js', 'app/charts.js', 'app/app.js', 'app/shift-log.js', 'app/mascot.js', 'app/mascot-voice.js', 'app/native-signin.js', 'app/cloud.js', 'app/stats.js', 'app/errors.js', 'app/pay-config.js', 'app/plus.js', 'app/invite.js', 'app/workplace.js', 'app/review.js', 'app/docread.js', 'app/import.js', 'app/schedule-import.js', 'app/claim-report.js', 'app/hours-check.js', 'app/views-login.js',
+  'app/ui.js', 'app/dom.js', 'app/pickers.js', 'app/fx.js', 'app/gamefx.js', 'app/music.js', 'app/sky.js', 'app/hol-base.js', 'app/hol-hanukkah.js', 'app/hol-novygod.js', 'app/hol-tubishvat.js', 'app/hol-ramadan.js', 'app/hol-eid.js', 'app/hol-purim.js', 'app/hol-pesach.js', 'app/hol-memorial.js', 'app/hol-atzmaut.js', 'app/hol-lagbaomer.js', 'app/hol-shavuot.js', 'app/hol-summer.js', 'app/hol-tubeav.js', 'app/hol-rosh.js', 'app/hol-sukkot.js', 'app/hol-sigd.js', 'app/holiday.js', 'app/intro.js', 'app/lang.js', 'app/store.js', 'app/charts.js', 'app/app.js', 'app/shift-log.js', 'app/mascot.js', 'app/mascot-voice.js', 'app/native-signin.js', 'app/cloud.js', 'app/stats.js', 'app/errors.js', 'app/pay-config.js', 'app/plus.js', 'app/invite.js', 'app/workplace.js', 'app/review.js', 'app/docread.js', 'app/import.js', 'app/schedule-import.js', 'app/claim-report.js', 'app/hours-check.js', 'app/views-login.js',
   'app/views-home.js', 'app/views-quick.js', 'app/shift-end.js', 'app/youth-guard.js', 'app/salary-check.js', 'app/views-shift.js', 'app/views-calendar.js', 'app/planner.js', 'app/views-reports.js', 'app/views-taxrefund.js',
   'app/views-payslip.js', 'app/payslip-plus.js', 'app/views-insights.js', 'app/export.js', 'app/placepicker.js', 'app/widgets.js', 'app/phone-notes.js', 'app/run-note.js', 'app/nfc.js', 'app/arrive.js', 'app/views-settings.js', 'app/views-onboarding.js',
   'app/views-assistant.js', 'app/views-rights.js', 'app/views-guide.js', 'app/views-support.js', 'app/views-games.js', 'app/views-leaderboard.js', 'app/views-friends.js', 'app/views-analysis.js', 'app/views-recap.js', 'app/views-admin.js', 'app/views-legal.js', 'app/ptr.js', 'app/sbar.js',
 ];
 // line ends as the browser will see them: the HTML parser turns CR LF into LF inside the script, so a file saved
 // with Windows line ends would give the page a different hash than the policy's, and the app would not start
+const JS_ORDER = process.env.HOL_ONLY ? JS_ORDER0.filter((f) => !f.startsWith('app/hol-') || f === 'app/hol-base.js' || process.env.HOL_ONLY.split(',').some((x) => f === 'app/hol-' + x.trim() + '.js')) : JS_ORDER0;
 const read = (p) => fs.readFileSync(path.join(SRC, p), 'utf8').replace(/\r\n?/g, '\n');
 const I18N = require('./i18n');
 const dicts = Object.fromEntries(Object.keys(I18N.LANGS).filter((l) => l !== 'he').map((l) => [l, I18N.dictOf(l)]));
@@ -73,7 +76,7 @@ const jsFile = (lang) => 'app.' + lang + '.' + hash + '.js';
 // styles.css is the base design; styles-v3.css the playful layer on top (pickers, mascot, colours)
 // fonts.css: Rubik and Fredoka served from fonts/ (tools/fonts.js), one file per script, fetched only when used
 // doors.css: the first doors' small cut of the Arabic, Cyrillic and Ethiopic files (tools/doors-font.js)
-const css = read('fonts/fonts.css') + read('fonts/doors.css') + read('styles.css') + '\n' + read('styles-v3.css') + '\n' + read('styles-v4.css');
+const css = read('fonts/fonts.css') + read('fonts/doors.css') + read('styles.css') + '\n' + read('styles-v3.css') + '\n' + read('styles-v4.css') + '\n' + read('styles-hol.css');
 // the files each language's first screen draws with, asked for at once instead of after the styles are read
 const cssMin = esbuild.transformSync(css, { loader: 'css', minify: true, target: 'chrome90', charset: 'utf8', legalComments: 'none' }).code;
 const FIRST_FONTS = { he: ['rubik-hebrew', 'rubik-latin'], ar: ['rubik-arabic', 'rubik-latin'], ru: ['rubik-cyrillic', 'rubik-latin'], en: ['rubik-latin'], fr: ['rubik-latin'], es: ['rubik-latin'], am: ['noto-ethiopic', 'rubik-latin'] };

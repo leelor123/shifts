@@ -1,0 +1,82 @@
+/* ---- the holiday looks (core/holiday.js, app/holiday.js, app/hol-*.js; HOLIDAY-THEMES-PLAN.md) ----
+ * Four touches on a festival (the sky's drawing, a sticker on the main button, the greeting, the coin's costume); a
+ * memorial day is grey with a candle; Yom Kippur is one white screen. Each drawing's own motion is in its file. */
+
+/* the drawing in the sky: a memorial day's sky in black and white (the candle's flame keeps its warmth: .hol-keep) */
+.sky.hol-mono > :not(.hol-keep) { filter: grayscale(1); }
+/* small moving parts: a div over a rect of the drawing, its own drawing inside */
+.sky .hol-b, .hol-b { position: absolute; pointer-events: none; }
+.hol-b > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+/* the welcome, sign-in and lock screens: a tap on the house or what stands beside it */
+.sky .hol-hit { position: absolute; pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+/* the home screen's picture, in the sky between the greeting and the buttons (holiday.js placeHome) */
+.home-top .hol-home { position: absolute; display: none; z-index: 2; cursor: pointer; -webkit-tap-highlight-color: transparent; filter: drop-shadow(0 2px 6px rgba(5, 15, 45, .28)); }
+.hol-home > svg, .hol-home .hl > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.hol-home .hl { position: absolute; inset: 0; }
+.hol-home.hol-mono > :not(.hol-keep) { filter: grayscale(1); }
+
+/* the sticker on the main button's corner: the button keeps its size, the sticker never covers the words */
+.home-action .btn.start, .timer-card .tc-actions .btn.big { position: relative; overflow: visible; }
+.hol-stk { position: absolute; top: -14px; inset-inline-end: 14px; width: 38px; height: 38px; rotate: 10deg; pointer-events: none; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, .22)); }
+/* (the button's own icon rules give its svg a disc, a padding and a size: none of them here) */
+.hol-stk > svg { display: block; width: 100% !important; height: 100% !important; margin: 0 !important; padding: 0 !important; background: none !important; border-radius: 0 !important; overflow: visible; }
+.hol-stk .die * { fill: #fff !important; stroke: #fff !important; stroke-width: 5px; stroke-linejoin: round; stroke-linecap: round; }
+
+/* the coin's costume moves with the coin (it lives in its layers); nothing else to it */
+.mascot .m-cos { pointer-events: none; }
+
+/* reduced motion or effects off: the drawings without motion (the sky's own rule covers .sky) */
+@media (prefers-reduced-motion: reduce) { .hol-home *, .hol-stk *, #hol-siren *, .mascot .m-cos * { animation: none !important; } }
+body:not(.fx) .hol-home * { animation: none !important; }
+
+/* ---- a memorial day: grey everywhere, only the red alerts keep their colour ---- */
+html.hol-grey {
+  --s: 0% !important;
+  --primary: hsl(0 0% 27%); --primary-container: hsl(0 0% 90%); --on-primary-container: hsl(0 0% 14%);
+  --secondary-container: hsl(0 0% 89%); --on-secondary-container: hsl(0 0% 18%); --hero: hsl(0 0% 20%);
+  --brand: hsl(0 0% 34%); --brand-strong: hsl(0 0% 24%); --brand-soft: hsl(0 0% 92%); --on-brand-soft: hsl(0 0% 22%);
+  --grad-brand: linear-gradient(135deg, #4a4b4d, #2f3032); --grad-go: linear-gradient(#3e3f41, #3e3f41); --go: #3e3f41; --go-press: #2f3032;
+  --grad-hero: radial-gradient(120% 90% at 85% 0%, #4a4b4d 0%, #2f3032 45%, #1c1d1f 100%);
+  --grad-money: linear-gradient(135deg, #d4d4d4, #9e9e9e);
+  --gold: #cfcfcf; --gold-ink: #555; --gold-line: rgba(207, 207, 207, .45);
+  --violet: #555; --violet-soft: #eeeeee; --mint: #555; --mint-soft: #eeeeee; --amber: #5c5c5c; --amber-soft: #eeeeee; --on-amber: #1a1a1a;
+  --sky: #555; --sky-soft: #eeeeee; --pink: #555; --pink-soft: #eeeeee; --orange: #555; --orange-soft: #eeeeee;
+  --good: #3a3a3a; --good-bg: #e6e6e6; --good-mark: #6b6b6b; --warn: #3a3a3a; --warn-bg: #ececec; --warn-mark: #7a7a7a;
+  --override: #555; --override-bg: #eeeeee; --rest-tint: rgba(128, 128, 128, .14); --rest-mark: #777;
+  --sh-brand: 0 10px 24px -14px rgba(0, 0, 0, .45);
+}
+html.hol-grey[data-theme="dark"] { --brand: hsl(0 0% 74%); --brand-strong: hsl(0 0% 84%); --brand-soft: hsl(0 0% 18%); --on-brand-soft: hsl(0 0% 86%); --primary: hsl(0 0% 64%); --primary-container: hsl(0 0% 20%); --on-primary-container: hsl(0 0% 88%); --secondary-container: hsl(0 0% 21%); --on-secondary-container: hsl(0 0% 88%); --good: #cfcfcf; --good-bg: #2a2a2a; --warn: #cfcfcf; --warn-bg: #2c2c2c; }
+@media (prefers-color-scheme: dark) { html.hol-grey:not([data-theme="light"]) { --brand: hsl(0 0% 74%); --brand-strong: hsl(0 0% 84%); --brand-soft: hsl(0 0% 18%); --on-brand-soft: hsl(0 0% 86%); --primary: hsl(0 0% 64%); --primary-container: hsl(0 0% 20%); --on-primary-container: hsl(0 0% 88%); --secondary-container: hsl(0 0% 21%); --on-secondary-container: hsl(0 0% 88%); --good: #cfcfcf; --good-bg: #2a2a2a; --warn: #cfcfcf; --warn-bg: #2c2c2c; } }
+/* the pay card's own designs (Plus), the coin, the roles' and the charts' colours: grey too */
+html.hol-grey .home-hero { --grad-hero: radial-gradient(120% 90% at 85% 0%, #4a4b4d 0%, #2f3032 45%, #1c1d1f 100%) !important; box-shadow: 0 18px 36px -18px rgba(0, 0, 0, .6); }
+html.hol-grey .mascot, html.hol-grey .role-bar, html.hol-grey .rc-dot, html.hol-grey .chart svg, html.hol-grey .tile, html.hol-grey .medal-ic, html.hol-grey .hh-dial { filter: grayscale(1); }
+/* the colours come back as Yom HaAtzmaut comes in (a crossfade where the browser has one: holiday.js) */
+html.vt-colors::view-transition-old(root), html.vt-colors::view-transition-new(root) { animation-duration: 2.4s; animation-timing-function: ease; }
+html.vt-colors::view-transition-old(root) { animation-name: hol-vt-out; }
+html.vt-colors::view-transition-new(root) { animation-name: hol-vt-in; }
+@keyframes hol-vt-out { to { opacity: 0; } }
+@keyframes hol-vt-in { from { opacity: 0; } }
+
+/* ---- the sirens: the screen dims to a candle, "standing still"; it comes back by itself, or at a tap ---- */
+#hol-siren { position: fixed; inset: 0; z-index: 10001; display: grid; place-items: center; background: rgba(8, 8, 10, .9); color: #f2f0ea; opacity: 0; transition: opacity 1.4s ease; }
+#hol-siren.on { opacity: 1; }
+#hol-siren.out { opacity: 0; transition-duration: .8s; }
+#hol-siren .hs-in { display: grid; justify-items: center; gap: 18px; padding: 24px; text-align: center; }
+#hol-siren .hs-candle { position: relative; width: 72px; height: 108px; }
+#hol-siren .hs-candle > svg, #hol-siren .hs-fl, #hol-siren .hs-fl > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+#hol-siren .hs-fl { transform-origin: 50% 41%; animation: hs-flame 3.2s ease-in-out infinite alternate; }
+@keyframes hs-flame { 50% { transform: scale(.94, 1.05) rotate(-1.5deg); } to { transform: scale(1.03, .96) rotate(1.2deg); } }
+#hol-siren .hs-t { margin: 0; font: 500 1.35rem/1.4 var(--font); letter-spacing: 0; }
+
+/* ---- Yom Kippur: one white screen, no buttons and no links, from the fast's start to its end ---- */
+#hol-yk { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: #fff; color: #1b1d22; outline: none; }
+#hol-yk.out { opacity: 0; transition: opacity .6s ease; pointer-events: none; }
+#hol-yk .hy-in { display: grid; justify-items: center; gap: 10px; padding: 32px 28px calc(32px + var(--safe-b)); max-width: 420px; text-align: center; }
+#hol-yk .hy-logo { width: 44px; height: 44px; margin-bottom: 18px; overflow: visible; }
+#hol-yk .hy-logo path { fill: none; stroke-width: 104; stroke-linecap: round; stroke-linejoin: round; }
+#hol-yk .hy-logo .g { stroke: #2ee59d; } #hol-yk .hy-logo .y { stroke: #f5b93e; }
+#hol-yk p { margin: 0; text-wrap: balance; }
+#hol-yk .hy-1 { font: 600 1.4rem/1.35 var(--font); }
+#hol-yk .hy-2 { font: 400 1.05rem/1.5 var(--font); color: #4b4f58; }
+#hol-yk .hy-3 { font: 500 1.05rem/1.5 var(--font); margin-top: 14px; }

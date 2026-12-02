@@ -54,20 +54,24 @@
   App.mascot = function (mood, opts) {
     opts = opts || {};
     let [eyes, mouth] = MOODS[mood] || MOODS.happy;
-    const late = DROWSY.has(mood || 'happy') && night();
+    // a festival's costume (hol-*.js): a hat, something in its hand, a face or a wrap; its eyes or mouth when it has them
+    const L = root.HolLook && root.HolArt ? root.HolLook.fest() : null, cos = L ? root.HolArt.costume(L) : null;
+    const late = !cos && DROWSY.has(mood || 'happy') && night();
     if (late) { eyes = 'drowsy'; mouth = 'small'; }
-    const hat = mood === 'party'
+    if (cos && cos.eyes && EYES[cos.eyes]) eyes = cos.eyes;
+    if (cos && cos.mouth && MOUTH[cos.mouth]) mouth = cos.mouth;
+    const hat = cos && cos.hat ? `<g class="m-hat m-cos">${cos.hat}</g>` : mood === 'party'
       ? '<g class="m-hat"><path d="M48 24 l12 -22 l12 22 z" fill="#8b6cff"/><path d="M52 17 l16 0 M55 11 l10 0" stroke="#ffd23f" stroke-width="2.4"/><circle cx="60" cy="2" r="3.4" fill="#ff5c8a"/></g>' : '';
     const zz = mood === 'sleepy' ? part('m-z', '<text x="88" y="30" class="m-zt">z</text>') + part('m-z m-z2', '<text x="98" y="18" class="m-zt">z</text>') : '';
     return `<span class="mascot m-${mood || 'happy'}${late ? ' m-night' : ''} ${opts.cls || ''}" style="--sz:${opts.size || 96}px" aria-hidden="true">`
       + part('m-shadow', '<ellipse class="m-shd" cx="60" cy="116" rx="30" ry="5"/>')
       + '<span class="m-l m-talkb"><span class="m-l m-act"><span class="m-l m-body">'
       + part('m-arm-l', '<path class="m-arm" d="M24 70 q-12 -2 -14 -14"/>')
-      + part('m-arm-r', '<path class="m-arm" d="M96 70 q12 -2 14 -14"/>')
-      + part('m-sprout', '<path d="M60 24 v-9" stroke="#1f9d52" stroke-width="4" stroke-linecap="round"/><path d="M60 16 q9 -9 16 -3 q-8 8 -16 3" fill="#2ee59d"/>')
-      + draw(hat + '<circle cx="60" cy="64" r="40" class="m-coin"/><circle cx="60" cy="64" r="32.5" class="m-rim"/><ellipse cx="42" cy="42" rx="11" ry="6" transform="rotate(-35 42 42)" class="m-shine"/>')
+      + part('m-arm-r', '<path class="m-arm" d="M96 70 q12 -2 14 -14"/>' + (cos && cos.held ? `<g class="m-cos">${cos.held}</g>` : ''))
+      + (cos && cos.sprout === false ? '' : part('m-sprout', '<path d="M60 24 v-9" stroke="#1f9d52" stroke-width="4" stroke-linecap="round"/><path d="M60 16 q9 -9 16 -3 q-8 8 -16 3" fill="#2ee59d"/>'))
+      + draw('<circle cx="60" cy="64" r="40" class="m-coin"/><circle cx="60" cy="64" r="32.5" class="m-rim"/>' + (cos && cos.coin ? `<g class="m-cos">${cos.coin}</g>` : '') + '<ellipse cx="42" cy="42" rx="11" ry="6" transform="rotate(-35 42 42)" class="m-shine"/>' + hat)
       + `<span class="m-l m-eyes">${part('m-look', EYES[eyes])}</span>`
-      + draw(`<circle cx="37" cy="72" r="5.4" class="m-cheek"/><circle cx="83" cy="72" r="5.4" class="m-cheek"/><g class="m-mouth">${MOUTH[mouth]}</g>${TALK}`, 'm-face')
+      + draw(`<circle cx="37" cy="72" r="5.4" class="m-cheek"/><circle cx="83" cy="72" r="5.4" class="m-cheek"/><g class="m-mouth">${MOUTH[mouth]}</g>${TALK}${cos && cos.face ? `<g class="m-cos">${cos.face}</g>` : ''}`, 'm-face')
       + zz + '</span></span></span></span>';
   };
   /** The mascot with a speech bubble next to it. */

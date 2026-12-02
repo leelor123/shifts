@@ -60,8 +60,8 @@
   const scene = () => {
     const I = root.Intro;
     if (I && I.covering && I.covering() && I.scene) return I.scene;
-    const Sky = root.Sky, p = Sky ? Sky.prefs() : {};
-    return { now: Date.now(), place: p.place, weather: Sky ? Sky.weatherNow(p) : 'clear' };
+    const Sky = root.Sky, p = Sky ? Sky.prefs() : {}, HL = root.HolLook, now = Date.now(), hol = HL ? HL.get(now) : null;
+    return { now, place: p.place, weather: Sky ? Sky.weatherNow(p) : 'clear', hol: hol && !hol.none ? hol : null, play: HL ? HL.playing() : 0 };
   };
   /** The header: the sky, the logo and the greeting. o.who: a returning user's own (their first name and the date,
    * as the opening shows them); otherwise "Shaati" and the app's promise. */
@@ -70,13 +70,15 @@
     const who = o && o.who && Sky;
     const title = who ? Sky.firstName(S.settings.userName) || 'Shaati' : 'Shaati';
     const sub = who ? Sky.dateLine(sc.now) : 'כמה מגיע לך על כל שעה';
-    return `<div class="skyhead"><div class="sky" aria-hidden="true"></div>${LOGO}<div class="sh-text"><div class="sh-hello">${esc(Sky ? Sky.greeting(sc.now) : '')}</div><h1 class="sh-title">${esc(title)}</h1><div class="sh-sub">${esc(sub)}</div></div></div>`;
+    const g = root.HolLook && root.HolLook.greet(sc.now);
+    return `<div class="skyhead"><div class="sky" aria-hidden="true"></div>${LOGO}<div class="sh-text"><div class="sh-hello">${esc(g ? g.text : Sky ? Sky.greeting(sc.now) : '')}</div><h1 class="sh-title">${esc(title)}</h1><div class="sh-sub">${esc(sub)}</div></div></div>`;
   };
   /** Draws the sky into a screen made with App.skyHead, and brings its sheet's content in: as the opening show hands
    * over (it covers the screen now), or on its own (first: true, a screen opened later); a redraw just stays. */
   App.mountSky = function (host, first) {
     const svg = host.querySelector('.skyhead .sky'), scr = host.classList.contains('skyscreen') ? host : host.querySelector('.skyscreen');
-    if (svg && root.Sky) { try { svg.parentNode.dataset.phase = root.Sky.render(svg, scene()).phase; } catch (e) { console.warn('sky', e); } }
+    // (a screen opened on its own plays its holiday motion as its sky fades in; a redraw keeps the drawing as it was)
+    if (svg && root.Sky) { try { const sc = Object.assign({}, scene(), { tap: true }); if (first && !(root.Intro && root.Intro.covering && root.Intro.covering())) sc.play = Date.now() + 250; svg.parentNode.dataset.phase = root.Sky.render(svg, sc).phase; } catch (e) { console.warn('sky', e); } }
     if (!scr) return;
     const I = root.Intro;
     if (I && I.covering && I.covering()) {

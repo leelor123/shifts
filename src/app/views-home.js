@@ -86,6 +86,10 @@
     const h = new Date().getHours();
     return h < 5 ? 'לילה טוב' : h < 12 ? 'בוקר טוב' : h < 17 ? 'צהריים טובים' : h < 21 ? 'ערב טוב' : 'לילה טוב';
   }
+  /** the holiday's look on home (holiday.js), or null */
+  const holLook = () => { const L = root.HolLook && root.HolLook.get(); return L && !L.none ? L : null; };
+  /** the sticker on the main button's corner (a festival only) */
+  const sticker = () => { const L = holLook(); return L && root.HolArt ? root.HolArt.sticker(L) : ''; };
 
   /* ---------------- home: one number, one action, one highlight ----------------
    * The home screen answers three questions at a glance: how much have I earned this month,
@@ -156,7 +160,7 @@
         <div class="meta">עד עכשיו <b data-live-pay></b>${(a.breaks || []).length ? ' · הפסקות לא נספרות' : ''}</div>
         ${overdueBlock()}
         <div class="tc-actions">
-          <button class="btn big" data-act="timer-stop">${icon('stop')} סיים משמרת</button>
+          <button class="btn big" data-act="timer-stop">${icon('stop')} סיים משמרת${sticker()}</button>
           <button class="icon-btn tonal lg" data-act="timer-break" aria-label="${onBreak ? 'חזור מהפסקה' : 'הפסקה'}">${icon(onBreak ? 'play' : 'coffee')}</button>
           ${others.length ? `<button class="icon-btn tonal lg" data-act="timer-switch" aria-label="החלף תפקיד">${icon('swap')}</button>` : ''}
         </div></div>`;
@@ -165,7 +169,7 @@
     const sel = S.meta.lastRole && App.role(S.meta.lastRole) ? S.meta.lastRole : roles[0] && roles[0].id;
     const role = App.role(sel);
     return `<div class="home-action${once('justStopped') ? ' ha-enter' : ''}">
-      <button class="btn big start" data-act="timer-start" data-role="${sel || ''}">${icon('play')} התחל משמרת</button>
+      <button class="btn big start" data-act="timer-start" data-role="${sel || ''}">${icon('play')} התחל משמרת${sticker()}</button>
       ${roles.length > 1 && role ? `<button class="role-chip" data-act="choose-role" aria-label="בחר תפקיד">${UI.roleMini(role)}<span class="rc-n">${esc(role.name)}</span><span class="chev">${icon('left', 's')}</span></button>` : ''}
     </div>`;
   }
@@ -435,10 +439,12 @@
       a.after(svg);
       if (root.Dom) root.Dom.own(svg, a);
     }
-    const p = Sky.prefs(), key = [w, Math.round(h / 12), p.place && p.place.name, Sky.weatherNow(p), Sky.isDark && Sky.isDark() ? 'dark' : ''].join('|');
+    const HL = root.HolLook, L = HL ? HL.get() : null, look = L && !L.none ? L : null;
+    if (HL) { HL.paint(L); HL.placeHome(v); }
+    const p = Sky.prefs(), key = [w, Math.round(h / 12), p.place && p.place.name, Sky.weatherNow(p), Sky.isDark && Sky.isDark() ? 'dark' : '', look ? look.sig : ''].join('|');
     if (svg.dataset.key === key && Date.now() - (+svg.dataset.at || 0) < 600000) return;
     try {
-      const out = Sky.render(svg, { now: Date.now(), place: p.place, weather: Sky.weatherNow(p), width: w, height: h });
+      const out = Sky.render(svg, { now: Date.now(), place: p.place, weather: Sky.weatherNow(p), width: w, height: h, hol: look, play: HL ? HL.playing() : 0 });
       host.dataset.phase = out.phase;
       App.skyTop = out.top;
     } catch (e) { console.warn('sky', e); return; }
@@ -475,14 +481,16 @@
     const nRecent = HS.recent == null ? 3 : +HS.recent;
     const recent = results.filter((r) => r.status === 'done').sort((a, b) => b.start - a.start).slice(0, 8);
     const name = S.settings.userName ? ', ' + esc(String(S.settings.userName).split(' ')[0]) : '';
+    // a holiday's greeting (with the first name on a festival; a memorial day's name alone), and its small picture
+    const L = holLook(), g = L && L.greet && !L.screen ? esc(L.greet) + (L.name ? name : '') : greeting() + name;
     const date = U.fmtDate(today, 'wdm');
     return `
       <div class="home-sky" data-key="home-sky" aria-hidden="true"><i class="hs-a"></i></div>
-      <div class="home-top"><div class="titles"><h1>${greeting()}${name}</h1>
+      <div class="home-top"><div class="titles"><h1>${g}</h1>
         <div class="sub">${root.Plus && root.Plus.owned() ? '<span class="plus-badge">Plus ✨</span>' : ''}${date}${HS.hebDate !== false ? `${hd.dayStr ? ' · ' + esc(hd.toString().replace(/\s\S+$/, '')) : ''}${hol ? ' · ' + esc(hol) : ''}` : ''}</div></div>
         <span id="sync-dot">${App.syncDot ? App.syncDot() : ''}</span>
         <button class="icon-btn" data-act="support" aria-label="עזרה ותמיכה">${icon('help')}</button>
-        <button class="icon-btn" data-act="insights" aria-label="התראות ותובנות">${icon('bell')}${unread ? `<span class="dot-badge">${unread > 9 ? '9+' : unread}</span>` : ''}</button></div>
+        <button class="icon-btn" data-act="insights" aria-label="התראות ותובנות">${icon('bell')}${unread ? `<span class="dot-badge">${unread > 9 ? '9+' : unread}</span>` : ''}</button>${L && root.HolArt ? root.HolArt.home(L) : ''}</div>
       ${hero()}
       ${assumptions()}
       ${actionBlock()}

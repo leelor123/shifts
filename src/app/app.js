@@ -332,15 +332,17 @@
     try { const loc = root.HebCal.locationOf(rest); place = { name: rest.city === '__custom' ? '' : String(rest.city || ''), lat: +(+loc.lat).toFixed(3), lon: +(+loc.lon).toFixed(3) }; } catch (e) { /* the default city */ }
     const mode = !st.onboarded ? 'welcome' : st.lock && st.lock.enabled ? 'lock' : S.meta.cloudUid || App.localOnly ? 'home' : 'welcome';
     // the quick actions on the opening: off unless switched on in Settings (views-quick.js)
-    const next = { place, name: String(st.userName || '').slice(0, 40), mode, quick: st.quickActions === true };
+    // the holiday looks' switch, and whether a shift is running (Yom Kippur's screen stays away from an open shift)
+    const next = { place, name: String(st.userName || '').slice(0, 40), mode, quick: st.quickActions === true, hol: st.holidayLooks !== false, run: !!S.activeShift };
     const p = Sky.prefs();
-    if (JSON.stringify([p.place, p.name, p.mode, p.quick === true]) === JSON.stringify([next.place, next.name, next.mode, next.quick])) return;
+    if (JSON.stringify([p.place, p.name, p.mode, p.quick === true, p.hol !== false, !!p.run]) === JSON.stringify([next.place, next.name, next.mode, next.quick, next.hol, next.run])) return;
     Sky.remember(next);
     // another city: its weather, for the next opening (once things are quiet)
     if (p.place && next.place && p.place.name !== next.place.name) { clearTimeout(App.rememberSky.t); App.rememberSky.t = setTimeout(() => Sky.refreshWeather(), 1500); }
   };
   App.render = function (opts) {
     App.rememberSky();
+    if (root.HolLook) root.HolLook.paint(); // a memorial day's grey (holiday.js)
     if (App.blocking) return; // a full-screen step (login / terms / setup wizard) owns the screen
     if (App.quickOpen) App.quickOpen(); // the opening's quick actions, while it waits on them (views-quick.js)
     const v = document.getElementById('view');
@@ -1067,6 +1069,8 @@
     if (App.framed()) return;
     try {
       await Store.load();
+      // the holiday looks: the database's word now (a shift running keeps Yom Kippur's screen away), and the clock
+      if (root.HolLook) { root.HolLook.loaded = true; App.rememberSky(); root.HolLook.yk(); root.HolLook.start(); }
     } catch (e) {
       // the message must be seen: not under the first doors
       const lp = document.getElementById('lp-static'); if (lp) lp.remove();

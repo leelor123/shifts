@@ -247,7 +247,7 @@
    * 2.4.3: Tab walked the home screen under an open sheet, and closing it left the focus on <body>). The toast and the
    * opening stay as they are (the toast is read out; the opening is above everything). */
   const modalStack = [];
-  const KEEP = '#toast, #intro, script, noscript';
+  const KEEP = '#toast, #intro, #hol-yk, #hol-siren, script, noscript';
   function syncInert() {
     const top = modalStack[modalStack.length - 1];
     // the code lock is above every layer: while it is up, nothing else can be reached, by touch, a keyboard or a screen

@@ -70,10 +70,14 @@
   Intro.quick = quick;
   // the scene: the screen under the show draws the very same one
   const now = Date.now();
-  Intro.scene = { now, place: P.place, weather: Sky ? Sky.weatherNow(P) : 'clear' };
+  // the holiday's look (holiday.js): its drawing's one motion begins as the sky has come in (the screen under the show
+  // draws the same scene, so it moves with it); Yom Kippur's white screen is already up under the show
+  const HL = root.HolLook, hol = HL ? HL.get(now) : null;
+  Intro.scene = { now, place: P.place, weather: Sky ? Sky.weatherNow(P) : 'clear', hol: hol && !hol.none ? hol : null, play: full ? now + 700 : 0 };
   const q = (s) => el.querySelector(s);
   try {
-    if (Sky) q('.sh-hello').textContent = Sky.greeting(now);
+    const g = HL && HL.greet(now);
+    if (Sky) q('.sh-hello').textContent = g ? g.text : Sky.greeting(now);
     // a returning user (home, or the lock screen) is greeted by name, with the date; a new one sees the app's promise
     const first = (mode === 'home' || mode === 'lock') && Sky ? Sky.firstName(P.name) : '';
     if (mode === 'home' || mode === 'lock') {
@@ -88,6 +92,7 @@
   function close() {
     if (closed) return;
     closed = true;
+    if (HL && HL.opened && !full) HL.opened(); // the screen under the short splash plays its holiday motion now (the full show played its own)
     leaveFns.splice(0).forEach((fn) => { try { fn(); } catch (e) { console.warn('intro', e); } });
     el.classList.add('out');
     setTimeout(() => { el.remove(); if (root.App && root.App.applyTheme) root.App.applyTheme(); }, mode === 'home' && full ? 620 : 320);
