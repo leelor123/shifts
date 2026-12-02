@@ -159,6 +159,7 @@
    *  stood still whenever the app was busy, as during the opening. The drawings share one viewBox and slice, so a
    *  move of n units is n × --sku pixels (set here and kept by a ResizeObserver). */
   function render(host, o) {
+    // (o.hol: the holiday's look, core/holiday.js; o.play / o.live: when its motion on open / its live moment began)
     o = o || {};
     const now = o.now || Date.now();
     const place = o.place && o.place.lat ? o.place : TLV;
@@ -205,6 +206,7 @@
     const arc = (t) => { t = Math.max(0, Math.min(1, t)); const d = Math.abs(t - .5) * 2, x = X(40) + (1 - d) * X(50); const y = HZ - 26 - (1 - Math.pow(d, 1.6)) * Math.max(186, H * .56);
       // a tall sky (a phone's whole screen on the website) keeps the sun and the moon up high, clear of the words
       return [t < .5 ? W - x : x, H > H0 ? Math.min(y, 40 + H * .2) : y]; };
+    let sunAt = null, moonAt = null;
     if (grey < .7) {
       if (night) {
         const [mx, my] = arc(Math.max(.12, Math.min(.88, st.moonT)));
@@ -212,6 +214,7 @@
         // dark part is simply the sky behind it
         const k = (1 - Math.cos((2 * Math.PI * st.moonAge) / 29.530588)) / 2, R = 11;
         if (k > .04) {
+          moonAt = [mx, my, R, k];
           const g = el('g', { transform: `translate(${mx.toFixed(1)} ${my.toFixed(1)})` });
           g.appendChild(el('circle', { r: 34, fill: `url(#${id}glow)`, opacity: (.35 + .65 * k).toFixed(2) }));
           const rx = (R * Math.abs(2 * k - 1)).toFixed(2);
@@ -223,6 +226,7 @@
       } else {
         const [sx, sy] = arc(st.sunT);
         const low = phase === 'golden' || phase === 'dawn';
+        sunAt = [sx, sy, low ? 15 : 12];
         const g = el('g', { transform: `translate(${sx.toFixed(1)} ${sy.toFixed(1)})` });
         g.appendChild(el('circle', { class: 'sk-halo', r: weather === 'hot' || season === 'summer' ? 70 : 52, fill: `url(#${id}glow)` }));
         g.appendChild(el('circle', { r: low ? 15 : 12, fill: low ? '#ffd28a' : '#fff6dc' }));
@@ -308,13 +312,17 @@
       for (let i = 0; i < 3; i++) g.appendChild(el('ellipse', { class: 'sk-leaf', cx: (r() * W).toFixed(1), cy: -10, rx: 3, ry: 1.6, fill: ['#d9822b', '#c4562d', '#e0a43a'][i], style: `--d:${(-r() * 14).toFixed(1)}s;--t:${(10 + r() * 6).toFixed(1)}s;--x:${(-30 - r() * 40).toFixed(0)}px` }));
       const top = drawing(); top.appendChild(g); host.appendChild(top);
     }
+    // the holiday's drawing (hol-base.js): the house, what stands in its window and beside it, what is in the sky
+    if (o.hol && root.HolArt) {
+      root.HolArt.scene(host, { W, H, HZ, X, kind, phase, night, dark: !!dim, sky, ink, far, near, r, id, now, look: o.hol, play: o.play || 0, live: o.live || 0, tap: !!o.tap, weather, season, sun: sunAt, moon: moonAt });
+    } else if (root.HolArt) host.classList.remove('hol-mono', 'hol-play', 'hol-tap', 'hol-live');
     // the colour of the first row that is actually seen: the drawing is at least H0 tall and anchored at its bottom
     // (xMidYMax slice), so a shorter box crops its top and the gradient's first stop is never on screen. The status bar
     // took that stop and sat navy over a mauve sky (the user's phone, 23 Nov 2026).
     const bw = o.width || W, bh = o.height || H, k = Math.max(bw / W, bh / H);
     const t = Math.min(1, Math.max(0, (H - bh / k) / H));
     const top = t <= .58 ? mix(sky[0], sky[1], t / .58) : mix(sky[1], sky[2], (t - .58) / .42);
-    return { phase, season, weather, kind, top };
+    return { phase, season, weather, kind, top: o.hol && o.hol.grey && root.HolArt ? root.HolArt.grey(top) : top };
   }
 
   // MET Norway's symbol codes (clearsky_day, fair_night, lightrainshowersandthunder_day, heavysleet...) to the scene's

@@ -76,7 +76,10 @@
       const R = A.reminders || {};
       for (const x of NP.daily(App.model, { now, hour: A.dailyHour, busy: (k) => busy.has(k), eveReminder: A.remindPlanned === true && !!R.eveOn })) list.push(x);
     }
-    return list.map((x) => item(x.alert, App.noteLook(x.alert, x.at), x.at));
+    // the holiday looks' quiet minutes: nothing during Yom Kippur's fast or a siren, no daily message on a memorial day
+    const H = root.Holiday, HL = root.HolLook;
+    const q = H && HL ? H.quiet(now, now + (NP.DAYS + 2) * 864e5, Object.assign(HL.opts(), { on: S.settings.holidayLooks !== false })) : [];
+    return (H ? H.mute(list, q) : list).map((x) => item(x.alert, App.noteLook(x.alert, x.at), x.at));
   }
 
   let last = '', timer = 0, busy = false, again = false;

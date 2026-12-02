@@ -109,6 +109,8 @@
   App.shiftMoment = function (kind, at) {
     const F = root.Fx;
     if (!F) return;
+    // a memorial day (holiday.js): no sparks, rings or festive sounds; the touch says it was heard
+    if (root.HolLook && root.HolLook.calm()) { F.haptic(12); return; }
     const fx = root.GameFx ? root.GameFx.screen() : null;
     const [x, y] = at || [root.innerWidth / 2, root.innerHeight * 0.42];
     if (kind === 'start') {
@@ -160,7 +162,7 @@
         <div class="meta">עד עכשיו <b data-live-pay></b>${(a.breaks || []).length ? ' · הפסקות לא נספרות' : ''}</div>
         ${overdueBlock()}
         <div class="tc-actions">
-          <button class="btn big" data-act="timer-stop">${icon('stop')} סיים משמרת${sticker()}</button>
+          <button class="btn big" data-act="timer-stop">${icon('stop') + sticker()} סיים משמרת</button>
           <button class="icon-btn tonal lg" data-act="timer-break" aria-label="${onBreak ? 'חזור מהפסקה' : 'הפסקה'}">${icon(onBreak ? 'play' : 'coffee')}</button>
           ${others.length ? `<button class="icon-btn tonal lg" data-act="timer-switch" aria-label="החלף תפקיד">${icon('swap')}</button>` : ''}
         </div></div>`;
@@ -169,7 +171,7 @@
     const sel = S.meta.lastRole && App.role(S.meta.lastRole) ? S.meta.lastRole : roles[0] && roles[0].id;
     const role = App.role(sel);
     return `<div class="home-action${once('justStopped') ? ' ha-enter' : ''}">
-      <button class="btn big start" data-act="timer-start" data-role="${sel || ''}">${icon('play')} התחל משמרת${sticker()}</button>
+      <button class="btn big start" data-act="timer-start" data-role="${sel || ''}">${icon('play') + sticker()} התחל משמרת</button>
       ${roles.length > 1 && role ? `<button class="role-chip" data-act="choose-role" aria-label="בחר תפקיד">${UI.roleMini(role)}<span class="rc-n">${esc(role.name)}</span><span class="chev">${icon('left', 's')}</span></button>` : ''}
     </div>`;
   }
@@ -482,16 +484,17 @@
     const recent = results.filter((r) => r.status === 'done').sort((a, b) => b.start - a.start).slice(0, 8);
     const name = S.settings.userName ? ', ' + esc(String(S.settings.userName).split(' ')[0]) : '';
     // a holiday's greeting (with the first name on a festival; a memorial day's name alone), and its small picture
-    const L = holLook(), g = L && L.greet && !L.screen ? esc(L.greet) + (L.name ? name : '') : greeting() + name;
+    // (the greeting and the name stay two parts of the line: the translated template is the same)
+    const L = holLook(), hg = L && L.greet && !L.screen, gA = hg ? esc(L.greet) : greeting(), gB = hg && !L.name ? '' : name;
     const date = U.fmtDate(today, 'wdm');
     return `
       <div class="home-sky" data-key="home-sky" aria-hidden="true"><i class="hs-a"></i></div>
-      <div class="home-top"><div class="titles"><h1>${g}</h1>
+      <div class="home-top"><div class="titles"><h1>${gA}${gB}</h1>
         <div class="sub">${root.Plus && root.Plus.owned() ? '<span class="plus-badge">Plus ✨</span>' : ''}${date}${HS.hebDate !== false ? `${hd.dayStr ? ' · ' + esc(hd.toString().replace(/\s\S+$/, '')) : ''}${hol ? ' · ' + esc(hol) : ''}` : ''}</div></div>
         <span id="sync-dot">${App.syncDot ? App.syncDot() : ''}</span>
         <button class="icon-btn" data-act="support" aria-label="עזרה ותמיכה">${icon('help')}</button>
-        <button class="icon-btn" data-act="insights" aria-label="התראות ותובנות">${icon('bell')}${unread ? `<span class="dot-badge">${unread > 9 ? '9+' : unread}</span>` : ''}</button>${L && root.HolArt ? root.HolArt.home(L) : ''}</div>
-      ${hero()}
+        <button class="icon-btn" data-act="insights" aria-label="התראות ותובנות">${icon('bell')}${unread ? `<span class="dot-badge">${unread > 9 ? '9+' : unread}</span>` : ''}</button></div>
+      ${(L && root.HolArt ? root.HolArt.home(L) : '') + hero()}
       ${assumptions()}
       ${actionBlock()}
       ${demoBanner()}

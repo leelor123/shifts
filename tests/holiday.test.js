@@ -320,3 +320,16 @@ T.test('greetings: every look has one, festivals carry the first name, memorial 
     if (l.kind === 'fest') T.ok(l.sticker && l.costume, w.id + ' sticker and costume');
   }
 });
+
+T.test('the planned notifications lose what falls in the fast, a siren, or a memorial day daily message', () => {
+  const q = H.quiet(at(2027, 5, 10), at(2027, 10, 13), { lang: 'he', place: TLV });
+  const list = [
+    { at: at(2027, 5, 10, 20, 0), alert: { type: 'weekly' } }, // the evening siren
+    { at: at(2027, 5, 11, 19, 0), alert: { type: 'daily' } }, // Zikaron's daily message
+    { at: at(2027, 5, 11, 19, 0), alert: { type: 'reminder' } }, // a shift's reminder that day stays
+    { at: at(2027, 10, 11, 12, 0), alert: { type: 'reminder' } }, // in the fast
+    { at: at(2027, 10, 12, 19, 0), alert: { type: 'daily' } }, // after it
+  ];
+  T.eq(H.mute(list, q).map((x) => x.alert.type + '@' + new Date(x.at).getDate()).join(','), 'reminder@11,daily@12');
+  T.eq(H.mute(list, []).length, 5);
+});

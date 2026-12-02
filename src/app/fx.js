@@ -298,6 +298,8 @@
   /* ---------------- moments ---------------- */
   let lastTap = { x: 0, y: 0 };
   Fx.celebrate = function (kind) {
+    // a memorial day (holiday.js): no confetti and no festive sounds, only the touch
+    if (root.HolLook && root.HolLook.calm()) { Fx.haptic(12); return; }
     if (kind === 'big') { Fx.play('success'); Fx.haptic([12, 60, 18]); burst(null, null, 80, 'mix'); }
     else if (kind === 'money') { Fx.play('coin'); setTimeout(() => Fx.play('success'), 180); Fx.haptic([10, 40, 10, 40, 16]); burst(null, null, 60, 'mix'); }
     else if (kind === 'coin') { Fx.play('coin'); Fx.haptic([10, 40, 10]); burst(lastTap.x, lastTap.y, 16, 'coins'); }

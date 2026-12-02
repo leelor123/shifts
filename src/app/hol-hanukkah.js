@@ -12,9 +12,10 @@
   // i18n-keep-start the dreidel's letters
   const LETTERS = ['נ', 'ג', 'ה', 'פ'];
   // i18n-keep-end
-  const ROLES = ['a', 'b', 'c', 'd']; // the four faces it shows while it spins: a, b, c, d, a, b, c, d (d last)
-  let last = 3; // the letter it last stopped on (פ), kept for the next drawing
-  const faces = (end) => ROLES.map((_, i) => LETTERS[(end - 3 + i + 4) % 4]);
+  // the faces it shows while it spins: z (the letter it stood on), a, b, c, d, a, b, c, d (d: the one it stops on)
+  const ROLES = ['z', 'a', 'b', 'c', 'd'];
+  let last = 3, before = 3; // the letter it last stopped on (פ) and the one before it, kept for the next drawing
+  const faces = (end, from) => [LETTERS[from], LETTERS[(end + 1) % 4], LETTERS[(end + 2) % 4], LETTERS[(end + 3) % 4], LETTERS[end]];
   const CANDLES = ['#3d7bd9', '#ffffff', '#f2c94c', '#3d7bd9', '#ffffff', '#f2c94c', '#3d7bd9', '#ffffff'];
 
   /** the menorah's holders around a middle x: the eight, right to left (the first night's candle is the rightmost) */
@@ -49,15 +50,15 @@
   const letter = (x, y, s, ch) => `<text x="${x}" y="${y}" font-size="${8.4 * s}" font-weight="700" text-anchor="middle" fill="#ffffff" font-family="Rubik, Arial, sans-serif">${ch}</text>`;
 
   // the letters' faces after a tap: the one it stops on last, the three before it in the round
-  function setLetters(scope, end) {
-    const f = faces(end);
+  function setLetters(scope, end, from) {
+    const f = faces(end, from);
     scope.querySelectorAll('.hk-l').forEach((n) => { const i = ROLES.indexOf(n.dataset.r); const t = n.querySelector('text'); if (t && i >= 0) t.textContent = f[i]; });
   }
 
   const SPIN = 'animation:hk-spin 1.25s linear both';
   const css = [
     '.hk-dr{transform-origin:50% 100%}',
-    '.hk-la,.hk-lb,.hk-lc{opacity:0}',
+    '.hk-lz,.hk-la,.hk-lb,.hk-lc{opacity:0}',
     // on open (from the moment it began, --hp), and once more on a tap on it
     `.hol-play .hk-dr{${SPIN};animation-delay:calc(.25s - var(--hp,0s))}`,
     ...ROLES.map((r) => `.hol-play .hk-l${r}{animation:hk-${r} 1.25s linear both;animation-delay:calc(.25s - var(--hp,0s))}`),
@@ -69,12 +70,14 @@
     '.hol-live .hk-fl{animation:hk-ign .5s cubic-bezier(.23,1,.32,1) both;animation-delay:calc(var(--hd,0s) - var(--hl,0s))}',
     '@keyframes hk-flick{25%{transform:scale(.82,1.22)}50%{transform:scale(1.14,.84) rotate(7deg)}75%{transform:scale(.9,1.12) rotate(-5deg)}}',
     '@keyframes hk-ign{from{transform:scale(.2);opacity:0}}',
-    // seven turns, each slower: at each one it is edge-on (scaleX .14) and its face changes; it settles upright
-    '@keyframes hk-spin{0%{transform:none}4.8%{transform:rotate(-9deg) scaleX(.14)}8%{transform:rotate(8deg)}11.2%{transform:rotate(7deg) scaleX(.14)}14.8%{transform:rotate(-7deg)}18.4%{transform:rotate(-6deg) scaleX(.14)}22.8%{transform:rotate(6deg)}27.2%{transform:rotate(5deg) scaleX(.14)}32.4%{transform:rotate(-5deg)}37.6%{transform:rotate(-4deg) scaleX(.14)}44%{transform:rotate(4deg)}50.4%{transform:rotate(3deg) scaleX(.14)}58.8%{transform:rotate(-3deg)}67.2%{transform:rotate(-2deg) scaleX(.14)}80%{transform:rotate(2deg)}90%{transform:rotate(-1deg)}100%{transform:none}}',
-    '@keyframes hk-a{0%,4.7%{opacity:1}4.8%,27.1%{opacity:0}27.2%,37.5%{opacity:1}37.6%,100%{opacity:0}}',
-    '@keyframes hk-b{0%,4.7%{opacity:0}4.8%,11.1%{opacity:1}11.2%,37.5%{opacity:0}37.6%,50.3%{opacity:1}50.4%,100%{opacity:0}}',
-    '@keyframes hk-c{0%,11.1%{opacity:0}11.2%,18.3%{opacity:1}18.4%,50.3%{opacity:0}50.4%,67.1%{opacity:1}67.2%,100%{opacity:0}}',
-    '@keyframes hk-d{0%,18.3%{opacity:0}18.4%,27.1%{opacity:1}27.2%,67.1%{opacity:0}67.2%,100%{opacity:1}}',
+    // eight turns, each slower: at each one it is edge-on (scaleX .14) and its face changes; it settles upright on the
+    // last. It starts as it stood (upright, its old letter: z), so a spin begun late never jumps
+    '@keyframes hk-spin{0%{transform:none}4%{transform:rotate(-8deg) scaleX(.14)}6.8%{transform:rotate(8deg)}9.6%{transform:rotate(7deg) scaleX(.14)}12.8%{transform:rotate(-7deg)}16%{transform:rotate(-6deg) scaleX(.14)}19.6%{transform:rotate(6deg)}23.2%{transform:rotate(5deg) scaleX(.14)}27.6%{transform:rotate(-5deg)}32%{transform:rotate(-4deg) scaleX(.14)}37.2%{transform:rotate(4deg)}42.4%{transform:rotate(3deg) scaleX(.14)}48.4%{transform:rotate(-3deg)}54.4%{transform:rotate(-2deg) scaleX(.14)}61.6%{transform:rotate(2deg)}68.8%{transform:rotate(1deg) scaleX(.14)}80%{transform:rotate(-1deg)}90%{transform:rotate(.5deg)}100%{transform:none}}',
+    '@keyframes hk-z{0%,3.9%{opacity:1}4%,100%{opacity:0}}',
+    '@keyframes hk-a{0%,3.9%{opacity:0}4%,9.5%{opacity:1}9.6%,31.9%{opacity:0}32%,42.3%{opacity:1}42.4%,100%{opacity:0}}',
+    '@keyframes hk-b{0%,9.5%{opacity:0}9.6%,15.9%{opacity:1}16%,42.3%{opacity:0}42.4%,54.3%{opacity:1}54.4%,100%{opacity:0}}',
+    '@keyframes hk-c{0%,15.9%{opacity:0}16%,23.1%{opacity:1}23.2%,54.3%{opacity:0}54.4%,68.7%{opacity:1}68.8%,100%{opacity:0}}',
+    '@keyframes hk-d{0%,23.1%{opacity:0}23.2%,31.9%{opacity:1}32%,68.7%{opacity:0}68.8%,100%{opacity:1}}',
   ].join('');
 
   A.add('hanukkah', {
@@ -98,7 +101,7 @@
       const dx = hs.x - hs.w / 2 - 22, g = hs.base, sc = 1;
       const dr = c.box('hk-dr', dx - 9, g - 24, 18, 24);
       dr.innerHTML = dreidelBody(dx, g, sc);
-      const f = faces(last);
+      const f = faces(last, last); // drawn standing on its letter
       ROLES.forEach((r, i) => {
         const l = c.box('hk-l hk-l' + r, dx - 9, g - 24, 18, 24, '', dr);
         l.parentNode.dataset.r = r;
@@ -116,7 +119,7 @@
         + menorah(m) + '<rect x="2" y="48" width="54" height="4" rx="2" fill="#ffffff" opacity=".92"/>'
         + '<ellipse cx="68" cy="53.5" rx="6.5" ry="1.4" fill="#000" opacity=".22"/>');
       if (look.lit) wicks(m).forEach(([x, y], i) => { s += h.part('hk-fl', flame(x, y + .3, 3.6, 6.6), `${h.origin(x, y)};--hd:${(i * .12).toFixed(2)}s`); });
-      const f = faces(last);
+      const f = faces(last, last); // drawn standing on its letter
       s += `<span class="hl hk-dr" style="${h.origin(68, 53)}"><svg viewBox="0 0 80 60" aria-hidden="true">${dreidelBody(68, 53, 1.25)}</svg>`
         + ROLES.map((r, i) => `<span class="hl hk-l hk-l${r}" data-r="${r}"><svg viewBox="0 0 80 60" aria-hidden="true">${letter(68, 53 - 9.4 * 1.25, 1.25, f[i])}</svg></span>`).join('') + '</span>';
       return s;
@@ -124,8 +127,9 @@
     homeZone: (fx) => (fx < .7 ? 'house' : 'side'),
     tap(host, look, zone) {
       if (zone !== 'side') return;
+      before = last;
       last = Math.floor(Math.random() * 4);
-      setLetters(host, last);
+      setLetters(host, last, before);
     },
     sticker(look, h) {
       // a sufganiya: the dough, the jam on top, powdered sugar

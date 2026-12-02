@@ -76,13 +76,13 @@
   /** Puts the home screen's small picture in the sky between the greeting and the buttons, where there is room; none
    *  where the greeting leaves none (it never pushes or cuts the words). */
   HL.placeHome = function (v) {
-    const box = v && v.querySelector('.home-top .hol-home');
+    const box = v && v.querySelector('.hol-home');
     if (!box) return;
     if (root.Dom) root.Dom.keep(box, ['style', 'data-tap'], ['hol-play', 'hol-tap', 'hol-live']); // set here: a redraw keeps them
     if (HL.playing() && !box.classList.contains('hol-play')) HL.play(box, HL.playAt);
-    const top = box.parentNode, titles = top.querySelector('.titles'), btns = [...top.querySelectorAll('.icon-btn')];
+    const top = v.querySelector('.home-top'), titles = top && top.querySelector('.titles'), btns = top ? [...top.querySelectorAll('.icon-btn')] : [];
     if (!titles || !btns.length) { box.style.display = 'none'; return; }
-    const tb = top.getBoundingClientRect(), rtl = getComputedStyle(top).direction === 'rtl';
+    const op = box.offsetParent || top, tb = op.getBoundingClientRect(), rtl = getComputedStyle(top).direction === 'rtl';
     // the words' own extent (not their boxes): the greeting and the line under it
     let start = rtl ? Infinity : -Infinity;
     titles.querySelectorAll('h1, .sub').forEach((n) => { const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); if (b.width) start = rtl ? Math.min(start, b.left) : Math.max(start, b.right); });
@@ -197,8 +197,8 @@
     const live = Date.now() + (back ? 2600 : 150);
     const draw = () => skies().forEach((h) => HL.redraw(h, { live: lit ? live : 0, play: back ? live : 0 }));
     if (back) colorsBack(draw); else draw();
-    const box = document.querySelector('.home-top .hol-home');
-    if (box && App.tab === 'home' && App.render) { App.render({ keepScroll: true }); requestAnimationFrame(() => { const b = document.querySelector('.home-top .hol-home'); if (b) { b.style.setProperty('--hl', ((Date.now() - live) / 1000).toFixed(3) + 's'); b.classList.add(lit ? 'hol-live' : 'hol-play'); if (back) b.style.setProperty('--hp', ((Date.now() - live) / 1000).toFixed(3) + 's'); } }); }
+    const box = document.querySelector('.hol-home');
+    if (box && App.tab === 'home' && App.render) { App.render({ keepScroll: true }); requestAnimationFrame(() => { const b = document.querySelector('.hol-home'); if (b) { b.style.setProperty('--hl', ((Date.now() - live) / 1000).toFixed(3) + 's'); b.classList.add(lit ? 'hol-live' : 'hol-play'); if (back) b.style.setProperty('--hp', ((Date.now() - live) / 1000).toFixed(3) + 's'); } }); }
   }
   /** draws a sky again with the look of now (its city and weather as before), playing a moment from `o` */
   HL.redraw = function (host, o) {

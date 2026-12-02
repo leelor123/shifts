@@ -335,8 +335,15 @@
     return out;
   }
 
+  /** The planned notifications without the quiet ones: [{ at, alert }] less those inside the fast or a siren, and the
+   *  daily message on a memorial day. q: quiet(...). */
+  function mute(list, q) {
+    if (!q || !q.length) return list;
+    return list.filter((x) => !q.some((w) => x.at >= w.from && x.at < w.to && (w.what === 'all' || (x.alert && x.alert.type === 'daily'))));
+  }
+
   /** The fast's end as the screen says it: "19:05" */
   const hm = (ms) => U.epochHM(ms);
 
-  root.Holiday = { at, list, quiet, islamic, geo, hm, GREET, OWN, IL };
+  root.Holiday = { at, list, quiet, mute, islamic, geo, hm, GREET, OWN, IL };
 })(typeof window !== 'undefined' ? window : globalThis);

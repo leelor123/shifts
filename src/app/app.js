@@ -405,6 +405,7 @@
 
   /** A celebration that happens once per key on this phone (goal reached, payday, birthday). */
   App.celebrateOnce = function (key, fn) {
+    if (root.HolLook && root.HolLook.calm()) return; // no celebrations on a memorial day (holiday.js): it comes another day
     const done = Object.assign({}, S.meta.celebrated);
     if (done[key]) return;
     done[key] = Date.now();
@@ -454,7 +455,7 @@
   const MS_SHIFTS = [10, 25, 50, 100, 200, 300, 500, 1000];
   const MS_EARNED = [1000, 5000, 10000, 25000, 50000, 100000, 250000];
   App.milestones = function () {
-    if (S.settings.demo || !App.model) return;
+    if (S.settings.demo || !App.model || (root.HolLook && root.HolLook.calm() && S.meta.ms)) return; // (a memorial day: the medal waits for another day)
     const done = [...App.model.results.values()].filter((r) => r.status === 'done');
     const top = (list, v) => list.filter((x) => v >= x).pop() || 0;
     const cur = { shifts: top(MS_SHIFTS, done.length), earned: top(MS_EARNED, done.reduce((s, r) => s + (r.total || 0), 0)) };
