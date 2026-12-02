@@ -51,6 +51,14 @@ html.hol-grey[data-theme="dark"] { --brand: hsl(0 0% 74%); --brand-strong: hsl(0
 /* the pay card's own designs (Plus), the coin, the roles' and the charts' colours: grey too */
 html.hol-grey .home-hero { --grad-hero: radial-gradient(120% 90% at 85% 0%, #4a4b4d 0%, #2f3032 45%, #1c1d1f 100%) !important; box-shadow: 0 18px 36px -18px rgba(0, 0, 0, .6); }
 html.hol-grey .mascot, html.hol-grey .role-bar, html.hol-grey .rc-dot, html.hol-grey .chart svg, html.hol-grey .tile, html.hol-grey .medal-ic, html.hol-grey .hh-dial { filter: grayscale(1); }
+/* the header of the first screens: the logo and the greeting line grey too, the round buttons over the home sky */
+html.hol-grey .sh-logo, html.hol-grey #intro .intro-logo, html.hol-grey #hol-siren .hs-none, html.hol-grey .role-chip { filter: grayscale(1); }
+html.hol-grey .skyhead .sh-text .sh-hello { color: #ececec; }
+html.hol-grey .skyhead { background: #2c2d30; }
+html.hol-grey .home-sky + .home-top .icon-btn { background: rgba(255, 255, 255, .16); }
+@media (prefers-reduced-transparency: reduce) { html.hol-grey .home-sky + .home-top .icon-btn { background: #47484c; } }
+html.hol-grey[data-theme="dark"] { --surface: #111214; --surface-1: #19191c; --surface-2: #1f2023; --surface-3: #28292c; --surface-hi: #1f2023; }
+@media (prefers-color-scheme: dark) { html.hol-grey:not([data-theme="light"]) { --surface: #111214; --surface-1: #19191c; --surface-2: #1f2023; --surface-3: #28292c; --surface-hi: #1f2023; } }
 /* the colours come back as Yom HaAtzmaut comes in (a crossfade where the browser has one: holiday.js) */
 html.vt-colors::view-transition-old(root), html.vt-colors::view-transition-new(root) { animation-duration: 2.4s; animation-timing-function: ease; }
 html.vt-colors::view-transition-old(root) { animation-name: hol-vt-out; }
@@ -65,7 +73,7 @@ html.vt-colors::view-transition-new(root) { animation-name: hol-vt-in; }
 #hol-siren .hs-in { display: grid; justify-items: center; gap: 18px; padding: 24px; text-align: center; }
 #hol-siren .hs-candle { position: relative; width: 72px; height: 108px; }
 #hol-siren .hs-candle > svg, #hol-siren .hs-fl, #hol-siren .hs-fl > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-#hol-siren .hs-fl { transform-origin: 50% 41%; animation: hs-flame 3.2s ease-in-out infinite alternate; }
+#hol-siren .hs-fl { transform-origin: 50% 52%; animation: hs-flame 3.2s ease-in-out infinite alternate; }
 @keyframes hs-flame { 50% { transform: scale(.94, 1.05) rotate(-1.5deg); } to { transform: scale(1.03, .96) rotate(1.2deg); } }
 #hol-siren .hs-t { margin: 0; font: 500 1.35rem/1.4 var(--font); letter-spacing: 0; }
 

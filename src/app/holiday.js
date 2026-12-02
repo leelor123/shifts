@@ -108,10 +108,8 @@
 
   /* ---------------- the sirens ---------------- */
   let sirenEl = null, sirenT = 0;
-  const CANDLE = '<svg viewBox="0 0 60 90" aria-hidden="true"><defs><radialGradient id="hs-glow"><stop offset="0" stop-color="#ffd27a" stop-opacity=".55"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient></defs>'
-    + '<circle cx="30" cy="30" r="28" fill="url(#hs-glow)"/><rect x="18" y="42" width="24" height="40" rx="3" fill="#e9e6df"/><rect x="18" y="42" width="24" height="5" rx="2" fill="#d6d1c6"/>'
-    + '<path d="M30 42 v-5" stroke="#3a3530" stroke-width="1.4" stroke-linecap="round"/></svg>'
-    + '<span class="hs-fl"><svg viewBox="0 0 60 90" aria-hidden="true"><path d="M30 18 C35 26 35 34 30 37 C25 34 25 26 30 18 Z" fill="#ffc93d"/><path d="M30 26 C32 30 32 34 30 36 C28 34 28 30 30 26 Z" fill="#fff4cf"/></svg></span>';
+  // a memorial candle in its glass, the same as the one in the house's window (hol-memorial.js)
+  const CANDLE = '<svg viewBox="0 0 60 90" aria-hidden="true"><defs><radialGradient id="hs-glow" gradientUnits="userSpaceOnUse" cx="30" cy="36.11" r="30"><stop offset="0" stop-color="#ffb347" stop-opacity=".62"/><stop offset=".45" stop-color="#ffb347" stop-opacity=".24"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient></defs><circle cx="30" cy="36.1" r="30" fill="url(#hs-glow)"/><rect x="14.6" y="49" width="30.8" height="33" rx="4.4" fill="#cfd8de" opacity=".5"/><rect x="17.68" y="52.96" width="24.64" height="25.96" rx="3.08" fill="#e9e6df"/><ellipse cx="30" cy="52.96" rx="12.32" ry="2.64" fill="#d6d1c6"/><rect x="13.94" y="47.9" width="32.12" height="2.42" rx="1.21" fill="#f1f4f6" opacity=".85"/><path d="M19.88 58.68 V74.52" stroke="#ffffff" stroke-width="2.42" stroke-linecap="round" opacity=".7"/><path d="M30 52.96 v-7.04" stroke="#3a3530" stroke-width="1.98" stroke-linecap="round"/></svg><span class="hs-fl"><svg viewBox="0 0 60 90" aria-hidden="true"><path d="M30 19.74 C39.55 34.74 37.7 47.02 30 47.02 C22.3 47.02 20.45 34.74 30 19.74 Z" fill="#ffc93d"/><path d="M30 32.02 C33.85 40.2 33.08 47.02 30 47.02 C26.92 47.02 26.15 40.2 30 32.02 Z" fill="#fff4cf"/></svg></span>';
   /** The screen dims to a candle, "standing still", while a siren sounds; it comes back by itself, or at a tap. */
   HL.siren = function (look) {
     if (sirenEl || !look || !look.siren) return;
