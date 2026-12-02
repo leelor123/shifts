@@ -1,58 +1,48 @@
 /* ============================================================
- * hol-tubishvat.js — Tu BiShvat (HOLIDAY-THEMES-PLAN.md §3). An almond tree in bloom beside the house, white and pink
- * blossoms, by day and at night (moonlit then). On open a few petals fall slowly from it; a tap drops a few more.
- * Sticker: an almond blossom. The coin: a wreath of almond blossoms on its head.
+ * hol-tubishvat.js — Tu BiShvat (HOLIDAY-THEMES-PLAN.md §3). Two almond trees in bloom grow from the pay card's top
+ * edge (or the sheet's), their canopies of white and pink blossom spread over the width; by day and at night (moonlit
+ * then). On open a few petals fall slowly from them; a tap on a tree drops more of its petals. Sticker: an almond
+ * blossom. The coin: a wreath of almond blossoms on its head.
  * ============================================================ */
 (function (root) {
   'use strict';
   const A = root.HolArt;
   if (!A) return;
 
-  const COL = { shade: '#eab0c4', base: '#f8d5e1', light: '#fff3f7', white: '#ffffff', eye: '#e2608a', petal: '#fbd6e2', trunk: '#6b4630', grass: '#8fca70' };
+  const COL = { edge: '#d98aa6', shade: '#eab0c4', base: '#f8d5e1', light: '#fff3f7', white: '#ffffff', eye: '#e2608a', petal: '#fbd6e2', trunk: '#6b4630', grass: '#6fbf62' };
+  const NIGHT = '#0b1f4d'; // the night sky's middle: the blossoms are moonlit towards it
+  const FOOT = 80; // the edge the trees stand on
 
-  // the tree around the foot of its trunk (x, ground), in units of a tree about 52 tall (up is negative): branches
-  // spreading like a vase into a wide canopy of blossom puffs, each puff with its shade and its light, flowers dotted on
-  // them. The branches: [x0, y0, cx, cy, x1, y1, width]
-  const BRANCHES = [[-.5, -16, -7, -22, -16, -28, 1.8], [.5, -17, 6, -23, 14, -31, 1.8], [0, -17, -1, -28, 2, -38, 1.6], [-8, -22.5, -16, -23, -23, -24.5, 1.2],
-    [8, -24.5, 14, -26, 20, -27, 1.2], [-1, -27, -5, -31, -8, -35, 1.1]];
-  // the puffs, touching into one wide canopy: [dx, dy, rx, ry]
-  const BLOBS = [[-17, -30, 7.5, 6], [-8, -36.5, 8, 6.5], [3, -40.5, 8.5, 7], [13.5, -35, 8, 6.5], [20.5, -28.5, 5.5, 4.5], [-23.5, -25.5, 4.8, 3.8],
-    [-4, -29.5, 6.2, 4.6], [8, -28.5, 6, 4.4], [-13, -42, 5.2, 4], [10.5, -44.5, 5, 4], [-1.5, -47, 5.5, 4.2]];
-  // the flowers on them: [dx, dy]
-  const FLOWERS = [[-21, -31], [-16.5, -34.5], [-12, -29], [-25.5, -26.5], [-21.5, -23.5], [-9, -40.5], [-4.5, -36], [-14, -44.5], [-2, -50], [2.5, -45.5], [7, -40],
-    [11.5, -47.5], [14, -39], [18.5, -34], [10, -32], [22.5, -30], [18.5, -26], [-6, -27], [1.5, -33.5], [6, -26.5], [-1, -41], [-17.5, -38]];
-  // the petals that fall: where they leave the crown, how far they go, their sway and when they start (s); o: on open
-  // (else only on a tap)
+  // one almond tree around the foot of its trunk (up is negative), about 85 tall at scale 1: a short trunk, branches
+  // spreading like a vase into a wide canopy of puffs. The branches: [x0, y0, cx, cy, x1, y1, width]
+  const BRANCHES = [[-1, -28, -16, -36, -40, -44, 3], [1, -29, 14, -38, 38, -48, 3], [0, -30, -3, -46, -10, -60, 2.6], [0, -30, 5, -48, 14, -62, 2.6],
+    [-22, -38, -40, -38, -56, -36, 2], [22, -40, 42, -40, 58, -38, 2]];
+  // the puffs: [dx, dy, rx, ry]
+  const PUFFS = [[-56, -38, 11, 8.5], [-40, -48, 15, 11.5], [-18, -58, 17, 13], [6, -62, 18, 13.5], [28, -56, 16, 12], [48, -46, 14, 11], [62, -37, 9.5, 7.5],
+    [-26, -42, 13, 9], [0, -46, 15, 10], [24, -43, 13, 9], [-6, -72, 11, 8], [16, -72, 9, 7], [-30, -62, 9, 7.5]];
+  // the flowers on them, the same on every drawing: [dx, dy, big] (big: a five-petal blossom, else a dot of a flower)
+  const FLOWERS = (() => {
+    let seed = 7;
+    const r = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const out = [];
+    PUFFS.forEach(([x, y, rx, ry]) => {
+      const n = Math.max(1, Math.round((rx * ry) / 34));
+      for (let i = 0; i < n; i++) { const a = r() * Math.PI * 2, d = Math.sqrt(r()) * .78; out.push([x + Math.cos(a) * rx * d, y + Math.sin(a) * ry * d - ry * .12, r() < .32]); }
+    });
+    return out;
+  })();
+  // the two trees: the foot's x, the scale, mirrored or not, and the zone a tap on it gives
+  const TREES = [{ x: 98, s: .92, m: 1, z: 'side' }, { x: 262, s: .76, m: -1, z: 'house' }];
+  // the petals that fall: from which tree, where they leave its canopy, how far they go, their sway, when they start
+  // (s); o: on open too (all of a tree's fall on a tap on it)
   const FALL = [
-    { x: -16, y: -28.5, dx: -5, dy: 28, sw: 2.4, d: 0, o: 1 },
-    { x: 12, y: -32, dx: -4, dy: 31.5, sw: -2.2, d: .05, o: 1 },
-    { x: -4, y: -28, dx: -6, dy: 27.5, sw: 2.6, d: .1, o: 1 },
-    { x: 20, y: -27, dx: -3, dy: 26.5, sw: -2, d: .15, o: 1 },
-    { x: -23, y: -25, dx: -4, dy: 24.5, sw: 2, d: .2, o: 1 },
-    // more on a tap
-    { x: 8, y: -27.5, dx: -5, dy: 27, sw: -2.4, d: .03, o: 0 },
-    { x: -9, y: -34, dx: -4, dy: 33.5, sw: 2.2, d: .1, o: 0 },
-    { x: 4, y: -37, dx: -6, dy: 36.5, sw: -2.6, d: .17, o: 0 },
+    { t: 0, x: -40, y: -36, dx: -6, sw: 2.6, d: 0, o: 1 }, { t: 0, x: 22, y: -34, dx: -5, sw: -2.4, d: .1, o: 1 }, { t: 0, x: -8, y: -38, dx: -7, sw: 2.2, d: .2, o: 1 },
+    { t: 0, x: 50, y: -38, dx: -4, sw: -2.2, d: .06, o: 0 }, { t: 0, x: -58, y: -33, dx: -5, sw: 2.4, d: .14, o: 0 }, { t: 0, x: 8, y: -40, dx: -6, sw: -2.6, d: .22, o: 0 },
+    { t: 1, x: -30, y: -36, dx: -6, sw: 2.4, d: .05, o: 1 }, { t: 1, x: 36, y: -38, dx: -5, sw: -2.2, d: .15, o: 1 }, { t: 1, x: 4, y: -40, dx: -7, sw: 2.6, d: .2, o: 1 },
+    { t: 1, x: -52, y: -34, dx: -4, sw: -2.4, d: .04, o: 0 }, { t: 1, x: 54, y: -36, dx: -6, sw: 2.2, d: .12, o: 0 }, { t: 1, x: -10, y: -42, dx: -5, sw: -2, d: .2, o: 0 },
   ];
-  const GROUND = [[-13, -.2], [-7.5, .7], [6, .3], [12.5, .8], [-18, .5]];
 
   const f1 = (v) => +v.toFixed(2);
-  /** the tree as markup: foot at (x, g), s its scale, w how much wider the crown spreads, k a colour for each part */
-  function tree(x, g, s, w, k) {
-    const X = (dx) => f1(x + dx * s * w), Y = (dy) => f1(g + dy * s);
-    let m = `<path d="M${X(-2.4)} ${g} C${X(-1.6)} ${Y(-6)} ${X(-2.4)} ${Y(-11)} ${X(-1.3)} ${Y(-17.5)} L${X(1.3)} ${Y(-17.5)} C${X(.6)} ${Y(-11)} ${X(1.8)} ${Y(-6)} ${X(2.4)} ${g} Z" fill="${k.trunk}"/>`;
-    m += BRANCHES.map(([a, b, c, d, e, f, sw]) => `<path d="M${X(a)} ${Y(b)} Q${X(c)} ${Y(d)} ${X(e)} ${Y(f)}" fill="none" stroke="${k.trunk}" stroke-width="${f1(sw * s)}" stroke-linecap="round"/>`).join('');
-    // each puff in three tones: its shade under it, its body, its light
-    m += BLOBS.map(([a, b, rx, ry]) => `<ellipse cx="${X(a)}" cy="${Y(b + ry * .16)}" rx="${f1(rx * s * w)}" ry="${f1(ry * s)}" fill="${k.shade}"/>`).join('');
-    m += BLOBS.map(([a, b, rx, ry]) => `<ellipse cx="${X(a - rx * .04)}" cy="${Y(b - ry * .1)}" rx="${f1(rx * .93 * s * w)}" ry="${f1(ry * .86 * s)}" fill="${k.base}"/>`).join('');
-    m += BLOBS.map(([a, b, rx, ry]) => `<ellipse cx="${X(a - rx * .22)}" cy="${Y(b - ry * .3)}" rx="${f1(rx * .62 * s * w)}" ry="${f1(ry * .5 * s)}" fill="${k.light}"/>`).join('');
-    m += FLOWERS.map(([a, b]) => `<circle cx="${X(a)}" cy="${Y(b)}" r="${f1(1.35 * s)}" fill="${k.white}"/><circle cx="${X(a)}" cy="${Y(b)}" r="${f1(.48 * s)}" fill="${k.eye}"/>`).join('');
-    return m;
-  }
-  const petal = (x, y, s, fill) => `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(1.25 * s)}" ry="${f1(.85 * s)}" fill="${fill}"/>`;
-  /** a petal lying on the ground */
-  const fallen = (x, g, s, w, fill) => GROUND.map(([a, b]) => `<ellipse cx="${f1(x + a * s * w)}" cy="${f1(g + b * s)}" rx="${f1(1.1 * s)}" ry="${f1(.5 * s)}" fill="${fill}"/>`).join('');
-
   /** an almond blossom: five notched petals around (x, y), r its size, k its colours (blush and dots optional), turn its angle */
   function blossom(x, y, r, k, turn) {
     const p = `M${x} ${y} C${f1(x - .46 * r)} ${f1(y - .22 * r)} ${f1(x - .6 * r)} ${f1(y - .82 * r)} ${f1(x - .34 * r)} ${f1(y - r)} Q${f1(x - .14 * r)} ${f1(y - 1.12 * r)} ${x} ${f1(y - .92 * r)} Q${f1(x + .14 * r)} ${f1(y - 1.12 * r)} ${f1(x + .34 * r)} ${f1(y - r)} C${f1(x + .6 * r)} ${f1(y - .82 * r)} ${f1(x + .46 * r)} ${f1(y - .22 * r)} ${x} ${y} Z`;
@@ -64,53 +54,55 @@
     return m;
   }
 
-  // the motion: each falling petal is a div that falls (and fades in and out) around a div that sways; their units
-  // are the drawing's own (the sky's --sku pixels in the scene, the picture's 80 x 60 on the home screen)
+  /** a tree as markup, standing on the edge: t its place and size, k its colours */
+  function tree(t, k) {
+    const X = (dx) => f1(t.x + dx * t.s * t.m), Y = (dy) => f1(FOOT + dy * t.s), S = (v) => f1(v * t.s);
+    let m = `<path d="M${X(-4.4)} ${FOOT + 1} C${X(-3.2)} ${Y(-10)} ${X(-4.6)} ${Y(-20)} ${X(-2.4)} ${Y(-31)} L${X(2.4)} ${Y(-31)} C${X(1.4)} ${Y(-20)} ${X(3.6)} ${Y(-10)} ${X(4.4)} ${FOOT + 1} Z" fill="${k.trunk}"/>`;
+    m += BRANCHES.map(([a, b, c, d, e, f, w]) => `<path d="M${X(a)} ${Y(b)} Q${X(c)} ${Y(d)} ${X(e)} ${Y(f)}" fill="none" stroke="${k.trunk}" stroke-width="${S(w)}" stroke-linecap="round"/>`).join('');
+    // the canopy: one outline round all its puffs (it reads on any sky), then each puff's shade, body and light
+    m += PUFFS.map(([a, b, rx, ry]) => `<ellipse cx="${X(a)}" cy="${Y(b + ry * .1)}" rx="${S(rx + 1.6)}" ry="${S(ry + 1.6)}" fill="${k.edge}"/>`).join('');
+    m += PUFFS.map(([a, b, rx, ry]) => `<ellipse cx="${X(a)}" cy="${Y(b + ry * .14)}" rx="${S(rx)}" ry="${S(ry)}" fill="${k.shade}"/>`).join('');
+    m += PUFFS.map(([a, b, rx, ry]) => `<ellipse cx="${X(a - rx * .04)}" cy="${Y(b - ry * .1)}" rx="${S(rx * .93)}" ry="${S(ry * .86)}" fill="${k.base}"/>`).join('');
+    m += PUFFS.map(([a, b, rx, ry]) => `<ellipse cx="${X(a - rx * .24)}" cy="${Y(b - ry * .32)}" rx="${S(rx * .58)}" ry="${S(ry * .46)}" fill="${k.light}"/>`).join('');
+    const bk = { petal: k.white, edge: k.edge, eye: k.eye };
+    m += FLOWERS.map(([a, b, big], i) => (big ? blossom(X(a), Y(b), S(4.4), bk, i * 29)
+      : `<circle cx="${X(a)}" cy="${Y(b)}" r="${S(2.1)}" fill="${k.white}"/><circle cx="${X(a)}" cy="${Y(b)}" r="${S(.8)}" fill="${k.eye}"/>`)).join('');
+    // a tuft of grass at its foot, and petals that have fallen on the edge
+    m += `<path d="M${X(-9)} ${FOOT} q1 -5 3.4 -7 q-.4 4 .6 7 q1 -6 4 -8 q-1 5 0 8 z M${X(4)} ${FOOT} q1 -4 3.6 -6.4 q-.6 4 .4 6.4 q1.4 -4 4 -5 q-1.6 3 -1 5 z" fill="${k.grass}"/>`;
+    [[-24, -.6], [-15, .2], [17, -.4], [27, .3], [40, -.5]].forEach(([a, b]) => { m += `<ellipse cx="${X(a)}" cy="${FOOT - 1.2 + b}" rx="${S(2.4)}" ry="${S(1.1)}" fill="${k.shade}"/>`; });
+    return m;
+  }
+  const petal = (x, y, fill, edge) => `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="2.6" ry="1.75" fill="${fill}" stroke="${edge}" stroke-width=".5"/>`;
+
+  // the motion: each falling petal is a span that falls (fading in and out) around a span that sways; both fill the
+  // perch, so a unit of the drawing is 1/360 of its width and 1/80 of its height
   const FALLING = 'animation:tb-fall 1.15s linear both;animation-delay:calc(var(--d,0s) + .15s - var(--hp,0s))';
   const SWAY = 'animation:tb-sway 1.15s ease-in-out both;animation-delay:calc(var(--d,0s) + .15s - var(--hp,0s))';
+  const TAP = (cls) => [`.hol-tap[data-tap=${cls[0]}] .${cls[1]}{animation:tb-fall 1.15s linear both;animation-delay:var(--d,0s)}`, `.hol-tap[data-tap=${cls[0]}] .${cls[1]} .tb-s{animation:tb-sway 1.15s ease-in-out both;animation-delay:var(--d,0s)}`];
   const css = [
-    '.tb-p{opacity:0}',
-    '.sky .tb-p{--ux:calc(var(--sku,1) * 1px);--uy:calc(var(--sku,1) * 1px)}',
-    '.hol-home .tb-p{--ux:1.25%;--uy:1.6667%}',
+    '.tb-p{opacity:0;--ux:.27778%;--uy:1.25%}',
     `.hol-play .tb-o{${FALLING}}`, `.hol-play .tb-o .tb-s{${SWAY}}`,
-    // a tap: the open's petals and a few more, from the tap's own moment
-    '.hol-tap .tb-p{animation:tb-fall 1.15s linear both;animation-delay:var(--d,0s)}', '.hol-tap .tb-p .tb-s{animation:tb-sway 1.15s ease-in-out both;animation-delay:var(--d,0s)}',
-    '@keyframes tb-fall{0%{opacity:0;transform:none}16%{opacity:1}78%{opacity:1}100%{opacity:0;transform:translate(calc(var(--dx) * var(--ux)),calc(var(--dy) * var(--uy)))}}',
+    // a tap on a tree: all of its petals, from the tap's own moment
+    ...TAP(['side', 'tb-t0']), ...TAP(['house', 'tb-t1']),
+    '@keyframes tb-fall{0%{opacity:0;transform:none}16%{opacity:1}80%{opacity:1}100%{opacity:0;transform:translate(calc(var(--dx) * var(--ux)),calc(var(--dy) * var(--uy)))}}',
     '@keyframes tb-sway{0%{transform:none}30%{transform:translateX(calc(var(--sw) * var(--ux))) rotate(50deg) scaleX(.55)}70%{transform:translateX(calc(var(--sw) * -.7 * var(--ux))) rotate(-30deg)}100%{transform:none}}',
   ].join('');
-  const vars = (p, s, w) => `--d:${p.d}s;--dx:${f1(p.dx * s * w)};--dy:${f1(p.dy * s)};--sw:${f1(p.sw * s)}`;
 
   A.add('tubishvat', {
     css,
-    scene(c) {
-      const hs = c.house, g = hs.base, x = hs.x - hs.w / 2 - 34;
-      // the blossoms stay clear (they are the point); moonlit at night, a little softer in the dark theme
-      const tone = (v) => (c.night ? c.mix(v, c.sky[1], .22) : c.dark ? c.mix(v, c.sky[1], .14) : v);
-      const k = { shade: tone(COL.shade), base: tone(COL.base), light: tone(COL.light), white: tone(COL.white), eye: tone(COL.eye), trunk: c.night ? c.mix(COL.trunk, c.sky[1], .35) : c.mix(COL.trunk, c.near, .25) };
-      const s = c.still();
-      s.innerHTML = `<ellipse cx="${x}" cy="${g + .6}" rx="15" ry="1.8" fill="#000" opacity=".18"/>` + tree(x, g, 1, 1, k) + fallen(x, g, 1, 1, tone(COL.shade));
-      // the petals that fall: a div each (it falls), a div inside it (it sways), the petal drawn in the inner one
-      const fill = tone(COL.petal);
+    perch(look, h, o) {
+      // moonlit at night: the blossoms a little towards the night sky, still the clearest thing on it
+      const tone = (v, t) => (o && o.night ? A.mix(v, NIGHT, t) : v);
+      const k = { edge: tone(COL.edge, .25), shade: tone(COL.shade, .2), base: tone(COL.base, .2), light: tone(COL.light, .16), white: tone(COL.white, .14), eye: tone(COL.eye, .2), trunk: tone(COL.trunk, .25), grass: tone(COL.grass, .3) };
+      let m = h.svg(TREES.map((t) => tree(t, k)).join(''));
       FALL.forEach((p) => {
-        const px = x + p.x, py = g + p.y;
-        const out = c.box('tb-p ' + (p.o ? 'tb-o' : 'tb-x'), px - 2, py - 2, 4, 4, vars(p, 1, 1));
-        const inn = c.box('tb-s', px - 2, py - 2, 4, 4, '', out);
-        inn.innerHTML = petal(px, py, 1.4, fill);
-      });
-    },
-    home(look, h) {
-      // the tree on a little green mound, petals lying under it
-      const x = 40, g = 54.5, s = .88, w = 1.2;
-      const k = { shade: COL.shade, base: COL.base, light: COL.light, white: COL.white, eye: COL.eye, trunk: COL.trunk };
-      let m = h.svg(`<ellipse cx="${x}" cy="${g + 1}" rx="23" ry="4.6" fill="${COL.grass}"/><ellipse cx="${x - 3}" cy="${g - .2}" rx="15" ry="2.2" fill="#a9d98c"/>`
-        + tree(x, g, s, w, k) + fallen(x, g, s, w, COL.shade));
-      FALL.forEach((p) => {
-        const px = x + p.x * s * w, py = g + p.y * s;
-        m += `<span class="hl tb-p ${p.o ? 'tb-o' : 'tb-x'}" style="${vars(p, s, w)}"><span class="hl tb-s" style="${h.origin(px, py)}"><svg viewBox="0 0 80 60" aria-hidden="true">${petal(px, py, 1.3, COL.petal)}</svg></span></span>`;
+        const t = TREES[p.t], x = t.x + p.x * t.s * t.m, y = FOOT + p.y * t.s;
+        m += `<span class="hl tb-p tb-t${p.t}${p.o ? ' tb-o' : ''}" style="--d:${p.d}s;--dx:${p.dx};--dy:${f1(FOOT - 2 - y)};--sw:${p.sw}"><span class="hl tb-s" style="${h.origin(x, y)}"><svg viewBox="0 0 360 80" aria-hidden="true">${petal(x, y, tone(COL.petal, .15), k.edge)}</svg></span></span>`;
       });
       return m;
     },
-    homeZone: () => 'side',
+    // a tap on a tree drops its petals: the left one is 'side', the right one 'house'
+    perchZone: (fx) => (fx < .5 ? 'side' : 'house'),
     sticker(look, h) {
       // an almond blossom on its twig, with a bud
       const twig = '<path d="M4 37 Q11 31 17 24" fill="none" stroke="#7a5236" stroke-width="3.2" stroke-linecap="round"/><path d="M9.6 31.6 Q7.4 28 7.6 24.6" fill="none" stroke="#7a5236" stroke-width="2" stroke-linecap="round"/>';

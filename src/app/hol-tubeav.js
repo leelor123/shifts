@@ -1,8 +1,9 @@
 /* ============================================================
- * hol-tubeav.js — Tu B'Av (HOLIDAY-THEMES-PLAN.md §16). A pink sunset: a soft pink glow over the horizon, strongest in
- * the golden hour and at dusk, faint by day; at night the full moon (the sky draws it: it is always full on 15 Av) with
- * a faint pink halo. On open small hearts rise from the house; a tap sends up one more. Sticker: a heart. The coin: its
- * own love face.
+ * hol-tubeav.js — Tu B'Av (HOLIDAY-THEMES-PLAN.md §16). Heart balloons in pairs float over the pay card's top edge (or
+ * the sheet's), each pair's strings tied to it with a bow. In the sky a pink sunset: a soft pink glow over the horizon,
+ * strongest in the golden hour and at dusk, faint by day; at night the full moon (the sky draws it: it is always full on
+ * 15 Av) with a faint pink halo. On open small hearts rise from the bows; a tap sends up one more from its side.
+ * Sticker: a heart. The coin: its own love face.
  * ============================================================ */
 (function (root) {
   'use strict';
@@ -12,51 +13,53 @@
   const PINK = '#ff7fa8';
   // how much of the pink sunset each part of the day shows
   const GLOW = { night: 0, dusk: .5, golden: .6, dawn: .3, morning: .16, day: .14 };
-  const COL = { heart: '#ff5c8d', deep: '#e83f74', shine: '#ffc2d4', soft: '#ff9dbb' };
+  const NIGHT = '#0b1f4d';
+  const FOOT = 80;
 
   const f1 = (v) => +v.toFixed(2);
   /** a heart around (x, y), r its half width */
   const heartPath = (x, y, r) => `M${f1(x)} ${f1(y + .92 * r)} C${f1(x - .28 * r)} ${f1(y + .7 * r)} ${f1(x - r)} ${f1(y + .22 * r)} ${f1(x - r)} ${f1(y - .3 * r)} C${f1(x - r)} ${f1(y - .78 * r)} ${f1(x - .48 * r)} ${f1(y - 1.02 * r)} ${f1(x)} ${f1(y - .52 * r)} C${f1(x + .48 * r)} ${f1(y - 1.02 * r)} ${f1(x + r)} ${f1(y - .78 * r)} ${f1(x + r)} ${f1(y - .3 * r)} C${f1(x + r)} ${f1(y + .22 * r)} ${f1(x + .28 * r)} ${f1(y + .7 * r)} ${f1(x)} ${f1(y + .92 * r)} Z`;
-  const heart = (x, y, r, k) => `<path d="${heartPath(x, y, r)}" fill="${k.heart}"/>`
-    + `<ellipse cx="${f1(x - .5 * r)}" cy="${f1(y - .42 * r)}" rx="${f1(.22 * r)}" ry="${f1(.14 * r)}" transform="rotate(-38 ${f1(x - .5 * r)} ${f1(y - .42 * r)})" fill="${k.shine}"/>`;
+  /** a heart with its own darker edge and a shine */
+  const heart = (x, y, r, fill, edge) => `<path d="${heartPath(x, y, r)}" fill="${fill}" stroke="${edge}" stroke-width="${f1(Math.max(.9, r * .07))}" stroke-linejoin="round"/>`
+    + `<ellipse cx="${f1(x - .5 * r)}" cy="${f1(y - .42 * r)}" rx="${f1(.22 * r)}" ry="${f1(.14 * r)}" transform="rotate(-38 ${f1(x - .5 * r)} ${f1(y - .42 * r)})" fill="#ffffff" opacity=".7"/>`;
 
-  // the hearts that rise from the house: where they start (from its middle x and its foot), how far they go (up is
-  // negative), their size, their sway, when they start (s); o: on open (else the tap's)
+  // the balloons, in pairs whose strings are tied together on the edge with a bow: where each heart floats (its
+  // middle), its half width, its colour and its darker edge, its tilt, and the bow its string goes to
+  const BOWS = [76, 176, 278];
+  const BALLOONS = [
+    { x: 50, y: 34, r: 18, c: '#ff7aa2', e: '#d9497a', a: -12, to: 0 },
+    { x: 101, y: 26, r: 22, c: '#e8336b', e: '#b71f50', a: 6, to: 0 },
+    { x: 150, y: 40, r: 17, c: '#ffa3c0', e: '#e0789c', a: -8, to: 1 },
+    { x: 201, y: 26, r: 25, c: '#ff4f86', e: '#cf2c62', a: 5, to: 1 },
+    { x: 252, y: 38, r: 18, c: '#ff8fb1', e: '#dc6690', a: -7, to: 2 },
+    { x: 303, y: 28, r: 22, c: '#d92a62', e: '#a8194a', a: 9, to: 2 },
+  ];
+  // the small hearts that rise from the bows: where they start, how far they go (up is negative), their size and
+  // colour, their sway, when they start (s); o: on open, else the tap's on that side
   const RISE = [
-    { x: -8, y: -38, dx: 5, dy: -60, r: 3.6, sw: 2.2, d: 0, o: 1 },
-    { x: 8, y: -46, dx: 9, dy: -66, r: 4.4, sw: -2.6, d: .08, o: 1 },
-    { x: -2, y: -30, dx: 3, dy: -54, r: 3.1, sw: 2, d: .14, o: 1 },
-    { x: 20, y: -34, dx: 11, dy: -58, r: 3.6, sw: -2.2, d: .2, o: 1 },
-    { x: -4, y: -20, dx: 6, dy: -66, r: 4.6, sw: 2.4, d: 0, o: 0 },
-  ];
-  // the same on the home picture (its own 80 x 60)
-  const HRISE = [
-    { x: 22, y: 20, dx: -3, dy: -16, r: 3.2, sw: 1.6, d: 0, o: 1 },
-    { x: 42, y: 15, dx: 2, dy: -15, r: 2.6, sw: -1.4, d: .1, o: 1 },
-    { x: 61, y: 10, dx: 3, dy: -13, r: 2.8, sw: 1.4, d: .2, o: 1 },
-    { x: 33, y: 22, dx: 1, dy: -19, r: 3.6, sw: -1.6, d: 0, o: 0 },
+    { x: 76, y: 70, dx: -4, dy: -60, r: 5, c: '#ff6b98', sw: 2.4, d: 0, o: 1 },
+    { x: 176, y: 70, dx: 3, dy: -64, r: 6, c: '#ff4f86', sw: -2.6, d: .1, o: 1 },
+    { x: 278, y: 70, dx: -3, dy: -60, r: 5, c: '#ff8fb1', sw: 2.2, d: .2, o: 1 },
+    { x: 76, y: 70, dx: 3, dy: -62, r: 6, c: '#ff4f86', sw: -2.4, d: 0, o: 'side' },
+    { x: 278, y: 70, dx: -3, dy: -62, r: 6, c: '#ff4f86', sw: 2.4, d: 0, o: 'house' },
   ];
 
-  // each rising heart is a div that rises and fades in and out, around a div that sways; their units are the
-  // drawing's own (the sky's --sku pixels in the scene, the picture's 80 x 60 on the home screen)
+  // each rising heart is a span that rises (fading in and out) around a span that sways; both fill the perch, so a
+  // unit of the drawing is 1/360 of its width and 1/80 of its height
   const RISING = 'animation:ta-rise 1.15s cubic-bezier(.3,.55,.45,1) both';
   const SWAY = 'animation:ta-sway 1.15s ease-in-out both';
   const css = [
-    '.ta-h{opacity:0}',
-    '.sky .ta-h{--ux:calc(var(--sku,1) * 1px);--uy:calc(var(--sku,1) * 1px)}',
-    '.hol-home .ta-h{--ux:1.25%;--uy:1.6667%}',
+    '.ta-h{opacity:0;--ux:.27778%;--uy:1.25%}',
     `.hol-play .ta-o{${RISING};animation-delay:calc(var(--d,0s) + .15s - var(--hp,0s))}`,
     `.hol-play .ta-o .ta-s{${SWAY};animation-delay:calc(var(--d,0s) + .15s - var(--hp,0s))}`,
-    `.hol-tap .ta-x{${RISING};animation-delay:var(--d,0s)}`, `.hol-tap .ta-x .ta-s{${SWAY};animation-delay:var(--d,0s)}`,
+    ...['side', 'house'].map((z) => `.hol-tap[data-tap=${z}] .ta-${z}{${RISING};animation-delay:var(--d,0s)}.hol-tap[data-tap=${z}] .ta-${z} .ta-s{${SWAY};animation-delay:var(--d,0s)}`),
     '@keyframes ta-rise{0%{opacity:0;transform:none}18%{opacity:1}68%{opacity:1}100%{opacity:0;transform:translate(calc(var(--dx) * var(--ux)),calc(var(--dy) * var(--uy)))}}',
     '@keyframes ta-sway{0%{transform:none}35%{transform:translateX(calc(var(--sw) * var(--ux))) rotate(-9deg)}75%{transform:translateX(calc(var(--sw) * -.8 * var(--ux))) rotate(8deg)}100%{transform:none}}',
   ].join('');
-  const vars = (p) => `--d:${p.d}s;--dx:${p.dx};--dy:${p.dy};--sw:${p.sw}`;
 
   A.add('tubeav', {
     css,
-    scene(c) {
-      const hs = c.house;
+    sky(c) {
       // the pink sunset: a glow over the horizon behind the land and the clouds (right after the sky's own drawing),
       // fainter on a grey day and in the dark theme
       const glow = (GLOW[c.phase] || 0) * (['cloudy', 'rain', 'storm', 'fog', 'snow'].includes(c.weather) ? .5 : 1) * (c.dark ? .7 : 1);
@@ -74,27 +77,31 @@
           + `<stop offset="${f1(R / 34 + .12)}" stop-color="${PINK}" stop-opacity="${c.dark ? .16 : .22}"/><stop offset="1" stop-color="${PINK}" stop-opacity="0"/></radialGradient></defs>`
           + `<circle cx="${f1(mx)}" cy="${f1(my)}" r="34" fill="url(#${c.id}tamh)"/>`;
       }
-      // the hearts that rise from the house: a div each (it rises), a div in it (it sways), the heart in the inner one
-      const k = c.dark ? { heart: c.mix(COL.heart, c.sky[1], .12), shine: c.mix(COL.shine, c.sky[1], .12) } : COL;
-      RISE.forEach((p, i) => {
-        const x = hs.x + p.x, y = hs.base + p.y, b = p.r + 1;
-        const out = c.box('ta-h ' + (p.o ? 'ta-o' : 'ta-x'), x - b, y - b, 2 * b, 2 * b, vars(p));
-        const inn = c.box('ta-s', x - b, y - b, 2 * b, 2 * b, '', out);
-        inn.innerHTML = heart(x, y, p.r, i % 2 ? { heart: k.heart, shine: k.shine } : { heart: c.mix(k.heart, '#ffffff', .18), shine: k.shine });
-      });
     },
-    home(look, h) {
-      // two hearts leaning together
-      let m = h.svg(`<path d="${heartPath(33, 35.6, 17)}" fill="${COL.deep}"/><path d="${heartPath(33, 34, 17)}" fill="${COL.heart}"/>`
-        + `<ellipse cx="24.6" cy="26" rx="3.8" ry="2.4" transform="rotate(-38 24.6 26)" fill="${COL.shine}"/>`
-        + `<g transform="rotate(14 56 24)"><path d="${heartPath(56, 24, 11.5)}" fill="#ffffff"/><path d="${heartPath(56, 24.4, 9.6)}" fill="${COL.soft}"/>`
-        + `<ellipse cx="51.4" cy="20.6" rx="2.2" ry="1.4" transform="rotate(-38 51.4 20.6)" fill="#ffe1ea"/></g>`);
-      HRISE.forEach((p) => {
-        m += `<span class="hl ta-h ${p.o ? 'ta-o' : 'ta-x'}" style="${vars(p)}"><span class="hl ta-s" style="${h.origin(p.x, p.y)}"><svg viewBox="0 0 80 60" aria-hidden="true">${heart(p.x, p.y, p.r, { heart: '#ff7aa2', shine: COL.shine })}</svg></span></span>`;
+    perch(look, h, o) {
+      // the balloons: each string from the knot under its heart down to the edge, then the heart, tilted a little
+      const night = o && o.night, string = night ? '#f2cbd9' : '#ffe6ee';
+      let s = '';
+      BALLOONS.forEach((b) => {
+        const t = (b.a * Math.PI) / 180, tx = b.x - Math.sin(t) * b.r * .92, ty = b.y + Math.cos(t) * b.r * .92, to = BOWS[b.to];
+        s += `<path d="M${f1(tx)} ${f1(ty + 2.6)} C${f1(tx)} ${f1(ty + 16)} ${f1(to + (tx - to) * .3)} ${FOOT - 12} ${to} ${FOOT - 3}" fill="none" stroke="${string}" stroke-width="1.3" stroke-linecap="round"/>`;
+      });
+      BALLOONS.forEach((b) => {
+        const fill = night ? A.mix(b.c, NIGHT, .1) : b.c;
+        s += `<g transform="rotate(${b.a} ${b.x} ${b.y})">${heart(b.x, b.y, b.r, fill, b.e)}`
+          + `<path d="M${b.x - 2.4} ${f1(b.y + b.r * .92 + 3)} L${b.x} ${f1(b.y + b.r * .92 - .6)} L${b.x + 2.4} ${f1(b.y + b.r * .92 + 3)} Z" fill="${b.e}"/></g>`;
+      });
+      // the bows that tie each pair to the edge
+      BOWS.forEach((x) => { s += `<path d="M${x} ${FOOT - 3} l-6.4 -4 q-1.2 4 0 8 z M${x} ${FOOT - 3} l6.4 -4 q1.2 4 0 8 z" fill="#ff4f86" stroke="#cf2c62" stroke-width=".9" stroke-linejoin="round"/><circle cx="${x}" cy="${FOOT - 3}" r="2" fill="#e8336b" stroke="#cf2c62" stroke-width=".8"/>`; });
+      let m = h.svg(s);
+      RISE.forEach((p) => {
+        const cls = p.o === 1 ? 'ta-o' : 'ta-' + p.o;
+        m += `<span class="hl ta-h ${cls}" style="--d:${p.d}s;--dx:${p.dx};--dy:${p.dy};--sw:${p.sw}"><span class="hl ta-s" style="${h.origin(p.x, p.y)}"><svg viewBox="0 0 360 80" aria-hidden="true">${heart(p.x, p.y, p.r, p.c, '#ffffff')}</svg></span></span>`;
       });
       return m;
     },
-    homeZone: () => 'side',
+    // a tap sends a heart up on its own side
+    perchZone: (fx) => (fx < .5 ? 'side' : 'house'),
     sticker(look, h) {
       // a plump heart, its shine
       const p = heartPath(20, 21, 15.5);
