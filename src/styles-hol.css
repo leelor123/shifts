@@ -82,7 +82,7 @@ html.vt-colors::view-transition-new(root) { animation-name: hol-vt-in; }
 #hol-siren .hs-in { display: grid; justify-items: center; gap: 18px; padding: 24px; text-align: center; }
 #hol-siren .hs-candle { position: relative; width: 72px; height: 108px; }
 #hol-siren .hs-candle > svg, #hol-siren .hs-fl, #hol-siren .hs-fl > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-#hol-siren .hs-fl { transform-origin: 50% 52%; animation: hs-flame 3.2s ease-in-out infinite alternate; }
+#hol-siren .hs-fl { transform-origin: 50% 47.3%; animation: hs-flame 3.2s ease-in-out infinite alternate; }
 @keyframes hs-flame { 50% { transform: scale(.94, 1.05) rotate(-1.5deg); } to { transform: scale(1.03, .96) rotate(1.2deg); } }
 #hol-siren .hs-t { margin: 0; font: 500 1.35rem/1.4 var(--font); letter-spacing: 0; }
 

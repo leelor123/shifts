@@ -1,77 +1,74 @@
 /* ============================================================
  * hol-memorial.js — the memorial days (HOLIDAY-THEMES-PLAN.md §8 Yom HaShoah, §9 Yom HaZikaron, §18 7 October, §21 the
- * state memorial day for the fallen of the Swords of Iron war). One drawing for all four: a memorial candle (a short
- * candle in a glass, as lit at home in Israel) burning in the house's window, day and night. The sky turns black and
- * white by itself (hol-base: .hol-mono); the flame and the light it casts in the window keep their warmth (.hol-keep).
- * The flame moves slowly all the time, and that is the only motion: nothing on open, nothing at a tap (the tap gives
- * the phone's buzz only), no sticker, no costume. Tisha B'Av (§15) is grey with no candle: it has no drawing here.
- * The candle is of one family with the siren screen's (holiday.js CANDLE): the same flame, wax and wick colours.
+ * state memorial day for the fallen of the Swords of Iron war). One drawing for all four: a memorial candle in its
+ * glass, as lit at home in Israel, standing alone in the middle of the edge (the pay card's top on home, the sheet's
+ * on the first screens), burning day and night. The sky turns black and white by itself (hol-base: .hol-mono); the
+ * candle is drawn in its own quiet colours, and only its flame and the light it gives are warm (.hol-keep). The flame
+ * moves slowly all the time, and that is the only motion: nothing on open, nothing at a tap (the tap gives the phone's
+ * buzz only), no sticker, no costume. Tisha B'Av (§15) is grey with no candle: it has no drawing here.
  * ============================================================ */
 (function (root) {
   'use strict';
   const A = root.HolArt;
   if (!A) return;
-  // the candle's colours (the siren screen's wax, top and wick; the flame of the Hanukkah candles)
-  const WAX = '#e9e6df', WAX_TOP = '#d6d1c6', WICK = '#3a3530', GLASS = '#cfd8de', RIM = '#f1f4f6';
-  const FLAME = '#ffc93d', CORE = '#fff4cf', LIGHT = '#ffb347';
-  const f = (v) => +v.toFixed(2);
+  // the candle stands at the middle of the edge, a little larger than drawn below (its own units: the foot at 0,0)
+  const CX = 180, FOOT = 80, K = 1.1, FLAME = { y: -39.5, w: 14, h: 26 };
+  const at = (y) => +(FOOT + y * K).toFixed(2);
+  const g = (inner) => `<g transform="translate(${CX} ${FOOT}) scale(${K})">${inner}</g>`;
 
-  /** the memorial candle standing at (x, g): a glass filled with wax up to just under its lip, a highlight on the glass
-   *  and the wick (the flame is drawn apart: it moves). s: its size (1: 14 wide, 15 tall). */
-  function cup(x, g, s) {
-    return `<rect x="${f(x - 7 * s)}" y="${f(g - 15 * s)}" width="${f(14 * s)}" height="${f(15 * s)}" rx="${f(2 * s)}" fill="${GLASS}" opacity=".5"/>`
-      + `<rect x="${f(x - 5.6 * s)}" y="${f(g - 13.2 * s)}" width="${f(11.2 * s)}" height="${f(11.8 * s)}" rx="${f(1.4 * s)}" fill="${WAX}"/>`
-      + `<ellipse cx="${f(x)}" cy="${f(g - 13.2 * s)}" rx="${f(5.6 * s)}" ry="${f(1.2 * s)}" fill="${WAX_TOP}"/>`
-      + `<rect x="${f(x - 7.3 * s)}" y="${f(g - 15.5 * s)}" width="${f(14.6 * s)}" height="${f(1.1 * s)}" rx="${f(.55 * s)}" fill="${RIM}" opacity=".85"/>`
-      + `<path d="M${f(x - 4.6 * s)} ${f(g - 10.6 * s)} V${f(g - 3.4 * s)}" stroke="#ffffff" stroke-width="${f(1.1 * s)}" stroke-linecap="round" opacity=".7"/>`
-      + `<path d="M${f(x)} ${f(g - 13.2 * s)} v${f(-3.2 * s)}" stroke="${WICK}" stroke-width="${f(.9 * s)}" stroke-linecap="round"/>`;
-  }
-  /** where the flame stands on the candle at (x, g), just above the glass's lip, and its size */
-  const flameAt = (g, s) => ({ base: g - 15.9 * s, w: 7 * s, h: 12.4 * s });
-  // the flame: a drop with a light core (as the Hanukkah candles' and the siren screen's)
-  const flame = (x, y, w, h) => `<path d="M${f(x)} ${f(y - h)} C${f(x + w * .62)} ${f(y - h * .45)} ${f(x + w * .5)} ${f(y)} ${f(x)} ${f(y)} C${f(x - w * .5)} ${f(y)} ${f(x - w * .62)} ${f(y - h * .45)} ${f(x)} ${f(y - h)} Z" fill="${FLAME}"/>`
-    + `<path d="M${f(x)} ${f(y - h * .55)} C${f(x + w * .25)} ${f(y - h * .25)} ${f(x + w * .2)} ${f(y)} ${f(x)} ${f(y)} C${f(x - w * .2)} ${f(y)} ${f(x - w * .25)} ${f(y - h * .25)} ${f(x)} ${f(y - h * .55)} Z" fill="${CORE}"/>`;
-  /** the candle's warm light on the dark window around it: a radial light over the window's rect */
-  const light = (id, x, y, r, rx, ry, rw, rh, rr) => `<defs><radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${f(x)}" cy="${f(y)}" r="${f(r)}">`
-    + `<stop offset="0" stop-color="${LIGHT}" stop-opacity=".62"/><stop offset=".45" stop-color="${LIGHT}" stop-opacity=".24"/><stop offset="1" stop-color="${LIGHT}" stop-opacity="0"/></radialGradient></defs>`
-    + `<rect x="${f(rx)}" y="${f(ry)}" width="${f(rw)}" height="${f(rh)}" rx="${f(rr)}" fill="url(#${id})"/>`;
+  // the glass (a little wider at its lip), the wax in it with its round side, the glass's thick foot, the lip seen from
+  // the side, two highlights on the glass and the wick. Clear edges on any ground: a dark hairline round the glass, the
+  // lip and the highlights in white. No ids (a gradient's id would make each drawing differ): flat shapes only.
+  const GLASS = '<ellipse cx="0" cy="-.3" rx="20" ry="2.4" fill="#000000" opacity=".22"/>'
+    + '<path d="M-18 -40 L-16 -3 Q-15.8 0 -13 0 L13 0 Q15.8 0 16 -3 L18 -40 Z" fill="#ffffff" fill-opacity=".16" stroke="#26272b" stroke-opacity=".45" stroke-width="1.3" stroke-linejoin="round"/>'
+    + '<path d="M-14.8 -35 L-13.2 -4.5 Q-13 -3 -11.4 -3 L11.4 -3 Q13 -3 13.2 -4.5 L14.8 -35 Z" fill="#ece8e0"/>'
+    + '<path d="M6 -35 L7.6 -3 L11.4 -3 Q13 -3 13.2 -4.5 L14.8 -35 Z" fill="#d6d0c4"/>'
+    + '<path d="M-16 -3 Q-15.8 0 -13 0 L13 0 Q15.8 0 16 -3 Z" fill="#ffffff" opacity=".28"/>'
+    + '<ellipse cx="0" cy="-35" rx="14.8" ry="2.6" fill="#ddd7ca"/><ellipse cx="0" cy="-34.7" rx="9.5" ry="1.6" fill="#d0c9bb"/>'
+    + '<ellipse cx="0" cy="-40" rx="18" ry="2.4" fill="none" stroke="#ffffff" stroke-opacity=".8" stroke-width="1.3"/>'
+    + '<path d="M-12.2 -32.5 L-10.9 -7" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" opacity=".6"/><path d="M11.7 -31 L12.1 -22" stroke="#ffffff" stroke-width="1.4" stroke-linecap="round" opacity=".38"/>'
+    + '<path d="M0 -35 q.8 -3 -.3 -6.2" fill="none" stroke="#3a3530" stroke-width="1.9" stroke-linecap="round"/>';
+  // the flame's light on the wax: its top glows warm (drawn), and the wax under it, fading down (a CSS gradient on a
+  // box cut to the wax's shape, as % of the 360x80 drawing)
+  const WARM = (night) => `<ellipse cx="0" cy="-35" rx="12" ry="2.2" fill="#ffe0a0" opacity="${night ? .7 : .55}"/>`;
+  const pct = (lx, ly) => `${((CX + lx * K) / 360 * 100).toFixed(2)}% ${(at(ly) / 80 * 100).toFixed(2)}%`;
+  const WAX = `polygon(${pct(-14.8, -35)},${pct(14.8, -35)},${pct(13.2, -4.5)},${pct(-13.2, -4.5)})`;
+  const waxTop = at(-35) / 80 * 100;
+  const waxLight = (a) => `linear-gradient(rgba(255,207,122,${a}) ${waxTop.toFixed(1)}%,rgba(255,207,122,${(a * .4).toFixed(2)}) ${(waxTop + 11).toFixed(1)}%,rgba(255,207,122,0) ${(waxTop + 27).toFixed(1)}%)`;
+  // the flame: a drop with a light core, as the Hanukkah candles' and the siren screen's, with a deeper edge so it reads
+  // on a pale sky too
+  const drop = (x, y, w, h, fill) => `<path d="M${x} ${y - h} C${x + w * .62} ${y - h * .45} ${x + w * .5} ${y} ${x} ${y} C${x - w * .5} ${y} ${x - w * .62} ${y - h * .45} ${x} ${y - h} Z" fill="${fill}"/>`;
+  const FIRE = drop(0, FLAME.y + .6, FLAME.w + 1.6, FLAME.h + 1.4, '#f59f2a') + drop(0, FLAME.y, FLAME.w, FLAME.h, '#ffc93d') + drop(0, FLAME.y - .3, FLAME.w * .42, FLAME.h * .52, '#fff4cf');
 
+  // the light around the flame: a soft radial light, by night a little stronger (a CSS gradient: no id, no hard disc).
+  // Its box reaches 40 units above the drawing so the light fades out before any edge
+  const fy = (at(FLAME.y - FLAME.h * .45) + 40) / 120 * 100;
+  const glow = (a) => `radial-gradient(14.5% 43% at 50% ${fy.toFixed(1)}%,rgba(255,226,160,${a}),rgba(255,210,120,${(a * .42).toFixed(2)}) 35%,rgba(255,200,110,${(a * .13).toFixed(2)}) 66%,rgba(255,200,110,0))`;
   // the flame's slow life, all the time: a sway (5.2 s) and a breath (3.6 s), each a smooth sine through its rest pose
-  // (none), so the two never repeat together. Its clock: the sky's (--sk0, two drawings of the sky move as one), or
-  // the home picture's own (--ph, kept by the screen's redraw: going back to home never restarts it)
+  // (none), so the two never repeat together. Its clock is the page's (--ph, as App.phase): every drawing of it moves
+  // in step (the opening's sheet and the welcome's under it), and the screen's redraw keeps the live one
   const loop = (name, a, b) => `@keyframes ${name}{0%{transform:none;animation-timing-function:cubic-bezier(.61,1,.88,1)}25%{transform:${a};animation-timing-function:cubic-bezier(.37,0,.63,1)}75%{transform:${b};animation-timing-function:cubic-bezier(.12,0,.39,0)}100%{transform:none}}`;
   const css = [
-    '.mm-fl{animation:mm-sway 5.2s linear infinite;animation-delay:var(--ph,var(--sk0,0s))}',
-    '.mm-fl2{animation:mm-breathe 3.6s linear infinite;animation-delay:var(--ph,var(--sk0,0s))}',
-    loop('mm-sway', 'rotate(-5deg)', 'rotate(5deg)'),
-    loop('mm-breathe', 'scale(.92,1.1)', 'scale(1.06,.93)'),
+    `.hol-perch .mm-glow{inset:-50% 0 0;background:${glow(.42)}}`,
+    `.hol-perch .mm-glow.mm-n{background:${glow(.56)}}`,
+    `.hol-perch .mm-wax{clip-path:${WAX};background:${waxLight(.34)}}`,
+    `.hol-perch .mm-wax.mm-n{background:${waxLight(.46)}}`,
+    '.mm-fl{animation:mm-sway 5.2s linear infinite;animation-delay:var(--ph,0ms)}',
+    '.mm-fl2{animation:mm-breathe 3.6s linear infinite;animation-delay:var(--ph,0ms)}',
+    loop('mm-sway', 'rotate(-4deg)', 'rotate(4deg)'),
+    loop('mm-breathe', 'scale(.93,1.08)', 'scale(1.05,.94)'),
   ].join('');
 
   const art = {
     css,
-    scene(c) {
-      const w = c.house.win, x = w.x + w.w / 2, g = w.y + w.h - .4, s = .43, fl = flameAt(g, s);
-      // the window dark inside (a lit candle shows in a dim room), the candle on its sill
-      const room = c.mix(c.near, '#000000', c.night ? .45 : .3);
-      const st = c.still();
-      st.innerHTML = `<rect x="${f(w.x)}" y="${f(w.y)}" width="${f(w.w)}" height="${f(w.h)}" rx="1.4" fill="${room}"/>` + cup(x, g, s);
-      // its warm light in the window (still), then the flame (moving): both keep their colour in the grey sky
-      const gl = c.box('mm-gl hol-keep', w.x, w.y, w.w, w.h);
-      gl.innerHTML = light(c.id + 'mml', x, fl.base - fl.h * .4, 13, w.x, w.y, w.w, w.h, 1.4);
-      const bx = x - fl.w * .7, by = fl.base - fl.h * 1.12, bw = fl.w * 1.4, bh = fl.h * 1.2;
-      const org = `transform-origin:50% ${f(((fl.base - by) / bh) * 100)}%`;
-      const outer = c.box('mm-fl hol-keep', bx, by, bw, bh, org);
-      const inner = c.box('mm-fl2', bx, by, bw, bh, org, outer);
-      inner.innerHTML = flame(x, fl.base, fl.w, fl.h);
-    },
-    home(look, h) {
-      // the window with the candle lit in it, calm, a soft white frame and sill
-      const x = 40, g = 46.5, s = 1.1, fl = flameAt(g, s);
+    perch(look, h, o) {
+      const night = !!(o && o.night), base = h.origin(CX, at(FLAME.y));
       const ph = Math.round(typeof performance !== 'undefined' && performance.now ? performance.now() : 0);
-      return h.svg('<rect x="17" y="6" width="46" height="44" rx="6" fill="#ffffff" opacity=".92"/><rect x="20" y="9" width="40" height="38" rx="4" fill="#2e2f33"/>'
-        + cup(x, g, s) + '<rect x="14" y="48" width="52" height="4" rx="2" fill="#ffffff" opacity=".92"/>')
-        + h.part('mm-gl hol-keep', light('mm-hl', x, fl.base - fl.h * .4, 24, 20, 9, 40, 38, 4))
-        + `<span class="hl mm-fl hol-keep" style="${h.origin(x, fl.base)};--ph:-${ph}ms">${h.part('mm-fl2', flame(x, fl.base, fl.w, fl.h), h.origin(x, fl.base))}</span>`;
+      return `<span class="hl mm-glow hol-keep${night ? ' mm-n' : ''}"></span>`
+        + h.svg(g(GLASS))
+        + `<span class="hl mm-wax hol-keep${night ? ' mm-n' : ''}"></span>`
+        + h.part('mm-warm hol-keep', g(WARM(night)))
+        + `<span class="hl mm-fl hol-keep" style="${base};--ph:-${ph}ms">${h.part('mm-fl2', g(FIRE), base)}</span>`;
     },
   };
   // one candle for every memorial day (Tisha B'Av has none: no drawing, so nothing is drawn)
