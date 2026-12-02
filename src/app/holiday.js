@@ -67,51 +67,22 @@
   /** the app has opened (the opening has started to leave): what is on the screen plays its motion */
   HL.opened = function () {
     HL.playAt = Date.now() + 120;
-    document.querySelectorAll('.skyscreen .sky, .home-sky .sky, .hol-home, .hol-perch').forEach((h) => { if (!h.closest('#intro') && !h.classList.contains('hol-play')) HL.play(h, HL.playAt); });
+    document.querySelectorAll('.skyscreen .sky, .home-sky .sky, .hol-perch').forEach((h) => { if (!h.closest('#intro') && !h.classList.contains('hol-play')) HL.play(h, HL.playAt); });
   };
   /** a drawing made in the moment right after the open plays its motion too */
   HL.playing = () => (HL.playAt && Date.now() - HL.playAt < 900 ? HL.playAt : 0);
 
-  /* ---------------- the home screen's picture ---------------- */
-  /** Puts the home screen's small picture in the sky between the greeting and the buttons, where there is room; none
-   *  where the greeting leaves none (it never pushes or cuts the words). */
+  /* ---------------- the perch on home ---------------- */
+  /** the perch's clock for loops that never stop (Lag BaOmer's sparks): counted from the time of day, as the sky's
+   *  (--sk0), so the opening's perch and the screen's move as one */
+  HL.clock = (el) => { if (el && !el.style.getPropertyValue('--sk0')) el.style.setProperty('--sk0', (-(Date.now() % 86400000) / 1000).toFixed(3) + 's'); };
+  /** The perch before the pay card: its code-set state kept through redraws, its clock, its motion on open. */
   HL.placeHome = function (v) {
-    // the perch before the pay card (it has its own band: nothing to place): its state kept through redraws, its play
     const perch = v && v.querySelector('#view .hol-perch');
-    if (perch) {
-      if (root.Dom) root.Dom.keep(perch, ['style', 'data-tap'], ['hol-play', 'hol-tap', 'hol-live']);
-      if (HL.playing() && !perch.classList.contains('hol-play')) HL.play(perch, HL.playAt);
-    }
-    const box = v && v.querySelector('.hol-home');
-    if (!box) return;
-    if (root.Dom) root.Dom.keep(box, ['style', 'data-tap'], ['hol-play', 'hol-tap', 'hol-live']); // set here: a redraw keeps them
-    if (HL.playing() && !box.classList.contains('hol-play')) HL.play(box, HL.playAt);
-    // the words' width changes when the fonts arrive: placed again then
-    if (document.fonts && document.fonts.status !== 'loaded' && !HL.placeHome.wait) { HL.placeHome.wait = true; document.fonts.ready.then(() => { HL.placeHome.wait = false; HL.placeHome(v); }); }
-    const top = v.querySelector('.home-top'), titles = top && top.querySelector('.titles'), btns = top ? [...top.querySelectorAll('.icon-btn')] : [];
-    if (!titles || !btns.length) { box.style.display = 'none'; return; }
-    const op = box.offsetParent || top, tb = op.getBoundingClientRect(), rtl = getComputedStyle(top).direction === 'rtl';
-    // the words' own extent (not their boxes): the greeting and the line under it
-    let start = rtl ? Infinity : -Infinity;
-    titles.querySelectorAll('h1, .sub').forEach((n) => { const r = document.createRange(); r.selectNodeContents(n); const b = r.getBoundingClientRect(); if (b.width) start = rtl ? Math.min(start, b.left) : Math.max(start, b.right); });
-    const bb = btns.map((b) => b.getBoundingClientRect());
-    const edge = rtl ? Math.max(...bb.map((b) => b.right)) : Math.min(...bb.map((b) => b.left));
-    const gap = rtl ? start - edge : edge - start;
-    const W = Math.min(68, gap - 14);
-    if (!isFinite(gap) || W < 40) { if (box.style.display !== 'none') box.style.display = 'none'; return; }
-    const mid = rtl ? (edge + start) / 2 : (start + edge) / 2;
-    const H = W * .75, tt = titles.getBoundingClientRect();
-    const st = `display:block;width:${W.toFixed(1)}px;height:${H.toFixed(1)}px;left:${(mid - tb.left - W / 2).toFixed(1)}px;top:${(tt.top - tb.top + tt.height / 2 - H / 2).toFixed(1)}px`;
-    if (box.getAttribute('style') !== st) box.setAttribute('style', st);
-    if (!box.__tap) {
-      box.__tap = true;
-      box.addEventListener('click', (e) => {
-        e.stopPropagation();
-        const r = box.getBoundingClientRect(), art = root.HolArt && root.HolArt.arts[(HL.get() || {}).art];
-        const fx = (e.clientX - r.left) / r.width;
-        root.HolArt.tap(box, HL.get(), art && art.homeZone ? art.homeZone(fx) : 'house');
-      });
-    }
+    if (!perch) return;
+    if (root.Dom) root.Dom.keep(perch, ['style', 'data-tap'], ['hol-play', 'hol-tap', 'hol-live']); // set here: a redraw keeps them
+    HL.clock(perch);
+    if (HL.playing() && !perch.classList.contains('hol-play')) HL.play(perch, HL.playAt);
   };
 
   /** A tap on a perch (home's or a sheet's, not the opening's): its reaction, by the zone tapped (art.perchZone) */
@@ -128,6 +99,7 @@
     if (!sheet || !root.HolArt) return;
     const L = HL.get();
     const el = root.HolArt.ledge(sheet, L.none ? null : L);
+    HL.clock(el);
     if (el && play && !el.classList.contains('hol-play')) HL.play(el, play);
   };
 
@@ -229,8 +201,9 @@
       });
     };
     if (back) colorsBack(draw); else draw();
-    const box = document.querySelector('.hol-home, #view .hol-perch');
-    if (box && App.tab === 'home' && App.render) { App.render({ keepScroll: true }); requestAnimationFrame(() => { const b = document.querySelector('.hol-home, #view .hol-perch'); if (b) { b.style.setProperty('--hl', ((Date.now() - live) / 1000).toFixed(3) + 's'); b.classList.add(lit ? 'hol-live' : 'hol-play'); if (back) b.style.setProperty('--hp', ((Date.now() - live) / 1000).toFixed(3) + 's'); } }); }
+    const box = document.querySelector('#view .hol-perch');
+    // (the moment set in the same task as the drawing: no frame shows the perch before it hides what is to come)
+    if (box && App.tab === 'home' && App.render) { App.render({ keepScroll: true }); const b = document.querySelector('#view .hol-perch'); if (b) { const k = ((Date.now() - live) / 1000).toFixed(3) + 's'; if (lit) { b.style.setProperty('--hl', k); b.classList.add('hol-live'); } else { b.style.setProperty('--hp', k); b.classList.add('hol-play'); } } }
   }
   /** draws a sky again with the look of now (its city and weather as before), playing a moment from `o` */
   HL.redraw = function (host, o) {

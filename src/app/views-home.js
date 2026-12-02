@@ -496,7 +496,7 @@
         <span id="sync-dot">${App.syncDot ? App.syncDot() : ''}</span>
         <button class="icon-btn" data-act="support" aria-label="עזרה ותמיכה">${icon('help')}</button>
         <button class="icon-btn" data-act="insights" aria-label="התראות ותובנות">${icon('bell')}${unread ? `<span class="dot-badge">${unread > 9 ? '9+' : unread}</span>` : ''}</button></div>
-      ${(L && root.HolArt ? (root.HolArt.hasPerch(L) ? root.HolArt.perch(L) : root.HolArt.home(L)) : '') + hero()}
+      ${(L && root.HolArt ? root.HolArt.perch(L) : '') + hero()}
       ${assumptions()}
       ${actionBlock()}
       ${demoBanner()}

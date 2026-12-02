@@ -1,30 +1,29 @@
 /* ============================================================
- * hol-base.js — what every holiday drawing shares (HOLIDAY-THEMES-PLAN.md): the little house with a window in each of
- * the seven landscapes, the layers of the sky drawing, the home screen's small picture, the sticker on the main button,
- * the coin's costume, the one motion on open and the reaction to a tap. Each holiday's own drawing is its own file
+ * hol-base.js — what every holiday drawing shares (HOLIDAY-THEMES-PLAN.md, and the user's pick of 3 Dec 2026: the
+ * holiday stands on the edge, big): the perch (the drawing standing on the pay card's top edge on home and on the
+ * sheet's edge on the first screens), what a holiday adds to the sky, the sticker on the main button, the coin's
+ * costume, the one motion on open and the reaction to a tap. Each holiday's own drawing is its own file
  * (hol-<id>.js), registered here with HolArt.add(id, art):
  *
  *   art = {
  *     css: '...',                  rules for its motion (keyframes on .hol-play / .hol-tap), injected once when seen
- *     house: true,                 the house is drawn (default); false, or house(look) for a choice by the moment
- *     scene(c),                    draws into the sky (c below), after the land and the weather
- *     home(look, h) -> markup      the home screen's picture, viewBox 0 0 80 60 (h below)
+ *     perch(look, h, o) -> markup  standing on the edge, viewBox 0 0 360 80 (the edge at y 80); o.night
+ *     perchZone(fx) -> zone        'house' or 'side' for a tap at fx (0..1 across the perch)
+ *     sky(c)                       what it adds to the sky (c below), after the land and the weather
  *     sticker(look, h) -> markup   the sticker, viewBox 0 0 40 40, drawn twice by h.die for its white edge
  *     costume(look) -> { hat, held, face, coin, eyes, mouth, sprout }   parts of the coin (viewBox 0 0 120 124)
  *   }
  *
- * The scene context c: { W, H, HZ, X(v), el(tag, attrs, kids), mix(a, b, t), still() -> <svg> (a still drawing),
+ * The sky context c: { W, H, HZ, X(v), el(tag, attrs, kids), mix(a, b, t), still() -> <svg> (a still drawing),
  *   layer(cls, style) -> <svg> (a part that moves: a div the compositor moves, around its own drawing), origin(x, y)
  *   (a CSS transform-origin at a drawing point), at(x, y) (CSS left/top of a drawing point), kind (the landscape), phase,
- *   night, dark, sky [top, middle, horizon], ink, far, near (the land's colours), look, house {x, base, w, h, win {x, y,
- *   w, h}, lit} , r() (the place's own random numbers), weather, season, sun [x, y, r] | null, moon [x, y, r, lit 0..1] |
- *   null (where sky.js drew them), id (a prefix for ids of gradients in the scene), box(cls, x, y, w, h, style, inside)
- *   (a small moving part over a rect of the drawing: see below) }.
+ *   night, dark, sky [top, middle, horizon], ink, far, near (the land's colours), look, r() (the place's own random
+ *   numbers), weather, season, sun [x, y, r] | null, moon [x, y, r, lit 0..1] | null (where sky.js drew them), id (a
+ *   prefix for ids of gradients), box(cls, x, y, w, h, style, inside) (a small moving part over a rect of the drawing) }.
  *
- * Motion: every part that moves is a div (sky.js: the compositor never moves an SVG element). The one motion on open
+ * Motion: every part that moves is a div or a span (the compositor never moves an SVG element). The one motion on open
  * plays under .hol-play, its delay counted from the moment it began (--hp), so the opening and the screen under it
- * move as one; without .hol-play everything rests in its last frame. Reduced motion or effects off: the drawings stay
- * still (styles.css stops every animation in .sky).
+ * move as one; without .hol-play everything rests in its last frame. Reduced motion or effects off: still drawings.
  * ============================================================ */
 (function (root) {
   'use strict';
@@ -56,41 +55,6 @@
   HolArt.mix = mix;
   /** a colour without its hue (the memorial days' grey) */
   HolArt.grey = (c) => { const [r, g, b] = hex(c), y = Math.round(.299 * r + .587 * g + .114 * b).toString(16).padStart(2, '0'); return '#' + y + y + y; };
-
-  /* ---------------- the house ---------------- */
-  // where it stands in each landscape: on the land to the right of the middle (the words are in the middle, the sea
-  // or the lake on the left), its foot this far below the horizon
-  const HOUSE = { sea: [300, 30], carmel: [318, 24], eilat: [300, 30], lake: [306, 28], hills: [300, 26], desert: [300, 26], town: [300, 26] };
-  function house(c) {
-    const [hx, dy] = HOUSE[c.kind] || HOUSE.town;
-    const x = c.X(hx), base = c.HZ + dy, w = 54, wall = 26, roof = 15, h = wall + roof;
-    const s = c.still();
-    s.setAttribute('class', 'hol-house');
-    const body = mix(c.near, c.sky[1], c.night ? .16 : .26), top = mix(c.near, '#000000', .18);
-    const g = el('g');
-    // the roof, the walls, a little chimney
-    g.appendChild(el('path', { d: `M${x + 12} ${base - wall - roof + 2} h5 v7 h-5 z`, fill: top }));
-    g.appendChild(el('path', { d: `M${x - w / 2 - 4} ${base - wall + 1} L${x} ${base - h} L${x + w / 2 + 4} ${base - wall + 1} Z`, fill: top, 'stroke-linejoin': 'round' }));
-    g.appendChild(el('rect', { x: x - w / 2, y: base - wall, width: w, height: wall + 6, fill: body }));
-    // the window: wide enough for a menorah, framed, glowing warm when lit
-    const ww = 30, wh = 15, wx = x - ww / 2 - 4, wy = base - wall + 5;
-    const lit = !!c.houseLit || c.night;
-    if (lit) g.appendChild(el('circle', { cx: wx + ww / 2, cy: wy + wh / 2, r: 26, fill: `url(#${c.id}hglow)`, opacity: c.look.grey ? .55 : .8 }));
-    g.appendChild(el('rect', { x: wx - 1.6, y: wy - 1.6, width: ww + 3.2, height: wh + 3.2, rx: 2.4, fill: mix(body, '#ffffff', c.night ? .12 : .32) }));
-    g.appendChild(el('rect', { x: wx, y: wy, width: ww, height: wh, rx: 1.4, fill: lit ? `url(#${c.id}hwin)` : mix(c.sky[2], '#ffffff', .45) }));
-    // the sill
-    g.appendChild(el('rect', { x: wx - 3, y: wy + wh + 1, width: ww + 6, height: 2.2, rx: 1.1, fill: mix(body, '#ffffff', c.night ? .2 : .45) }));
-    // a door at the other side
-    g.appendChild(el('rect', { x: x + w / 2 - 13, y: base - 15, width: 8, height: 15, rx: 3, fill: top }));
-    const defs = el('defs', {}, [
-      el('radialGradient', { id: c.id + 'hglow' }, [el('stop', { offset: 0, 'stop-color': '#ffd27a', 'stop-opacity': .7 }), el('stop', { offset: 1, 'stop-color': '#ffd27a', 'stop-opacity': 0 })]),
-      el('linearGradient', { id: c.id + 'hwin', x1: 0, y1: 0, x2: 0, y2: 1 }, [el('stop', { offset: 0, 'stop-color': '#ffe7ae' }), el('stop', { offset: 1, 'stop-color': '#ffbf66' })]),
-    ]);
-    s.appendChild(defs);
-    s.appendChild(g);
-    return { x, base, w, h, wall, win: { x: wx, y: wy, w: ww, h: wh }, lit, body, top };
-  }
-  HolArt.HOUSE = HOUSE;
 
   /**
    * Draws the look into a sky host (called by sky.js render, after the land and the weather).
@@ -132,12 +96,8 @@
     const px = (x, y) => [`calc(50% + ${(x - W / 2).toFixed(1)}px * var(--sku, 1))`, `calc(100% - ${(H - y).toFixed(1)}px * var(--sku, 1))`];
     c.origin = (x, y) => { const [a, b] = px(x, y); return `transform-origin:${a} ${b}`; };
     c.at = (x, y) => { const [a, b] = px(x, y); return `left:${a};top:${b}`; };
-    c.houseLit = typeof art.lit === 'function' ? art.lit(look) : look.lit;
-    // a drawing that stands on the sheet's edge (perch) draws only its sky here (sky); the older kind, a house in the
-    // landscape and its scene (house: false, or a function of the look: the summer's night has none)
-    const ledge = typeof art.perch === 'function';
-    if (!ledge && (typeof art.house === 'function' ? art.house(look) : art.house !== false)) c.house = house(c);
-    try { if (ledge) { if (art.sky) art.sky(c); } else art.scene(c); } catch (e) { console.warn('holiday art', look.art, e); }
+    // the holiday stands on the edge below (perch); what belongs in the sky is drawn here (sky)
+    try { if (art.sky) art.sky(c); } catch (e) { console.warn('holiday art', look.art, e); }
     // the motion on open, counted from the moment it began, so two drawings of it move as one (the clock of the
     // drawing's own start, not the scene's moment: the screen under the opening is drawn a little after it)
     const t = Date.now();
@@ -148,22 +108,6 @@
     // a moment seen live (the candles lit at their minute)
     host.classList.toggle('hol-live', !!o.live);
     if (o.live) host.style.setProperty('--hl', ((t - o.live) / 1000).toFixed(3) + 's');
-    // a tap on the drawing (the screens that show it for a while: the welcome, the sign-in and the lock screen)
-    if (o.tap && c.house) {
-      const hit = document.createElement('div');
-      hit.className = 'hol-hit';
-      const x0 = Math.min(c.house.x - c.house.w / 2 - 60, c.house.x - 90), y0 = c.house.base - c.house.h - 30;
-      hit.setAttribute('style', c.at(x0, y0) + `;width:calc(${(c.house.x + c.house.w / 2 + 8 - x0).toFixed(0)}px * var(--sku, 1));height:calc(${(c.house.h + 40).toFixed(0)}px * var(--sku, 1))`);
-      hit.addEventListener('click', (e) => {
-        e.stopPropagation();
-        // which thing was tapped: the house (and what is in its window) or what stands beside it
-        const b = hit.getBoundingClientRect(), hb = host.getBoundingClientRect(), k = parseFloat(getComputedStyle(host).getPropertyValue('--sku')) || 1;
-        const hx = (e.clientX - hb.left - hb.width / 2) / k + W / 2;
-        HolArt.tap(host, look, hx >= c.house.x - c.house.w / 2 - 4 ? 'house' : 'side');
-        void b;
-      });
-      host.appendChild(hit);
-    }
     return c;
   };
 
@@ -226,16 +170,6 @@
     const el = t.content.firstElementChild;
     if (old) old.replaceWith(el); else sheet.insertBefore(el, sheet.firstChild);
     return el;
-  };
-  /** The home screen's picture: markup of a div.hol-home (empty string when the look has none). */
-  HolArt.home = function (look) {
-    const art = artOf(look);
-    if (!art || typeof art.home !== 'function') return '';
-    css(look.art, art);
-    let inner = '';
-    try { inner = art.home(look, pic('0 0 80 60')); } catch (e) { console.warn('holiday home', look.art, e); return ''; }
-    inner = own(inner);
-    return inner ? `<div class="hol-home hol-${look.art}${look.grey ? ' hol-mono' : ''}" data-key="hol-home" data-sig="${look.sig}" aria-hidden="true">${inner}</div>` : '';
   };
   /** The sticker for the main button's corner: markup (empty when none). */
   HolArt.sticker = function (look) {

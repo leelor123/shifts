@@ -2304,14 +2304,14 @@
   "key": "<div class=\"hs-in\"><div class=\"hs-candle\">{0}</div><p class=\"hs-t\">עומדים דום</p></div>",
   "kind": "tpl",
   "where": [
-   "app/holiday.js:123"
+   "app/holiday.js:118"
   ]
  },
  {
   "key": "<div class=\"hy-in\">{0}<p class=\"hy-1\">שעתי נחה ביום כיפור.</p><p class=\"hy-2\">נפתחת בצאת הצום, ב־{1}.</p><p class=\"hy-3\">צום קל.</p></div>",
   "kind": "tpl",
   "where": [
-   "app/holiday.js:160"
+   "app/holiday.js:155"
   ]
  },
  {
@@ -3007,7 +3007,7 @@
   "key": "פעולות מהירות",
   "kind": "lit",
   "where": [
-   "app/intro.js:134"
+   "app/intro.js:136"
   ]
  },
  {
