@@ -1,8 +1,9 @@
 /* ============================================================
  * hol-eid.js — the two Eids, in Arabic: Eid al-Fitr and Eid al-Adha (HOLIDAY-THEMES-PLAN.md §5, §11; one drawing).
- * Three colourful lanterns hang from the house's roof (its two eaves and its peak); at night they are lit and a small
- * firework blooms in the sky. On open: by day the lanterns sway, at night one firework goes up; a tap: by day the
- * lanterns sway again, at night another firework. Sticker: a maamoul cookie. The coin: holds a maamoul.
+ * On the edge, two brass posts hold a festive string with little pennants, and three colourful lanterns hang from it;
+ * at night they are lit and a small firework blooms over the string. On open: by day the lanterns sway, at night one
+ * firework goes up; a tap: by day the lanterns sway again, at night another firework. Sticker: a maamoul cookie. The
+ * coin: holds a maamoul.
  * ============================================================ */
 (function (root) {
   'use strict';
@@ -10,18 +11,26 @@
   if (!A) return;
   const mix = A.mix, f = (v) => +v.toFixed(2);
 
-  const BRASS = '#d9aa3f', DEEP = '#9a7020';
+  const BRASS = '#ddae42', DEEP = '#9a7020', OUT = '#5c3e0e';
   const HUES = ['#e0435a', '#25a866', '#5468e8']; // red, green, blue glass
   /** the glass of a lantern in a hue: [middle pane, side panes], unlit or lit; and the colour of its glow */
   const glass = (hue, lit) => (lit ? [mix(hue, '#fff3c8', .52), mix(hue, '#ffc35c', .12)] : [mix(hue, '#ffffff', .24), hue]);
   const warm = (hue) => mix(hue, '#ffd27a', .6);
 
   /** a lantern hanging from (x, y): a chain, the ring, a domed cap, a tapering body of glass panes, a pointed foot.
-   *  o: { s (size: 1 is 10.6 wide and 21 tall under its chain), chain, lit, hue } */
+   *  o: { s (size: 1 is 10.6 wide and 21 tall under its chain), chain, lit, hue, out (an outline this wide, or none) } */
   function lantern(x, y, o) {
     const s = o.s, k = (v) => f(v * s), X = (v) => f(x + v * s), t = y + (o.chain || 0), Y = (v) => f(t + v * s);
     const [mid, side] = glass(o.hue, o.lit), m = BRASS, d = DEEP;
     let g = '';
+    // its outline first (so it reads on the sky, the navy card and the white sheet)
+    if (o.out) {
+      const w = o.out;
+      g += `<g fill="none" stroke="${OUT}" stroke-linecap="round">${o.chain ? `<path d="M${x} ${y} V${Y(.5)}" stroke-width="${f(k(.7) + w)}"/>` : ''}<circle cx="${x}" cy="${Y(1.4)}" r="${k(1.05)}" stroke-width="${f(k(.8) + w)}"/></g>`
+        + `<g fill="${OUT}" stroke="${OUT}" stroke-width="${w}" stroke-linejoin="round"><path d="M${X(-4.3)} ${Y(6.6)} Q${X(-4.3)} ${Y(3.3)} ${x} ${Y(2.5)} Q${X(4.3)} ${Y(3.3)} ${X(4.3)} ${Y(6.6)} Z"/>`
+        + `<rect x="${X(-5.3)}" y="${Y(6.2)}" width="${k(10.6)}" height="${k(1.7)}" rx="${k(.75)}"/><path d="M${X(-4.8)} ${Y(7.8)} H${X(4.8)} L${X(3.2)} ${Y(15.8)} H${X(-3.2)} Z"/>`
+        + `<rect x="${X(-3.9)}" y="${Y(15.4)}" width="${k(7.8)}" height="${k(1.6)}" rx="${k(.7)}"/><path d="M${X(-2.9)} ${Y(16.9)} H${X(2.9)} L${x} ${Y(20)} Z"/><circle cx="${x}" cy="${Y(20.2)}" r="${k(.8)}"/></g>`;
+    }
     if (o.chain) g += `<path d="M${x} ${y} V${Y(.5)}" stroke="${d}" stroke-width="${k(.7)}" stroke-linecap="round"/>`;
     g += `<circle cx="${x}" cy="${Y(1.4)}" r="${k(1.05)}" fill="none" stroke="${m}" stroke-width="${k(.8)}"/>`;
     g += `<path d="M${X(-4.3)} ${Y(6.6)} Q${X(-4.3)} ${Y(3.3)} ${x} ${Y(2.5)} Q${X(4.3)} ${Y(3.3)} ${X(4.3)} ${Y(6.6)} Z" fill="${m}"/>`;
@@ -72,75 +81,66 @@
     return { shape, top: g };
   }
 
-  const SWAY = 'animation:ed-sway 1.2s ease-in-out both', FW = '1.35s linear both';
+  // the string between the posts: its ends, how low it hangs; the lanterns on it (x, size); the pennants' places and
+  // colours; the firework over it at night (x, y, radius)
+  const P0 = 36, P1 = 324, TOP = 18, SAG = 15;
+  const yAt = (x) => { const t = (x - P0) / (P1 - P0); return TOP + 4 * SAG * t * (1 - t); };
+  const LAMPS = [[106, 1.8], [180, 2.02], [254, 1.8]];
+  const FLAGS = [60, 80, 132, 152, 208, 228, 280, 300], FLAG = ['#f5c443', '#2fb6a3', '#f06a9a', '#8f7cf2'];
+  const FW = [140, 10, 12.5];
+
+  const SWAY = 'animation:ed-sway 1.2s ease-in-out both', BURST = '1.35s linear both';
   const css = [
-    '.ed-rk,.ed-rkh{opacity:0}',
+    '.ed-rk{opacity:0}',
     // by day: the lanterns sway, one after another (the middle one the other way); on open and on a tap
     `.hol-play .ed-sw{${SWAY};animation-delay:calc(.15s + var(--ed,0s) - var(--hp,0s))}`,
     `.hol-tap .ed-sw{${SWAY};animation-delay:var(--ed,0s)}`,
     '.hol-play .ed-sw.ed-rev,.hol-tap .ed-sw.ed-rev{animation-direction:reverse}',
     // at night: a rocket goes up and the firework blooms again (the one in the sky fades as it goes)
-    `.hol-play .ed-fw{animation:ed-fw ${FW};animation-delay:calc(.15s - var(--hp,0s))}`,
-    `.hol-play .ed-rk{animation:ed-rk ${FW};animation-delay:calc(.15s - var(--hp,0s))}`,
-    `.hol-play .ed-rkh{animation:ed-rkh ${FW};animation-delay:calc(.15s - var(--hp,0s))}`,
-    `.hol-tap .ed-fw{animation:ed-fw ${FW}}`,
-    `.hol-tap .ed-rk{animation:ed-rk ${FW}}`,
-    `.hol-tap .ed-rkh{animation:ed-rkh ${FW}}`,
-    '@keyframes ed-sway{0%{transform:none}22%{transform:rotate(10deg)}46%{transform:rotate(-6deg)}68%{transform:rotate(3deg)}86%{transform:rotate(-1.1deg)}100%{transform:none}}',
+    `.hol-play .ed-fw{animation:ed-fw ${BURST};animation-delay:calc(.15s - var(--hp,0s))}`,
+    `.hol-play .ed-rk{animation:ed-rk ${BURST};animation-delay:calc(.15s - var(--hp,0s))}`,
+    `.hol-tap .ed-fw{animation:ed-fw ${BURST}}`,
+    `.hol-tap .ed-rk{animation:ed-rk ${BURST}}`,
+    '@keyframes ed-sway{0%{transform:none}22%{transform:rotate(7deg)}46%{transform:rotate(-4.5deg)}68%{transform:rotate(2.2deg)}86%{transform:rotate(-.8deg)}100%{transform:none}}',
     '@keyframes ed-fw{0%{transform:none;opacity:1;animation-timing-function:ease-out}20%{transform:scale(1.25);opacity:0}46%{transform:scale(.25);opacity:0}48%{transform:scale(.3);opacity:1;animation-timing-function:cubic-bezier(.23,1,.32,1)}100%{transform:none;opacity:1}}',
-    '@keyframes ed-rk{0%,18%{opacity:0;transform:none}19%{opacity:0;transform:translateY(260%);animation-timing-function:cubic-bezier(.3,.6,.5,1)}23%{opacity:1}46%{opacity:1;transform:none}49%,100%{opacity:0;transform:none}}',
-    '@keyframes ed-rkh{0%,18%{opacity:0;transform:none}19%{opacity:0;transform:translateY(34%);animation-timing-function:cubic-bezier(.3,.6,.5,1)}23%{opacity:1}46%{opacity:1;transform:none}49%,100%{opacity:0;transform:none}}',
+    // (the rocket's part is the whole perch: 45% of its height is 36 units below the bloom)
+    '@keyframes ed-rk{0%,18%{opacity:0;transform:none}19%{opacity:0;transform:translateY(45%);animation-timing-function:cubic-bezier(.3,.6,.5,1)}23%{opacity:1}46%{opacity:1;transform:none}49%,100%{opacity:0;transform:none}}',
   ].join('');
 
   const art = {
     css,
-    scene(c) {
-      const { look, house: hs } = c, lit = look.lit;
-      // the three lanterns: under the left eave, from the peak, under the right eave
-      const ey = hs.base - hs.wall + 1;
-      const L = [
-        { x: f(hs.x - hs.w / 2 - 2.2), y: ey, chain: 2, s: .95 },
-        { x: hs.x, y: hs.base - hs.h + .8, chain: .5, s: .74 },
-        { x: f(hs.x + hs.w / 2 + 2.2), y: ey, chain: 2, s: .95 },
-      ];
-      if (lit) {
-        const g = c.still();
-        g.innerHTML = '<defs>' + HUES.map((h, i) => halo(c.id + 'edg' + i, warm(h))).join('') + '</defs>'
-          + L.map((l, i) => `<circle cx="${l.x}" cy="${f(l.y + l.chain + 12 * l.s)}" r="${f(18 * l.s)}" fill="url(#${c.id}edg${i})"/>`).join('');
-      }
-      L.forEach((l, i) => {
-        const b = c.box('ed-lan' + (lit ? '' : ' ed-sw') + (i === 1 ? ' ed-rev' : ''), l.x - 6, l.y, 12, l.chain + 21 * l.s, `transform-origin:50% 0;--ed:${(i * .06).toFixed(2)}s`);
-        b.innerHTML = lantern(l.x, l.y, { s: l.s, chain: l.chain, lit, hue: HUES[i] });
-      });
-      if (!lit) return;
-      // the firework, on the side of the sky the moon leaves free (the left, unless it is up there)
-      const m = c.moon, fx = m && m[0] < c.W / 2 && m[1] < 140 ? c.W - 66 : 66, fy = 70, r = 18;
-      const fw = c.box('ed-fw', fx - 26, fy - 26, 52, 52, 'transform-origin:50% 50%');
-      fw.innerHTML = `<defs>${halo(c.id + 'edf', '#ffb8d2')}</defs>` + bloom(fx, fy, r, c.id + 'edf');
-      const rk = c.box('ed-rk', fx - 2, fy - 1, 4, 24);
-      rk.innerHTML = trail(fx, fy - 1, 20, 1.6);
-    },
-    home(look, h) {
+    perch(look, h) {
       const lit = look.lit;
-      // a string of three lanterns; at night they glow and a firework blooms beside them (they make room for it)
-      const xs = lit ? [12, 30, 48] : [18, 40, 62], s = lit ? 1.28 : 1.38, x0 = lit ? 2 : 4, x1 = lit ? 58 : 76;
-      const sag = 11, yAt = (x) => { const t = (x - x0) / (x1 - x0); return 5 + 4 * sag * t * (1 - t) * .5; };
-      const chains = [2.5, 5.5, 2.5];
-      let still = `<path d="M${x0} 5 Q${(x0 + x1) / 2} ${5 + sag} ${x1} 5" fill="none" stroke="#ffffff" stroke-width="1" stroke-linecap="round" opacity=".85"/>`;
-      if (lit) still = '<defs>' + HUES.map((c, i) => halo('ed-hg' + i, warm(c))).join('') + '</defs>' + xs.map((x, i) => `<circle cx="${x}" cy="${f(yAt(x) + chains[i] + 12 * s)}" r="15" fill="url(#ed-hg${i})"/>`).join('') + still;
-      let out = h.svg(still);
-      xs.forEach((x, i) => {
-        const y = f(yAt(x));
-        out += h.part('ed-lan' + (lit ? '' : ' ed-sw') + (i === 1 ? ' ed-rev' : ''), lantern(x, y, { s, chain: chains[i], lit, hue: HUES[i] }), `${h.origin(x, y)};--ed:${(i * .06).toFixed(2)}s`);
+      let s = '';
+      if (lit) s += '<defs>' + HUES.map((c, i) => halo('ed-pg' + i, warm(c))).join('') + '</defs>'
+        + LAMPS.map(([x, sz], i) => `<ellipse cx="${x}" cy="${f(yAt(x) + 2.5 + 12 * sz)}" rx="${f(17 * sz)}" ry="${f(19 * sz)}" fill="url(#ed-pg${i})"/>`).join('');
+      // the posts: a brass rod on a plate, a knob on top
+      [P0, P1].forEach((x) => {
+        s += `<g fill="${OUT}" stroke="${OUT}" stroke-width="2.4" stroke-linejoin="round"><rect x="${x - 1.7}" y="${TOP}" width="3.4" height="${80 - TOP}"/><rect x="${x - 7}" y="76.6" width="14" height="3.4" rx="1.6"/><circle cx="${x}" cy="${TOP - 2}" r="3.8"/></g>`
+          + `<rect x="${x - 1.7}" y="${TOP}" width="3.4" height="${80 - TOP}" fill="${BRASS}"/><rect x="${x - 7}" y="76.6" width="14" height="3.4" rx="1.6" fill="${DEEP}"/><circle cx="${x}" cy="${TOP - 2}" r="3.8" fill="${BRASS}"/><circle cx="${x - 1.2}" cy="${TOP - 3.2}" r="1.2" fill="#fff3c4"/>`;
       });
+      // the string, and the pennants hanging on it
+      const str = `M${P0} ${TOP} Q180 ${TOP + 2 * SAG} ${P1} ${TOP}`;
+      s += `<path d="${str}" fill="none" stroke="${OUT}" stroke-width="3.4" stroke-linecap="round"/><path d="${str}" fill="none" stroke="#f2c94c" stroke-width="1.5" stroke-linecap="round"/>`;
+      FLAGS.forEach((x, i) => {
+        const y1 = f(yAt(x - 5.5)), y2 = f(yAt(x + 5.5));
+        s += `<path d="M${x - 5.5} ${y1} L${x + 5.5} ${y2} L${x} ${f((y1 + y2) / 2 + 12)} Z" fill="${FLAG[i % FLAG.length]}" stroke="${OUT}" stroke-width="1.1" stroke-linejoin="round"/>`;
+      });
+      let out = h.svg(s);
+      // the lanterns, each its own part (they sway by day)
+      LAMPS.forEach(([x, sz], i) => {
+        const y = f(yAt(x));
+        out += h.part('ed-lan' + (lit ? '' : ' ed-sw') + (i === 1 ? ' ed-rev' : ''), lantern(x, y, { s: sz, chain: 2.5, lit, hue: HUES[i], out: 2.4 }), `${h.origin(x, y)};--ed:${(i * .06).toFixed(2)}s`);
+      });
+      // at night, the firework over the string, and its rocket
       if (lit) {
-        const fx = 67, fy = 18;
-        out += h.part('ed-fw', `<defs>${halo('ed-hf', '#ffb8d2')}</defs>` + bloom(fx, fy, 11, 'ed-hf'), h.origin(fx, fy));
-        out += h.part('ed-rkh', trail(fx, fy - 1, 14, 1.3));
+        const [fx, fy, r] = FW;
+        out += h.part('ed-fw', `<defs>${halo('ed-pf', '#ffb8d2')}</defs>` + bloom(fx, fy, r, 'ed-pf'), h.origin(fx, fy));
+        out += h.part('ed-rk', trail(fx, fy - 1, 16, 1.5));
       }
       return out;
     },
-    homeZone: () => 'house',
+    perchZone: () => 'house',
     sticker(look, h) {
       const m = maamoul(20, 28.5, 1);
       return h.die(m.shape) + m.shape + m.top;
