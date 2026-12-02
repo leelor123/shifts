@@ -112,16 +112,16 @@
     },
     home(look, h) {
       // a window with the menorah, and the dreidel beside it
-      const m = { cx: 29, y: 38, gap: 4.4, cw: 1.7, ch: 6.2, metal: look.lit ? '#6b4a12' : '#c39a3e', n: look.candles };
+      const m = { cx: 29, y: 38.6, gap: 4.7, cw: 2.3, ch: 7.2, metal: look.lit ? '#5e3f0c' : '#a77b22', n: look.candles }; // bold enough for 64 px
       const win = look.lit ? '#ffcf7a' : '#e8eef7';
       let s = h.svg(`<rect x="4" y="13" width="50" height="36" rx="6" fill="#ffffff" opacity=".92"/><rect x="7" y="16" width="44" height="30" rx="4" fill="${win}"/>`
         + (look.lit ? '<rect x="7" y="16" width="44" height="30" rx="4" fill="#ffb347" opacity=".35"/>' : '')
         + menorah(m) + '<rect x="2" y="48" width="54" height="4" rx="2" fill="#ffffff" opacity=".92"/>'
-        + '<ellipse cx="68" cy="53.5" rx="6.5" ry="1.4" fill="#000" opacity=".22"/>');
-      if (look.lit) wicks(m).forEach(([x, y], i) => { s += h.part('hk-fl', flame(x, y + .3, 3.6, 6.6), `${h.origin(x, y)};--hd:${(i * .12).toFixed(2)}s`); });
+        + '<ellipse cx="68" cy="53.6" rx="7.5" ry="1.6" fill="#000" opacity=".22"/>');
+      if (look.lit) wicks(m).forEach(([x, y], i) => { s += h.part('hk-fl', flame(x, y + .3, 4, 7.4), `${h.origin(x, y)};--hd:${(i * .12).toFixed(2)}s`); });
       const f = faces(last, last); // drawn standing on its letter
-      s += `<span class="hl hk-dr" style="${h.origin(68, 53)}"><svg viewBox="0 0 80 60" aria-hidden="true">${dreidelBody(68, 53, 1.25)}</svg>`
-        + ROLES.map((r, i) => `<span class="hl hk-l hk-l${r}" data-r="${r}"><svg viewBox="0 0 80 60" aria-hidden="true">${letter(68, 53 - 9.4 * 1.25, 1.25, f[i])}</svg></span>`).join('') + '</span>';
+      s += `<span class="hl hk-dr" style="${h.origin(68, 53)}"><svg viewBox="0 0 80 60" aria-hidden="true">${dreidelBody(68, 53, 1.45)}</svg>`
+        + ROLES.map((r, i) => `<span class="hl hk-l hk-l${r}" data-r="${r}"><svg viewBox="0 0 80 60" aria-hidden="true">${letter(68, 53 - 9.4 * 1.45, 1.45, f[i])}</svg></span>`).join('') + '</span>';
       return s;
     },
     homeZone: (fx) => (fx < .7 ? 'house' : 'side'),
