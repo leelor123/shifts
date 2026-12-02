@@ -37,7 +37,7 @@
   };
   // greetings seen in one language only, in that language's own words
   // i18n-keep-start
-  const OWN = { novygod: 'С Новым годом', sigd: 'እንኳን ለሲግድ በዓል አደረሳችሁ', ramadan: 'رمضان كريم', eidfitr: 'عيد مبارك', eidadha: 'عيد أضحى مبارك' };
+  const OWN = { novygod: 'С Новым годом', sigd: 'መልካም የሲግድ በዓል', ramadan: 'رمضان كريم', eidfitr: 'عيد مبارك', eidadha: 'عيد أضحى مبارك' };
   // i18n-keep-end
 
   /* ---------------- the place and its sun ---------------- */

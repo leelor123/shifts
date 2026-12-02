@@ -168,7 +168,7 @@
 
   /* ---------------- what's new (once per big update, for people who already used the app) ---------------- */
   const WHATS_NEW = {
-    id: '1.48.1',
+    id: '1.49.0',
     // 1.49.0 (the holiday looks) opens no sheet: each look says itself, with no notes (the user, 2 Dec 2026).
     // 1.48.1 (a notification tap with the app open goes there without a reload; the list opens at once) opens no sheet.
     // 1.48.0 (a tap on a notification opens what it is about, the app open or closed) opens no sheet.
@@ -190,7 +190,7 @@
     // 1.42.1 (the coin's spoken lines) brings fixes only: whoever saw 1.42.0's sheet is not shown it again.
     // (1.40.0's items, overtime by the law and the rest, stay in the full list of updates.)
     // 1.43.0: the daily message (the user, 21 Nov 2026); everyone gets it, with where to switch it off.
-    seen: ['1.44.0', '1.44.1', '1.44.2', '1.44.3', '1.44.4', '1.45.0', '1.46.0', '1.46.1', '1.46.2', '1.46.3', '1.46.4', '1.47.0'],
+    seen: ['1.44.0', '1.44.1', '1.44.2', '1.44.3', '1.44.4', '1.45.0', '1.46.0', '1.46.1', '1.46.2', '1.46.3', '1.46.4', '1.47.0', '1.48.0', '1.48.1'],
     // true only when the items hold a real feature: a release of fixes alone opens no sheet (the user, 6 Nov 2026)
     features: true,
     items: [

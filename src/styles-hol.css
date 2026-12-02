@@ -67,7 +67,7 @@ html.vt-colors::view-transition-new(root) { animation-name: hol-vt-in; }
 @keyframes hol-vt-in { from { opacity: 0; } }
 
 /* ---- the sirens: the screen dims to a candle, "standing still"; it comes back by itself, or at a tap ---- */
-#hol-siren { position: fixed; inset: 0; z-index: 10001; display: grid; place-items: center; background: rgba(8, 8, 10, .9); color: #f2f0ea; opacity: 0; transition: opacity 1.4s ease; }
+#hol-siren { position: fixed; inset: 0; z-index: 10001; display: grid; place-items: center; background: rgba(8, 8, 10, .95); color: #f2f0ea; opacity: 0; transition: opacity 1.4s ease; }
 #hol-siren.on { opacity: 1; }
 #hol-siren.out { opacity: 0; transition-duration: .8s; }
 #hol-siren .hs-in { display: grid; justify-items: center; gap: 18px; padding: 24px; text-align: center; }
