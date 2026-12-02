@@ -1,17 +1,14 @@
 /* ============================================================
- * hol-rosh.js — Rosh Hashana (HOLIDAY-THEMES-PLAN.md §17). Day and night alike: a pomegranate tree beside the house,
- * and in the window an apple and a jar of honey, its dipper held over the apple. On open a drop of honey gathers on
- * the dipper and drips slowly onto the apple (a tap on the window drips one again). A tap on the tree: a pomegranate
- * falls and rolls on the ground (three can fall; then the tree only rustles). Sticker: an apple dipped in honey. The
- * coin: dips an apple into a jar of honey.
+ * hol-rosh.js — Rosh Hashana (HOLIDAY-THEMES-PLAN.md §17). On the pay card's edge (and the first screens' sheet), day
+ * and night alike: a jar of honey with its dipper held out over a big red apple, and pomegranates, one of them cut open.
+ * On open a drop of honey gathers on the dipper and drips slowly onto the apple (a tap on the jar or the apple drips one
+ * again); a tap on the pomegranates: one rolls along the edge and back. Sticker: an apple dipped in honey. The coin:
+ * dips an apple into a jar of honey.
  * ============================================================ */
 (function (root) {
   'use strict';
   const A = root.HolArt;
   if (!A) return;
-  const mix = A.mix;
-  const K = 3;
-  let fallen = 0; // pomegranates fallen so far, kept for the next drawing (they stay where they rolled)
 
   const HONEY = { body: '#f2a81d', light: '#ffd66b', dark: '#c27a0e' };
   const POM = { fruit: '#d92b40', dark: '#a51c31', crown: '#8c1629', hi: '#ff929a' };
@@ -21,38 +18,18 @@
     + `<circle cx="${x - r * .12}" cy="${y - r * .12}" r="${r * .86}" fill="${k.fruit}"/>`
     + `<path d="M${x - r * .5} ${y - r * .78} L${x - r * .62} ${y - r * 1.32} L${x - r * .22} ${y - r * 1.05} L${x} ${y - r * 1.42} L${x + r * .22} ${y - r * 1.05} L${x + r * .62} ${y - r * 1.32} L${x + r * .5} ${y - r * .78} Z" fill="${k.crown}" stroke="${k.crown}" stroke-width="${r * .14}" stroke-linejoin="round"/>`
     + `<ellipse cx="${x - r * .4}" cy="${y - r * .3}" rx="${r * .26}" ry="${r * .17}" transform="rotate(-38 ${x - r * .4} ${y - r * .3})" fill="${k.hi}" opacity=".85"/>`;
-
-  // the tree around its foot (tx, g), in units of the sky's drawing (scale s): the crown's round clumps, the fruits
-  // that stay, and the three low ones that fall (each to its own place on the ground)
-  const CROWN = [[-6.5, -21, 7.5], [6.5, -21.5, 7.5], [0, -27.5, 8], [0, -18.5, 7]];
-  const STAY = [[-6.5, -24.5], [4.5, -29], [8.5, -20]];
-  const ROLL = [[-8, -14.6], [5.5, -14.2], [-1.4, -12.2]];
-  const PR = 2.6; // a pomegranate's radius
-  const SHORE = { sea: 140, eilat: 220, lake: 236 }; // where the land begins in sky.js (left of it: water)
-  function tree(tx, g, s, k) {
-    const T = (dx, dy) => [tx + dx * s, g + dy * s];
-    let m = `<ellipse cx="${tx - 2 * s}" cy="${g + .5 * s}" rx="${11 * s}" ry="${1.6 * s}" fill="#000" opacity=".16"/>`;
-    m += `<path d="M${tx} ${g} C${tx - .5 * s} ${g - 6 * s} ${tx + .9 * s} ${g - 9 * s} ${tx} ${g - 15 * s} M${tx + .1 * s} ${g - 10.5 * s} q${-2.6 * s} ${-1.6 * s} ${-4.6 * s} ${-5.6 * s} M${tx + .2 * s} ${g - 11.5 * s} q${2.6 * s} ${-1.6 * s} ${4.2 * s} ${-5.8 * s}" stroke="${k.trunk}" stroke-width="${2.3 * s}" stroke-linecap="round" fill="none"/>`;
-    CROWN.forEach(([dx, dy, r]) => { const [x, y] = T(dx, dy); m += `<circle cx="${x}" cy="${y}" r="${r * s}" fill="${k.leaf}"/>`; });
-    CROWN.forEach(([dx, dy, r]) => { const [x, y] = T(dx - 1.5, dy - 1.7); m += `<circle cx="${x}" cy="${y}" r="${r * .62 * s}" fill="${k.leaf2}"/>`; });
-    STAY.forEach(([dx, dy]) => { const [x, y] = T(dx, dy); m += pom(x, y, PR * s, k.pom); });
+  /** a pomegranate cut open, its face to us: the red skin, the pale pith, the seeds in their lobes */
+  function half(x, y, r) {
+    let m = `<path d="M${x - r * .42} ${y - r * .86} L${x - r * .5} ${y - r * 1.28} L${x - r * .16} ${y - r * 1.04} L${x} ${y - r * 1.36} L${x + r * .16} ${y - r * 1.04} L${x + r * .5} ${y - r * 1.28} L${x + r * .42} ${y - r * .86} Z" fill="${POM.crown}"/>`
+      + `<circle cx="${x}" cy="${y}" r="${r}" fill="${POM.dark}"/><circle cx="${x}" cy="${y}" r="${r * .84}" fill="#ffe1d6"/>`;
+    const seeds = [[0, 0]];
+    for (let i = 0; i < 6; i++) seeds.push([Math.cos(i * 1.047 + .3) * .3, Math.sin(i * 1.047 + .3) * .3]);
+    for (let i = 0; i < 11; i++) seeds.push([Math.cos(i * .571) * .6, Math.sin(i * .571) * .6]);
+    seeds.forEach(([dx, dy], i) => {
+      const sx = x + dx * r, sy = y + dy * r;
+      m += `<ellipse cx="${sx.toFixed(2)}" cy="${sy.toFixed(2)}" rx="${(r * .13).toFixed(2)}" ry="${(r * .15).toFixed(2)}" fill="${i % 3 ? '#c8102e' : '#e2384c'}"/><circle cx="${(sx - r * .04).toFixed(2)}" cy="${(sy - r * .05).toFixed(2)}" r="${(r * .035).toFixed(2)}" fill="#ffd0d6"/>`;
+    });
     return m;
-  }
-
-  /** a roll: it wobbles on its stalk, falls with a little bounce and rolls to (ex, ey); its moves are % of its box */
-  function rollAt(sx, sy, ex, ey, r, bw, bh) {
-    const P = (dx, dy, deg) => `translate(${(dx / bw * 100).toFixed(2)}%,${(dy / bh * 100).toFixed(2)}%) rotate(${deg.toFixed(1)}deg)`;
-    const dir = ex < sx ? -1 : 1, land = ey - sy, turn = (d) => dir * d / r * 57.3; // rolling d units turns it d / r
-    return {
-      end: P(ex - sx, land, turn(Math.abs(ex - sx))),
-      kf: `0%{transform:${P(0, 0, 0)};animation-timing-function:ease-in-out}`
-        + `9%{transform:${P(0, 0, -dir * 14)};animation-timing-function:ease-in-out}`
-        + `17%{transform:${P(0, 0, dir * 5)};animation-timing-function:cubic-bezier(.55,0,1,.45)}`
-        + `42%{transform:${P(dir * 1.2, land, turn(1.2))};animation-timing-function:cubic-bezier(0,.55,.45,1)}`
-        + `51%{transform:${P(dir * 2.8, land - 2.2 * r / PR, turn(2.8))};animation-timing-function:cubic-bezier(.55,0,1,.45)}`
-        + `60%{transform:${P(dir * 4.2, land, turn(4.2))};animation-timing-function:cubic-bezier(.23,1,.32,1)}`
-        + `100%{transform:${P(ex - sx, land, turn(Math.abs(ex - sx)))}}`,
-    };
   }
 
   /** an apple (two round shoulders, a dip on top), its stem and leaf */
@@ -71,16 +48,16 @@
   /** a jar of honey on (x0..x0+w, its foot at y): glass full of honey, a light down its side, an open rim */
   function jar(x0, y, w, h) {
     const n = w * .14, r = w * .2, top = y - h, sh = top + h * .2;
-    return `<path d="M${x0 + n} ${top + h * .06} V${sh - r * .3} Q${x0} ${sh} ${x0} ${sh + r} V${y - r} Q${x0} ${y} ${x0 + r} ${y} H${x0 + w - r} Q${x0 + w} ${y} ${x0 + w} ${y - r} V${sh + r} Q${x0 + w} ${sh} ${x0 + w - n} ${sh - r * .3} V${top + h * .06} Z" fill="${HONEY.body}" stroke="${HONEY.dark}" stroke-width="${w * .07}" stroke-linejoin="round"/>`
+    return `<path d="M${x0 + n} ${top + h * .06} V${sh - r * .3} Q${x0} ${sh} ${x0} ${sh + r} V${y - r} Q${x0} ${y} ${x0 + r} ${y} H${x0 + w - r} Q${x0 + w} ${y} ${x0 + w} ${y - r} V${sh + r} Q${x0 + w} ${sh} ${x0 + w - n} ${sh - r * .3} V${top + h * .06} Z" fill="${HONEY.body}" stroke="${HONEY.dark}" stroke-width="${w * .06}" stroke-linejoin="round"/>`
       + `<rect x="${x0 + w * .16}" y="${sh + r * .6}" width="${w * .13}" height="${(y - r) - (sh + r * .6)}" rx="${w * .06}" fill="${HONEY.light}" opacity=".9"/>`
-      + `<rect x="${x0 + n - w * .06}" y="${top}" width="${w - 2 * n + w * .12}" height="${h * .1}" rx="${h * .04}" fill="#fbe7b0" stroke="${HONEY.dark}" stroke-width="${w * .05}"/>`;
+      + `<rect x="${x0 + n - w * .06}" y="${top}" width="${w - 2 * n + w * .12}" height="${h * .1}" rx="${h * .04}" fill="#fbe7b0" stroke="${HONEY.dark}" stroke-width="${w * .045}"/>`;
   }
-  /** the dipper: from inside the jar (x1, y1) to its ridged head at (x, y), coated in honey */
-  const dipper = (x1, y1, x, y, rx, ry) => `<path d="M${x1} ${y1} L${x + rx * .6} ${y + ry * .3}" stroke="#94602e" stroke-width="${ry * .62}" stroke-linecap="round"/>`
-    + `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(-26 ${x} ${y})" fill="#e89c18"/>`
-    + `<path d="M${x - rx * .45} ${y - ry * .7} v${ry * 1.4} M${x} ${y - ry * .95} v${ry * 1.85} M${x + rx * .45} ${y - ry * .8} v${ry * 1.5}" transform="rotate(-26 ${x} ${y})" stroke="#b0700e" stroke-width="${ry * .26}" stroke-linecap="round"/>`;
+  /** the dipper: its handle from inside the jar (x1, y1) to its ridged head at (x, y), coated in honey, tilted a deg */
+  const dipper = (x1, y1, x, y, rx, ry, a) => `<path d="M${x1} ${y1} L${x} ${y}" stroke="#94602e" stroke-width="${ry * .62}" stroke-linecap="round"/>`
+    + `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(${a} ${x} ${y})" fill="#e89c18" stroke="#b0700e" stroke-width="${ry * .16}"/>`
+    + `<path d="M${x - rx * .45} ${y - ry * .7} v${ry * 1.4} M${x} ${y - ry * .95} v${ry * 1.85} M${x + rx * .45} ${y - ry * .8} v${ry * 1.5}" transform="rotate(${a} ${x} ${y})" stroke="#b0700e" stroke-width="${ry * .26}" stroke-linecap="round"/>`;
   /** the drop hanging from (x, y), dh tall */
-  const drop = (x, y, w, dh) => `<path d="M${x} ${y} C${x + w * .18} ${y + dh * .32} ${x + w * .5} ${y + dh * .42} ${x + w * .5} ${y + dh * .7} A${w * .5} ${dh * .3} 0 0 1 ${x - w * .5} ${y + dh * .7} C${x - w * .5} ${y + dh * .42} ${x - w * .18} ${y + dh * .32} ${x} ${y} Z" fill="${HONEY.body}"/>`
+  const drop = (x, y, w, dh) => `<path d="M${x} ${y} C${x + w * .18} ${y + dh * .32} ${x + w * .5} ${y + dh * .42} ${x + w * .5} ${y + dh * .7} A${w * .5} ${dh * .3} 0 0 1 ${x - w * .5} ${y + dh * .7} C${x - w * .5} ${y + dh * .42} ${x - w * .18} ${y + dh * .32} ${x} ${y} Z" fill="${HONEY.body}" stroke="${HONEY.dark}" stroke-width="${w * .08}"/>`
     + `<ellipse cx="${x - w * .16}" cy="${y + dh * .66}" rx="${w * .12}" ry="${dh * .1}" fill="${HONEY.light}"/>`;
   /** the drip: it gathers slowly, lets go, meets the apple gap below and spreads into its honey; a new drop gathers */
   function drip(gap, dh, bh) {
@@ -93,78 +70,37 @@
       + `100%{transform:${T(0, 1, 1)};opacity:1}`;
   }
 
-  // the window's things in the sky (units of the window: its left x, its glass's foot F) and in the home picture
-  // (the drop falls on the apple's left shoulder, clear of its stem and leaf)
-  const S = { ax: 9.5, arx: 4.5, ary: 4, jx: 17, jw: 8, jh: 10, hx: 8.4, hy: -13.5, hrx: 2, hry: 1.25, dx: 7.4, dy: -12.5, dw: 2, dh: 2.5, gap: 4.6 };
-  const H = { ax: 14, arx: 7.2, ary: 6.5, jx: 25, jw: 12, jh: 15, hx: 11.6, hy: -21.8, hrx: 3, hry: 1.9, dx: 10.6, dy: -20.2, dw: 2.6, dh: 3.4, gap: 7.2 };
-  function sill(x, F, o) {
-    return jar(x + o.jx, F, o.jw, o.jh) + apple(x + o.ax, F - o.ary, o.arx, o.ary) + glaze(x + o.ax, F - o.ary, o.arx, o.ary)
-      + dipper(x + o.jx + o.jw * .32, F - o.jh * .72, x + o.hx, F + o.hy, o.hrx, o.hry);
-  }
-
-  // the home picture: a window on the left (inner 5..41 x 19..47), the tree at 62 on the ground 53.5
-  const HT = { x: 62, g: 53.5, s: 1.15, ends: [49.5, 76, 69.5] };
-  const rollS = ROLL.map(([dx, dy], i) => rollAt(0, 0, [-22, -15.5, -9][i] - dx, -PR - dy, PR, 8, 8));
-  const rollH = ROLL.map(([dx, dy], i) => { const x = HT.x + dx * HT.s, y = HT.g + dy * HT.s, r = PR * HT.s; return rollAt(x, y, HT.ends[i], HT.g - r - .4, r, 80, 60); });
+  // the perch (360 x 80, the edge at 80): the jar at 40..86, the apple at 145, the pomegranates at 238 (it rolls),
+  // 279 and 318 (cut open). The drop hangs under the dipper's head and lands on the apple's left shoulder.
+  const F = 79.5, AP = { x: 145, rx: 30, ry: 27 }, AY = F - AP.ry * .95;
+  const HD = { x: 132, y: 9, rx: 8, ry: 5 }, DR = { x: 131, y: 13.4, w: 4.8, dh: 6.2 }, GAP = (AY - AP.ry * .98) - DR.y;
+  const RL = { x: 238, r: 16, by: 44 }; // the one that rolls, and how far it rolls (by: units to the left)
   const css = [
-    // the drop: on open, and again on a tap on the window
-    `.hol-play .hol-b.rh-drop{animation:rh-drip 1.4s linear both;animation-delay:calc(.1s - var(--hp,0s))}`,
-    `.hol-play .hl.rh-drop{animation:rh-hdrip 1.4s linear both;animation-delay:calc(.1s - var(--hp,0s))}`,
-    '.hol-tap[data-tap=house] .hol-b.rh-drop{animation:rh-drip 1.4s linear both}',
-    '.hol-tap[data-tap=house] .hl.rh-drop{animation:rh-hdrip 1.4s linear both}',
-    `@keyframes rh-drip{${drip(S.gap, S.dh, S.dh)}}`,
-    `@keyframes rh-hdrip{${drip(H.gap, H.dh, 60)}}`,
-    // the pomegranates: the one a tap let go (the drawing's data-rf) rolls; those already down lie where they rolled.
-    // Only the drawing's own attributes change at the tap (a class added to the moving part itself in the same
-    // moment left its old picture on the screen in Chrome: the roll ran but never showed)
-    ...rollS.map((o, i) => `.hol-b.rh-fell.rh-r${i}{transform:${o.end}}.hol-tap[data-tap=side][data-rf="${i}"] .hol-b.rh-r${i}{animation:rh-s${i} 1.4s both}@keyframes rh-s${i}{${o.kf}}`),
-    ...rollH.map((o, i) => `.hl.rh-fell.rh-r${i}{transform:${o.end}}.hol-tap[data-tap=side][data-rf="${i}"] .hl.rh-r${i}{animation:rh-h${i} 1.4s both}@keyframes rh-h${i}{${o.kf}}`),
-    // the tree with none left low: it rustles
-    '.hol-tap[data-tap=side][data-rf=sway] .rh-tree{animation:rh-sway 1.1s ease-in-out both}',
-    '@keyframes rh-sway{0%{transform:rotate(0deg)}20%{transform:rotate(-3deg)}45%{transform:rotate(2.2deg)}70%{transform:rotate(-1.2deg)}88%{transform:rotate(.5deg)}100%{transform:rotate(0deg)}}',
+    // the drop: on open, and again on a tap on the jar or the apple
+    '.hol-play .rh-drop{animation:rh-drip 1.4s linear both;animation-delay:calc(.1s - var(--hp,0s))}',
+    '.hol-tap[data-tap=house] .rh-drop{animation:rh-drip 1.4s linear both}',
+    `@keyframes rh-drip{${drip(GAP, DR.dh, 80)}}`,
+    // a tap on the pomegranates: one rolls along the edge to the apple and back to its place
+    '.hol-tap[data-tap=side] .rh-roll{animation:rh-roll 1.5s both}',
+    `@keyframes rh-roll{0%{transform:translateX(0%) rotate(0deg);animation-timing-function:cubic-bezier(.45,0,.55,1)}`
+      + `46%{transform:translateX(${(-RL.by / 360 * 100).toFixed(2)}%) rotate(${(-RL.by / RL.r * 57.3).toFixed(1)}deg);animation-timing-function:ease-in-out}`
+      + `55%{transform:translateX(${(-(RL.by - 2.5) / 360 * 100).toFixed(2)}%) rotate(${(-(RL.by - 2.5) / RL.r * 57.3).toFixed(1)}deg);animation-timing-function:cubic-bezier(.45,0,.55,1)}`
+      + '100%{transform:translateX(0%) rotate(0deg)}}',
   ].join('');
 
   A.add('rosh', {
     css,
-    scene(c) {
-      const hs = c.house, w = hs.win, F = w.y + w.h;
-      // the apple, the jar and the dipper in the window; the drop on the dipper is its own small part
-      const s = c.still();
-      s.innerHTML = sill(w.x, F, S);
-      const ax = w.x + S.dx, ay = F + S.dy;
-      c.box('rh-drop', ax - 1.4, ay, 2.8, S.dh, 'transform-origin:50% 0%').innerHTML = drop(ax, ay, S.dw, S.dh);
-      // the pomegranate tree beside the house, in the landscape's light (darker at night), its fruits clear
-      // (where the land begins: by the sea, Eilat's gulf and the lake, the tree moves up to the house so the fruits
-      // it drops land on the ground, not in the water)
-      const shore = SHORE[c.kind] != null ? c.X(SHORE[c.kind]) : -1e9;
-      const tx = Math.min(hs.x - hs.w / 2 - 18, Math.max(hs.x - hs.w / 2 - 30, shore + 24.6)), g = hs.base, sh = c.night ? .42 : c.dark ? .14 : 0;
-      const k = { leaf: mix('#3c9a4f', c.ink, sh), leaf2: mix('#5cb65c', c.ink, sh), trunk: mix('#8a5a33', c.ink, sh), pom: c.night ? { fruit: mix(POM.fruit, c.ink, .18), dark: mix(POM.dark, c.ink, .25), crown: mix(POM.crown, c.ink, .25), hi: mix(POM.hi, c.ink, .3) } : POM };
-      c.box('rh-tree', tx - 17, g - 37, 34, 38, 'transform-origin:50% 97%').innerHTML = tree(tx, g, 1, k);
-      ROLL.forEach(([dx, dy], i) => {
-        const x = tx + dx, y = g + dy;
-        c.box(`rh-r rh-r${i}${i < fallen ? ' rh-fell' : ''}`, x - 4, y - 4, 8, 8, 'transform-origin:50% 50%').innerHTML = pom(x, y, PR, k.pom);
-      });
+    perch(look, h) {
+      let s = jar(40, F, 46, 54)
+        + dipper(68, 27, HD.x, HD.y, HD.rx, HD.ry, 24)
+        + apple(AP.x, AY, AP.rx, AP.ry) + glaze(AP.x, AY, AP.rx, AP.ry)
+        + pom(279, F - 21, 21, POM) + half(318, F - 15, 15);
+      let out = h.svg(s);
+      out += h.part('rh-drop', drop(DR.x, DR.y, DR.w, DR.dh), h.origin(DR.x, DR.y));
+      out += h.part('rh-roll', pom(RL.x, F - RL.r, RL.r, POM), h.origin(RL.x, F - RL.r));
+      return out;
     },
-    home(look, h) {
-      const F = 47;
-      let s = h.svg('<rect x="2" y="16" width="42" height="34" rx="6" fill="#ffffff" opacity=".92"/><rect x="5" y="19" width="36" height="28" rx="4" fill="#e8eef7"/>'
-        + sill(0, F, H) + '<rect x="0" y="48" width="46" height="4" rx="2" fill="#ffffff" opacity=".92"/>');
-      s += h.part('rh-drop', drop(H.dx, F + H.dy, H.dw, H.dh), h.origin(H.dx, F + H.dy));
-      s += h.part('rh-tree', tree(HT.x, HT.g, HT.s, { leaf: '#3c9a4f', leaf2: '#5cb65c', trunk: '#8a5a33', pom: POM }), h.origin(HT.x, HT.g));
-      ROLL.forEach(([dx, dy], i) => {
-        const x = HT.x + dx * HT.s, y = HT.g + dy * HT.s;
-        s += `<span class="hl rh-r rh-r${i}${i < fallen ? ' rh-fell' : ''}" style="${h.origin(x, y)}"><svg viewBox="0 0 80 60" aria-hidden="true">${pom(x, y, PR * HT.s, POM)}</svg></span>`;
-      });
-      return s;
-    },
-    homeZone: (fx) => (fx < .56 ? 'house' : 'side'),
-    tap(host, look, zone) {
-      if (zone !== 'side') return;
-      // the one that rolled before lies where it stopped (its own rest pose), then the next one lets go
-      const prev = host.dataset.rf;
-      if (prev && prev !== 'sway') host.querySelectorAll('.rh-r' + prev).forEach((n) => n.classList.add('rh-fell'));
-      host.dataset.rf = fallen < K ? String(fallen++) : 'sway';
-    },
+    perchZone: (fx) => (fx < .56 ? 'house' : 'side'),
     sticker(look, h) {
       // an apple dipped in honey: the honey over its top, running down its sides
       const body = 'M20 11.5 C24 7.5 33.5 7.8 33.5 19.5 C33.5 29 27.5 34.5 22 33.6 Q20 33.2 18 33.6 C12.5 34.5 6.5 29 6.5 19.5 C6.5 7.8 16 7.5 20 11.5 Z';
