@@ -10,6 +10,15 @@
 /* the welcome, sign-in and lock screens: a tap on the house or what stands beside it */
 .sky .hol-hit { position: absolute; pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
+/* the holiday standing on the edge (hol-base.js perch): on home, on the pay card's top edge (its own band above the
+   card, the card's top meeting its foot); on the first screens, on the sheet's top edge, riding up with the sheet */
+#view .hol-perch, .hol-perch { position: relative; z-index: 2; display: block; width: min(100%, 360px); aspect-ratio: 360 / 80; margin: 0 auto -6px; cursor: pointer; -webkit-tap-highlight-color: transparent; filter: drop-shadow(0 2px 5px rgba(5, 15, 45, .28)); }
+.hol-perch > svg, .hol-perch .hl > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }
+.hol-perch .hl { position: absolute; inset: 0; }
+#view .hol-perch.hol-ledge, .hol-perch.hol-ledge { position: absolute; left: 50%; bottom: 100%; margin: 0; translate: -50% 0; width: min(100%, 360px); z-index: 3; }
+#intro .hol-perch.hol-ledge { pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .hol-perch * { animation: none !important; } }
+body:not(.fx) .hol-perch * { animation: none !important; }
 /* the home screen's picture, in the sky between the greeting and the buttons (holiday.js placeHome) */
 #view .hol-home { position: absolute; display: none; z-index: 2; cursor: pointer; -webkit-tap-highlight-color: transparent; filter: drop-shadow(0 2px 6px rgba(5, 15, 45, .28)); }
 .hol-home > svg, .hol-home .hl > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; overflow: visible; }

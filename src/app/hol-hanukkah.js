@@ -125,6 +125,31 @@
       return s;
     },
     homeZone: (fx) => (fx < .7 ? 'house' : 'side'),
+    perch(look, h) {
+      // the pay card (or the sheet) is the menorah's base: the night's candles stand on its top edge in gold cups, the
+      // shamash raised in the middle, lit at their minute; the dreidel stands at the end of the row
+      const xs = [306, 276, 246, 216, 144, 114, 84, 54], sx = 180, cw = 11, ch = 38, foot = 80;
+      const candle = (x, top, i) => `<rect x="${x - cw / 2}" y="${top}" width="${cw}" height="${ch}" rx="2.4" fill="${CANDLES[i % CANDLES.length]}" stroke="rgba(0,0,0,.12)" stroke-width=".8"/><rect x="${x - cw / 2 + 1.6}" y="${top + 2}" width="2.4" height="${ch - 5}" rx="1.2" fill="#ffffff" opacity=".45"/>`;
+      const cup = (x, y) => `<path d="M${x - 9} ${y} h18 l-2.4 5 h-13.2 z" fill="#e2b53c"/><rect x="${x - 9.5}" y="${y - 1.6}" width="19" height="2.4" rx="1.2" fill="#f3d27a"/>`;
+      let s = '';
+      // the shamash's stand, a gold column rising from the edge
+      s += `<path d="M${sx - 4} ${foot} V${foot - 16} h8 V${foot} z" fill="#d6a634"/><rect x="${sx - 11}" y="${foot - 4}" width="22" height="4" rx="2" fill="#e2b53c"/>`;
+      s += cup(sx, foot - 20) + candle(sx, foot - 20 - ch, 1);
+      xs.forEach((x, i) => { s += cup(x, foot - 5); if (i < look.candles) s += candle(x, foot - 5 - ch, i); });
+      // the wicks; by night the glow over the lit ones
+      const wick = [[sx, foot - 20 - ch]].concat(xs.slice(0, look.candles).map((x) => [x, foot - 5 - ch]));
+      wick.forEach(([x, y]) => { s += `<path d="M${x} ${y} v-4" stroke="#3a2a14" stroke-width="1.6" stroke-linecap="round"/>`; });
+      // (a soft warm light around each flame, fading to nothing: no hard disc)
+      if (look.lit) { s = '<defs><radialGradient id="hk-pg"><stop offset="0" stop-color="#ffd98a" stop-opacity=".55"/><stop offset=".55" stop-color="#ffc95e" stop-opacity=".18"/><stop offset="1" stop-color="#ffc95e" stop-opacity="0"/></radialGradient></defs>' + s; wick.forEach(([x, y]) => { s += `<ellipse cx="${x}" cy="${y - 14}" rx="22" ry="26" fill="url(#hk-pg)"/>`; }); }
+      s += `<ellipse cx="30" cy="${foot - .5}" rx="10" ry="2" fill="#000" opacity=".22"/>`;
+      let out = h.svg(s);
+      if (look.lit) wick.forEach(([x, y], i) => { out += h.part('hk-fl', flame(x, y - 2.5, 14, 25), `${h.origin(x, y - 2)};--hd:${(i * .12).toFixed(2)}s`); });
+      const f = faces(last, last), sc = 1.7;
+      out += `<span class="hl hk-dr" style="${h.origin(30, foot)}"><svg viewBox="0 0 360 80" aria-hidden="true">${dreidelBody(30, foot, sc)}</svg>`
+        + ROLES.map((r, i) => `<span class="hl hk-l hk-l${r}" data-r="${r}"><svg viewBox="0 0 360 80" aria-hidden="true">${letter(30, foot - 9.4 * sc, sc, f[i])}</svg></span>`).join('') + '</span>';
+      return out;
+    },
+    perchZone: (fx) => (fx < .14 ? 'side' : 'house'),
     tap(host, look, zone) {
       if (zone !== 'side') return;
       before = last;

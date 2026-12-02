@@ -133,9 +133,11 @@
     c.origin = (x, y) => { const [a, b] = px(x, y); return `transform-origin:${a} ${b}`; };
     c.at = (x, y) => { const [a, b] = px(x, y); return `left:${a};top:${b}`; };
     c.houseLit = typeof art.lit === 'function' ? art.lit(look) : look.lit;
-    // (house: false, or a function of the look: the summer's night has none)
-    if (typeof art.house === 'function' ? art.house(look) : art.house !== false) c.house = house(c);
-    try { art.scene(c); } catch (e) { console.warn('holiday art', look.art, e); }
+    // a drawing that stands on the sheet's edge (perch) draws only its sky here (sky); the older kind, a house in the
+    // landscape and its scene (house: false, or a function of the look: the summer's night has none)
+    const ledge = typeof art.perch === 'function';
+    if (!ledge && (typeof art.house === 'function' ? art.house(look) : art.house !== false)) c.house = house(c);
+    try { if (ledge) { if (art.sky) art.sky(c); } else art.scene(c); } catch (e) { console.warn('holiday art', look.art, e); }
     // the motion on open, counted from the moment it began, so two drawings of it move as one (the clock of the
     // drawing's own start, not the scene's moment: the screen under the opening is drawn a little after it)
     const t = Date.now();
@@ -193,6 +195,38 @@
   // never share an id
   const hash = (t) => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h * 33) ^ t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
   const own = (s) => { if (!s || s.indexOf('id="') < 0) return s; const n = hash(s); return s.replace(/id="([^"]+)"/g, `id="$1-${n}"`).replace(/url\(#([^)]+)\)/g, `url(#$1-${n})`); };
+  /** Is it night where the user is (the sky's own hours): the perch's lights follow the sky over it. */
+  const nightNow = () => { try { const S = root.Sky, st = S.state(Date.now(), (S.prefs() || {}).place || S.TLV); return st.phase === 'night' || st.phase === 'dusk'; } catch (e) { return false; } };
+  /**
+   * The holiday standing on the edge: on the pay card's top edge on home, on the sheet's top edge on the opening, the
+   * welcome, the sign-in and the lock screen (the user, 3 Dec 2026: bigger, the screen's main thing celebrating).
+   * art.perch(look, h, { night }) draws in viewBox 0 0 360 80, the edge at y 80 (things stand on it; the card's round
+   * corners leave x 26..334). Markup of a div.hol-perch (empty when none). where: 'hol-ledge' on a sheet.
+   */
+  HolArt.perch = function (look, where) {
+    const art = artOf(look);
+    if (!art || typeof art.perch !== 'function') return '';
+    css(look.art, art);
+    let inner = '';
+    try { inner = art.perch(look, pic('0 0 360 80'), { night: nightNow() }); } catch (e) { console.warn('holiday perch', look.art, e); return ''; }
+    inner = own(inner);
+    return inner ? `<div class="hol-perch hol-${look.art}${look.grey ? ' hol-mono' : ''}${where ? ' ' + where : ''}" data-key="hol-perch" data-sig="${look.sig}" aria-hidden="true">${inner}</div>` : '';
+  };
+  HolArt.hasPerch = (look) => { const a = artOf(look); return !!(a && typeof a.perch === 'function'); };
+  /** The perch on a sheet's top edge (the opening's sheet, the welcome's, the sign-in's, the lock's): put once more on
+   *  each drawing of the screen, the same markup, so a redraw changes nothing. Returns the element or null. */
+  HolArt.ledge = function (sheet, look) {
+    if (!sheet) return null;
+    const old = sheet.querySelector(':scope > .hol-ledge');
+    const html = look && !look.none ? HolArt.perch(look, 'hol-ledge') : '';
+    if (!html) { if (old) old.remove(); return null; }
+    if (old && old.dataset.sig === look.sig) return old;
+    const t = document.createElement('template');
+    t.innerHTML = html;
+    const el = t.content.firstElementChild;
+    if (old) old.replaceWith(el); else sheet.insertBefore(el, sheet.firstChild);
+    return el;
+  };
   /** The home screen's picture: markup of a div.hol-home (empty string when the look has none). */
   HolArt.home = function (look) {
     const art = artOf(look);

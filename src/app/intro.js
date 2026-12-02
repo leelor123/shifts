@@ -85,6 +85,8 @@
       q('.sh-sub').textContent = Sky ? Sky.dateLine(now) : '';
     } else q('.sh-sub').textContent = 'כמה מגיע לך על כל שעה';
     if ((full || quick) && Sky) q('.skyhead').dataset.phase = Sky.render(q('.sky'), Intro.scene).phase;
+    // the holiday standing on the sheet's edge, as on the screen under the show (it rides up with the sheet)
+    if ((full || quick) && hol && !hol.none && root.HolArt) { const le = root.HolArt.ledge(q('.intro-sheet'), hol); if (le && Intro.scene.play) { le.style.setProperty('--hp', ((Date.now() - Intro.scene.play) / 1000).toFixed(3) + 's'); le.classList.add('hol-play'); } }
   } catch (e) { console.warn('intro', e); }
   el.classList.add(mode);
   if (quick) el.classList.add('q-mode'); // not 'quick': the home screen's shortcuts own that class (.quick button)

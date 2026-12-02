@@ -78,7 +78,7 @@
   App.mountSky = function (host, first) {
     const svg = host.querySelector('.skyhead .sky'), scr = host.classList.contains('skyscreen') ? host : host.querySelector('.skyscreen');
     // (a screen opened on its own plays its holiday motion as its sky fades in; a redraw keeps the drawing as it was)
-    if (svg && root.Sky) { try { const sc = Object.assign({}, scene(), { tap: true }); if (first && !(root.Intro && root.Intro.covering && root.Intro.covering())) sc.play = Date.now() + 250; svg.parentNode.dataset.phase = root.Sky.render(svg, sc).phase; } catch (e) { console.warn('sky', e); } }
+    if (svg && root.Sky) { try { const sc = Object.assign({}, scene(), { tap: true }); if (first && !(root.Intro && root.Intro.covering && root.Intro.covering())) sc.play = Date.now() + 250; svg.parentNode.dataset.phase = root.Sky.render(svg, sc).phase; if (root.HolLook) root.HolLook.ledge(host.classList.contains('skyscreen') ? host : host.querySelector('.skyscreen'), sc.play); } catch (e) { console.warn('sky', e); } }
     if (!scr) return;
     const I = root.Intro;
     if (I && I.covering && I.covering()) {

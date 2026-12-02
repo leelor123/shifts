@@ -67,7 +67,7 @@
   /** the app has opened (the opening has started to leave): what is on the screen plays its motion */
   HL.opened = function () {
     HL.playAt = Date.now() + 120;
-    document.querySelectorAll('.skyscreen .sky, .home-sky .sky, .hol-home').forEach((h) => { if (!h.closest('#intro') && !h.classList.contains('hol-play')) HL.play(h, HL.playAt); });
+    document.querySelectorAll('.skyscreen .sky, .home-sky .sky, .hol-home, .hol-perch').forEach((h) => { if (!h.closest('#intro') && !h.classList.contains('hol-play')) HL.play(h, HL.playAt); });
   };
   /** a drawing made in the moment right after the open plays its motion too */
   HL.playing = () => (HL.playAt && Date.now() - HL.playAt < 900 ? HL.playAt : 0);
@@ -76,6 +76,12 @@
   /** Puts the home screen's small picture in the sky between the greeting and the buttons, where there is room; none
    *  where the greeting leaves none (it never pushes or cuts the words). */
   HL.placeHome = function (v) {
+    // the perch before the pay card (it has its own band: nothing to place): its state kept through redraws, its play
+    const perch = v && v.querySelector('#view .hol-perch');
+    if (perch) {
+      if (root.Dom) root.Dom.keep(perch, ['style', 'data-tap'], ['hol-play', 'hol-tap', 'hol-live']);
+      if (HL.playing() && !perch.classList.contains('hol-play')) HL.play(perch, HL.playAt);
+    }
     const box = v && v.querySelector('.hol-home');
     if (!box) return;
     if (root.Dom) root.Dom.keep(box, ['style', 'data-tap'], ['hol-play', 'hol-tap', 'hol-live']); // set here: a redraw keeps them
@@ -106,6 +112,23 @@
         root.HolArt.tap(box, HL.get(), art && art.homeZone ? art.homeZone(fx) : 'house');
       });
     }
+  };
+
+  /** A tap on a perch (home's or a sheet's, not the opening's): its reaction, by the zone tapped (art.perchZone) */
+  document.addEventListener('click', (e) => {
+    const p = e.target && e.target.closest && e.target.closest('.hol-perch');
+    if (!p || p.closest('#intro') || !root.HolArt) return;
+    const L = HL.get(), art = root.HolArt.arts[L.art], r = p.getBoundingClientRect();
+    const fx = (e.clientX - r.left) / r.width;
+    root.HolArt.tap(p, L, art && art.perchZone ? art.perchZone(fx) : 'house');
+  });
+  /** The perch on a sheet's edge of a screen made with App.skyHead (views-login mountSky), playing as its sky does. */
+  HL.ledge = function (scr, play) {
+    const sheet = scr && scr.querySelector('.w-sheet');
+    if (!sheet || !root.HolArt) return;
+    const L = HL.get();
+    const el = root.HolArt.ledge(sheet, L.none ? null : L);
+    if (el && play && !el.classList.contains('hol-play')) HL.play(el, play);
   };
 
   /* ---------------- the sirens ---------------- */
@@ -197,8 +220,8 @@
     const live = Date.now() + (back ? 2600 : 150);
     const draw = () => skies().forEach((h) => HL.redraw(h, { live: lit ? live : 0, play: back ? live : 0 }));
     if (back) colorsBack(draw); else draw();
-    const box = document.querySelector('.hol-home');
-    if (box && App.tab === 'home' && App.render) { App.render({ keepScroll: true }); requestAnimationFrame(() => { const b = document.querySelector('.hol-home'); if (b) { b.style.setProperty('--hl', ((Date.now() - live) / 1000).toFixed(3) + 's'); b.classList.add(lit ? 'hol-live' : 'hol-play'); if (back) b.style.setProperty('--hp', ((Date.now() - live) / 1000).toFixed(3) + 's'); } }); }
+    const box = document.querySelector('.hol-home, #view .hol-perch');
+    if (box && App.tab === 'home' && App.render) { App.render({ keepScroll: true }); requestAnimationFrame(() => { const b = document.querySelector('.hol-home, #view .hol-perch'); if (b) { b.style.setProperty('--hl', ((Date.now() - live) / 1000).toFixed(3) + 's'); b.classList.add(lit ? 'hol-live' : 'hol-play'); if (back) b.style.setProperty('--hp', ((Date.now() - live) / 1000).toFixed(3) + 's'); } }); }
   }
   /** draws a sky again with the look of now (its city and weather as before), playing a moment from `o` */
   HL.redraw = function (host, o) {
