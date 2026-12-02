@@ -147,7 +147,11 @@
     if (U.dow(sh) === 5) sh = add(sh, -1); else if (U.dow(sh) === 0) sh = add(sh, 1);
     out.push(memorial('shoah', sh, s, [[sh, '10:00', 2 * MIN]]));
     // Yom HaZikaron and Yom HaAtzmaut, as hebcal moves them; the sirens at 20:00 (a minute) and 11:00 (two)
-    const at = HC.holidaysForYear(+heb(hy, M.IYYAR, 5).slice(0, 4)).find((h) => h.id === 'atzmaut' && hebYearOf(h.key) === hy).key, zk = add(at, -1);
+    // (hebcal's rule, here so the year's whole list is not made: 5 Iyyar, Friday or Shabbat to Thursday, Monday to Tuesday)
+    let atRd = HC.fixedFromHebrew(hy, M.IYYAR, 5);
+    const aw = ((atRd % 7) + 7) % 7; // 0 Sunday
+    if (aw === 5) atRd -= 1; else if (aw === 6) atRd -= 2; else if (aw === 1) atRd += 1;
+    const at = HC.rdToKey(atRd), zk = add(at, -1);
     out.push(memorial('zikaron', zk, s, [[add(zk, -1), '20:00', MIN], [zk, '11:00', 2 * MIN]]));
     out.push(win('atzmaut', CLS.fest, s.T(zk), D1(at), dayNight(s.T(zk), D1(at), s), { after: 'zikaron' }));
     // Lag BaOmer, 18 Iyyar: the woodpile on the eve, the bonfire from sunset all night, embers the next day; on a
@@ -216,19 +220,28 @@
     const m = Math.floor((24 * l2) / 709), d = l2 - Math.floor((709 * m) / 24), y = 30 * n + j - 30;
     return { y, m, d };
   }
-  /** Ramadan (1–29/30 of month 9), Eid al-Fitr (1–3 of month 10) and Eid al-Adha (10–13 of month 12) near a day */
-  function islamicNear(k0, g) {
-    const s = suns(g), out = [], runs = {};
-    for (let i = -45; i <= 45; i++) {
-      const k = add(k0, i), h = islamic(k);
-      const id = h.m === 9 ? 'ramadan' : h.m === 10 && h.d <= 3 ? 'eidfitr' : h.m === 12 && h.d >= 10 && h.d <= 13 ? 'eidadha' : null;
-      if (!id) continue;
-      const key = id + h.y;
-      if (!runs[key]) runs[key] = { id, from: k, to: k }; else runs[key].to = k;
+  /** the first day (a date key) of Islamic month m of year y, found from the phone's calendar near day k0 (h0 its date):
+   *  estimated by the mean month, then put right in a few steps (each step asks the calendar once) */
+  function monthStart(y, m, k0, h0) {
+    let k = add(k0, Math.round(((y - h0.y) * 12 + (m - h0.m)) * 29.5306 - (h0.d - 1)));
+    for (let i = 0; i < 8; i++) {
+      const h = islamic(k), dm = (h.y - y) * 12 + (h.m - m);
+      if (dm === 0 && h.d === 1) return k;
+      k = dm === 0 ? add(k, -(h.d - 1)) : dm < 0 ? add(k, 31 - h.d) : add(k, -h.d);
     }
-    for (const key in runs) {
-      const r = runs[key], start = D0(r.from), end = D1(r.to);
-      out.push(win(r.id, CLS.fest, start, end, dayNight(start, end, s), { langs: ['ar'] }));
+    return k;
+  }
+  /** Ramadan (the whole of month 9), Eid al-Fitr (1–3 of month 10) and Eid al-Adha (10–13 of month 12) near a day
+   *  (asked of the calendar a few times, not day by day: each answer costs the phone time at the start) */
+  function islamicNear(k0, g) {
+    const s = suns(g), out = [], h0 = islamic(k0);
+    for (const y of [h0.y - 1, h0.y, h0.y + 1]) {
+      const r1 = monthStart(y, 9, k0, h0), sh = monthStart(y, 10, k0, h0), dh = monthStart(y, 12, k0, h0);
+      const near = (k) => Math.abs(U.diffDays(k0, k)) < 60;
+      const one = (id, from, to) => { if (near(from) || near(to)) out.push(win(id, CLS.fest, D0(from), D0(to), dayNight(D0(from), D0(to), s), { langs: ['ar'] })); };
+      one('ramadan', r1, sh);
+      one('eidfitr', sh, add(sh, 3));
+      one('eidadha', add(dh, 9), add(dh, 13));
     }
     return out;
   }
@@ -237,14 +250,15 @@
   const cache = new Map();
   const memo = (key, fn) => { if (!cache.has(key)) { if (cache.size > 400) cache.clear(); cache.set(key, fn()); } return cache.get(key); };
   /** every holiday window near a day (the Hebrew years and Gregorian years around it), for one place */
-  function near(k, g) {
-    const pl = '|' + g.name + '|' + g.lat + '|' + g.lon + '|' + g.candle;
-    return memo('n' + k + pl, () => {
+  function near(k, g, lang) {
+    const pl = '|' + g.name + '|' + g.lat + '|' + g.lon + '|' + g.candle, ar = lang === 'ar';
+    return memo('n' + k + pl + (ar ? '|ar' : ''), () => {
       const hy = hebYearOf(k), gy = +k.slice(0, 4);
       let all = [];
       for (const y of [hy - 1, hy, hy + 1]) all = all.concat(memo('h' + y + pl, () => hebrewYear(y, g)));
       for (const y of [gy - 1, gy, gy + 1]) all = all.concat(memo('c' + y + pl, () => civilYear(y, g)));
-      return all.concat(islamicNear(k, g));
+      // (Ramadan and the Eids are seen in Arabic only: the calendar is not asked otherwise)
+      return ar ? all.concat(islamicNear(k, g)) : all;
     });
   }
   const langOk = (w, lang) => w.langs.includes(IL.includes(lang) || lang === 'ar' ? lang : 'he');
@@ -269,7 +283,7 @@
     o = o || {};
     if (o.on === false) return null;
     const lang = o.lang || 'he', g = geo(o.place), k = U.epochKey(now);
-    const ws = near(k, g).filter((w) => langOk(w, lang));
+    const ws = near(k, g, lang).filter((w) => langOk(w, lang));
     const w = pick(ws, now);
     // the next change: the next start or end of any window, or of a part of the one seen
     // (at most a month ahead: Ramadan and the Eids are only looked for 45 days around today)

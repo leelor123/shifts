@@ -232,8 +232,9 @@
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') { memo = null; tick(); } });
   };
 
-  // before the first frame of the opening: the grey of a memorial day, and Yom Kippur's screen
-  try {
+  // before the first frame of the opening: the grey of a memorial day, and Yom Kippur's screen (not on a first visit,
+  // where the language doors are the whole screen: the app looks once it starts, and the doors stay as light as they are)
+  if (!document.documentElement.classList.contains('lp-bare')) try {
     const l0 = HL.get();
     HL.paint(l0);
     if (on(l0) && l0.screen) HL.yk(l0);
