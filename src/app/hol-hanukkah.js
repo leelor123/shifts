@@ -1,6 +1,7 @@
 /* ============================================================
- * hol-hanukkah.js — Hanukkah (HOLIDAY-THEMES-PLAN.md §1). By day an unlit menorah in the window and a blue-and-white
- * dreidel by the house; from the night's lighting (sunset; before Shabbat on Friday; when it goes out on Saturday) the
+ * hol-hanukkah.js — Hanukkah (HOLIDAY-THEMES-PLAN.md §1), standing on the edge (the user's pick, 3 Dec 2026): the pay
+ * card (or the first screens' sheet) is the menorah's base. By day tonight's candles stand unlit in gold cups along its
+ * top edge, the shamash raised in the middle, a blue-and-white dreidel at the end of the row; from the night's lighting (sunset; before Shabbat on Friday; when it goes out on Saturday) the
  * candles of the night burn, with the shamash, until morning. On open the dreidel spins and stops on פ; a tap on it
  * spins it again onto a letter of chance, a tap on the menorah makes the flames flicker a moment. Lit while the app is
  * open: the flames come one by one. Sticker: a sufganiya. The coin: wrapped in gold foil, a chocolate coin.
@@ -18,26 +19,6 @@
   const faces = (end, from) => [LETTERS[from], LETTERS[(end + 1) % 4], LETTERS[(end + 2) % 4], LETTERS[(end + 3) % 4], LETTERS[end]];
   const CANDLES = ['#3d7bd9', '#ffffff', '#f2c94c', '#3d7bd9', '#ffffff', '#f2c94c', '#3d7bd9', '#ffffff'];
 
-  /** the menorah's holders around a middle x: the eight, right to left (the first night's candle is the rightmost) */
-  const holders = (cx, gap) => [4, 3, 2, 1, -1, -2, -3, -4].map((i) => cx + i * gap - Math.sign(i) * gap * .5);
-
-  /** the menorah as markup in any box: cx, the arm's y, the gap between candles, the candle's size, the colours */
-  function menorah(o) {
-    const { cx, y, gap, cw, ch, metal, n } = o, xs = holders(cx, gap), half = gap * 4.1, sh = ch * .8;
-    let s = `<path d="M${cx - half} ${y} Q${cx - half} ${y + ch * .9} ${cx} ${y + ch * .9} Q${cx + half} ${y + ch * .9} ${cx + half} ${y}" fill="none" stroke="${metal}" stroke-width="${cw * .7}" stroke-linecap="round"/>`;
-    s += `<path d="M${cx} ${y - sh} V${y + ch * 2.1} M${cx - gap * 1.6} ${y + ch * 2.1} H${cx + gap * 1.6}" stroke="${metal}" stroke-width="${cw * .9}" stroke-linecap="round" fill="none"/>`;
-    s += `<path d="M${cx - half - cw} ${y} H${cx + half + cw}" stroke="${metal}" stroke-width="${cw * .8}" stroke-linecap="round"/>`;
-    // the cups, the candles of the night (from the right), the shamash raised in the middle
-    xs.forEach((x, i) => {
-      s += `<rect x="${x - cw * .9}" y="${y - cw * .5}" width="${cw * 1.8}" height="${cw}" rx="${cw * .3}" fill="${metal}"/>`;
-      if (i < n) s += `<rect x="${x - cw / 2}" y="${y - ch}" width="${cw}" height="${ch}" rx="${cw * .3}" fill="${CANDLES[i]}"/>`;
-    });
-    s += `<rect x="${cx - cw * .9}" y="${y - sh - cw * .5}" width="${cw * 1.8}" height="${cw}" rx="${cw * .3}" fill="${metal}"/>`;
-    s += `<rect x="${cx - cw / 2}" y="${y - sh - ch}" width="${cw}" height="${ch}" rx="${cw * .3}" fill="#ffffff"/>`;
-    return s;
-  }
-  /** where the flames stand: [x, y] of each lit candle's wick, the shamash first */
-  const wicks = (o) => [[o.cx, o.y - o.ch * .8 - o.ch]].concat(holders(o.cx, o.gap).slice(0, o.n).map((x) => [x, o.y - o.ch]));
   const flame = (x, y, w, h) => `<path d="M${x} ${y - h} C${x + w * .62} ${y - h * .45} ${x + w * .5} ${y} ${x} ${y} C${x - w * .5} ${y} ${x - w * .62} ${y - h * .45} ${x} ${y - h} Z" fill="#ffc93d"/><path d="M${x} ${y - h * .55} C${x + w * .25} ${y - h * .25} ${x + w * .2} ${y} ${x} ${y} C${x - w * .2} ${y} ${x - w * .25} ${y - h * .25} ${x} ${y - h * .55} Z" fill="#fff4cf"/>`;
 
   /** the dreidel standing on its point at (x, ground): body, the handle, the face (its letter is drawn apart) */
@@ -82,49 +63,6 @@
 
   A.add('hanukkah', {
     css,
-    scene(c) {
-      const { look, house: hs } = c, w = hs.win;
-      // the menorah in the window: unlit by day (tonight's candles in place), lit with the shamash at night
-      const m = { cx: w.x + w.w / 2, y: w.y + w.h - 6.4, gap: 3.05, cw: 1.25, ch: 4.4, metal: look.lit ? '#6b4a12' : '#b8913a', n: look.candles };
-      const s = c.still();
-      s.innerHTML = menorah(m);
-      // each flame its own small part (they flicker on a tap and come one by one when lit before one's eyes)
-      if (look.lit) {
-        // a warm glow over the candles, then each flame its own small part
-        s.insertAdjacentHTML('beforeend', `<ellipse cx="${m.cx}" cy="${m.y - m.ch - 2}" rx="${m.gap * 5}" ry="4.5" fill="#fff1c2" opacity=".55"/>`);
-        wicks(m).forEach(([x, y], i) => {
-          const b = c.box('hk-fl', x - 2, y - 4.6, 4, 4.9, `--hd:${(i * .12).toFixed(2)}s`);
-          b.innerHTML = flame(x, y + .2, 2.5, 4.5);
-        });
-      }
-      // the dreidel beside the house, its four faces as parts inside it
-      const dx = hs.x - hs.w / 2 - 22, g = hs.base, sc = 1;
-      const dr = c.box('hk-dr', dx - 9, g - 24, 18, 24);
-      dr.innerHTML = dreidelBody(dx, g, sc);
-      const f = faces(last, last); // drawn standing on its letter
-      ROLES.forEach((r, i) => {
-        const l = c.box('hk-l hk-l' + r, dx - 9, g - 24, 18, 24, '', dr);
-        l.parentNode.dataset.r = r;
-        l.innerHTML = letter(dx, g - 9.4 * sc, sc, f[i]);
-      });
-      // a soft shadow under it
-      s.insertAdjacentHTML('beforeend', `<ellipse cx="${dx}" cy="${g + .6}" rx="6" ry="1.3" fill="#000" opacity=".18"/>`);
-    },
-    home(look, h) {
-      // a window with the menorah, and the dreidel beside it
-      const m = { cx: 29, y: 38.6, gap: 4.7, cw: 2.3, ch: 7.2, metal: look.lit ? '#5e3f0c' : '#a77b22', n: look.candles }; // bold enough for 64 px
-      const win = look.lit ? '#ffcf7a' : '#e8eef7';
-      let s = h.svg(`<rect x="4" y="13" width="50" height="36" rx="6" fill="#ffffff" opacity=".92"/><rect x="7" y="16" width="44" height="30" rx="4" fill="${win}"/>`
-        + (look.lit ? '<rect x="7" y="16" width="44" height="30" rx="4" fill="#ffb347" opacity=".35"/>' : '')
-        + menorah(m) + '<rect x="2" y="48" width="54" height="4" rx="2" fill="#ffffff" opacity=".92"/>'
-        + '<ellipse cx="68" cy="53.6" rx="7.5" ry="1.6" fill="#000" opacity=".22"/>');
-      if (look.lit) wicks(m).forEach(([x, y], i) => { s += h.part('hk-fl', flame(x, y + .3, 4, 7.4), `${h.origin(x, y)};--hd:${(i * .12).toFixed(2)}s`); });
-      const f = faces(last, last); // drawn standing on its letter
-      s += `<span class="hl hk-dr" style="${h.origin(68, 53)}"><svg viewBox="0 0 80 60" aria-hidden="true">${dreidelBody(68, 53, 1.45)}</svg>`
-        + ROLES.map((r, i) => `<span class="hl hk-l hk-l${r}" data-r="${r}"><svg viewBox="0 0 80 60" aria-hidden="true">${letter(68, 53 - 9.4 * 1.45, 1.45, f[i])}</svg></span>`).join('') + '</span>';
-      return s;
-    },
-    homeZone: (fx) => (fx < .7 ? 'house' : 'side'),
     perch(look, h) {
       // the pay card (or the sheet) is the menorah's base: the night's candles stand on its top edge in gold cups, the
       // shamash raised in the middle, lit at their minute; the dreidel stands at the end of the row

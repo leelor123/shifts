@@ -218,7 +218,16 @@
     const back = prev.grey && look.id === 'atzmaut' && look.after === prev.id;
     if (!(lit || back) || !App) return;
     const live = Date.now() + (back ? 2600 : 150);
-    const draw = () => skies().forEach((h) => HL.redraw(h, { live: lit ? live : 0, play: back ? live : 0 }));
+    const draw = () => {
+      skies().forEach((h) => HL.redraw(h, { live: lit ? live : 0, play: back ? live : 0 }));
+      // the perch on a first screen's sheet: the new look, its moment played (the candles lit, the flags unfurling)
+      document.querySelectorAll('.skyscreen').forEach((scr) => {
+        const el = root.HolArt && root.HolArt.ledge(scr.querySelector('.w-sheet'), look);
+        if (!el) return;
+        const k = ((Date.now() - live) / 1000).toFixed(3) + 's';
+        if (lit) { el.style.setProperty('--hl', k); el.classList.add('hol-live'); } else { el.style.setProperty('--hp', k); el.classList.add('hol-play'); }
+      });
+    };
     if (back) colorsBack(draw); else draw();
     const box = document.querySelector('.hol-home, #view .hol-perch');
     if (box && App.tab === 'home' && App.render) { App.render({ keepScroll: true }); requestAnimationFrame(() => { const b = document.querySelector('.hol-home, #view .hol-perch'); if (b) { b.style.setProperty('--hl', ((Date.now() - live) / 1000).toFixed(3) + 's'); b.classList.add(lit ? 'hol-live' : 'hol-play'); if (back) b.style.setProperty('--hp', ((Date.now() - live) / 1000).toFixed(3) + 's'); } }); }
