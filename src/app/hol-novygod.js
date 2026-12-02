@@ -1,10 +1,11 @@
 /* ============================================================
- * hol-novygod.js — Novy God, in Russian (HOLIDAY-THEMES-PLAN.md §2). A small fir tree beside the house with coloured
- * balls and a star, and a light snow falling over the whole sky. The snow is the one motion that goes on: it falls all
- * the time, counted from the clock like the weather's snow, so the opening and the screen under it fall as one and a
- * redraw goes on where it was (its rest pose, for reduced motion, is the same flakes standing still). At night the
- * tree's lights are on. A tap: the lights come on one after another, up to the star (by day they go out together after
- * it; at night they dim together first). Sticker: a ball for the tree. The coin: a red knitted winter hat.
+ * hol-novygod.js — Novy God, in Russian (HOLIDAY-THEMES-PLAN.md §2). It stands on the pay card's top edge (and on the
+ * first screens' sheet): snow heaped along the edge, a big fir tree at its end with coloured balls and a star, and a
+ * string of coloured lights lying in the snow from the far end to the tree. In the sky a light snow falls, all the time,
+ * counted from the clock like the weather's snow (the spec's one motion that goes on: the opening and the screen under
+ * it fall as one, and a redraw goes on where it was; reduced motion: the flakes stand still). At night the lights are
+ * on. A tap: they come on one after another, along the string, up the tree, to the star (by day they go out again after
+ * it; at night each flares in its turn). Sticker: a ball for the tree. The coin: a red knitted winter hat.
  * ============================================================ */
 (function (root) {
   'use strict';
@@ -18,60 +19,65 @@
   const STAR = -32.4;
   // the balls: where, and their colours
   const BALLS = [[-6.2, -7.6, '#e5383b'], [6, -8.4, '#f6c445'], [-1.4, -12.6, '#3d8bfd'], [-3.4, -17.4, '#f6c445'], [3.6, -15.6, '#e5383b'], [1.4, -23, '#ff7eb6']];
-  // the lights, in the order they come on: the bottom row, the middle, the top, and the star last (its own glow)
-  const LIGHTS = [[-10.4, -6.1], [-2.6, -4.9], [4.4, -5.2], [10.4, -6.3], [-6.8, -11.6], [6.4, -12.6], [-3.4, -21.6], [3.6, -19.4], [-.6, -27.2]];
-  const N = LIGHTS.length + 1; // and the star
-
-  const DAY = { light: '#3aa86a', dark: '#2a8753', trunk: '#7a4a2b', snow: '#f4f7fb', bulb: '#fff4cf' };
-  const NIGHT = { light: '#2c7f55', dark: '#1f6342', trunk: '#5e3a22', snow: '#cdd8ec', bulb: '#ffe9b0' };
+  // its lights, in the order they come on: along the bottom from the string's side, back across the middle, up to the top
+  const TREE_LIGHTS = [[-10.4, -6.1], [-2.6, -4.9], [4.4, -5.2], [10.4, -6.3], [6.4, -12.6], [-6.8, -11.6], [3.6, -19.4], [-3.4, -21.6], [-.6, -27.2]];
+  const GREEN = { light: '#3aa86a', dark: '#2a8753', edge: '#1d6b40', trunk: '#7a4a2b' };
 
   /** a five-pointed star around x, y */
-  function star(x, y, r, fill) {
+  function star(x, y, r, fill, edge) {
     let d = '';
     for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + (i * Math.PI) / 5, q = i % 2 ? r * .45 : r; d += (i ? 'L' : 'M') + f(x + q * Math.cos(a)) + ' ' + f(y + q * Math.sin(a)); }
-    return `<path d="${d}Z" fill="${fill}" stroke="${fill}" stroke-width="${f(r * .22)}" stroke-linejoin="round"/>`;
+    return `<path d="${d}Z" fill="${fill}" stroke="${edge || fill}" stroke-width="${f(r * .2)}" stroke-linejoin="round"/>`;
   }
 
-  /** the tree standing at (x, g), s times its size, in the colours k: a bit of snow at its foot, the trunk, the tiers
-   *  (their right side in shade), the balls, the lights unlit, the star */
-  function tree(x, g, s, k) {
-    const P = (u, v) => f(x + u * s) + ' ' + f(g + v * s);
-    let o = `<ellipse cx="${f(x)}" cy="${f(g + .4 * s)}" rx="${f(12.5 * s)}" ry="${f(2.4 * s)}" fill="${k.snow}"/>`;
-    o += `<rect x="${f(x - 2.2 * s)}" y="${f(g - 6.5 * s)}" width="${f(4.4 * s)}" height="${f(6.6 * s)}" rx="${f(.8 * s)}" fill="${k.trunk}"/>`;
+  /** the tree standing at (x, g), s times its size: the trunk, the tiers (their right side in shade, a darker edge),
+   *  snow on the branches, the balls, its lights unlit, the star */
+  function tree(x, g, s) {
+    const k = GREEN, P = (u, v) => f(x + u * s) + ' ' + f(g + v * s);
+    let o = `<rect x="${f(x - 2.2 * s)}" y="${f(g - 6.5 * s)}" width="${f(4.4 * s)}" height="${f(6.6 * s)}" rx="${f(.8 * s)}" fill="${k.trunk}"/>`;
     TIERS.forEach(([b, w, t]) => {
       // the skirt bows down a little in the middle; the corners are soft
-      o += `<path d="M${P(-w + .8, b - .6)} Q${P(-w - .3, b + .2)} ${P(-w + 1.2, b + .7)} Q${P(0, b + 3.2)} ${P(w - 1.2, b + .7)} Q${P(w + .3, b + .2)} ${P(w - .8, b - .6)} L${P(.9, t + 1.1)} Q${P(0, t - .4)} ${P(-.9, t + 1.1)} Z" fill="${k.light}"/>`;
+      o += `<path d="M${P(-w + .8, b - .6)} Q${P(-w - .3, b + .2)} ${P(-w + 1.2, b + .7)} Q${P(0, b + 3.2)} ${P(w - 1.2, b + .7)} Q${P(w + .3, b + .2)} ${P(w - .8, b - .6)} L${P(.9, t + 1.1)} Q${P(0, t - .4)} ${P(-.9, t + 1.1)} Z" fill="${k.light}" stroke="${k.edge}" stroke-width="${f(.45 * s)}" stroke-linejoin="round"/>`;
       o += `<path d="M${P(.9, t + 1.1)} L${P(w - .8, b - .6)} Q${P(w + .3, b + .2)} ${P(w - 1.2, b + .7)} Q${P(w * .5, b + 2.4)} ${P(0, b + 2.1)} L${P(0, t)} Z" fill="${k.dark}"/>`;
+      // snow lying on the branches, near the skirt
+      o += `<g fill="#ffffff">${[-.62, -.16, .34, .72].map((q) => `<ellipse cx="${f(x + q * w * s)}" cy="${f(g + (b + 1.9 * (1 - q * q) - .9) * s)}" rx="${f(1.9 * s)}" ry="${f(.75 * s)}"/>`).join('')}</g>`;
     });
     BALLS.forEach(([u, v, col]) => {
-      o += `<circle cx="${f(x + u * s)}" cy="${f(g + v * s)}" r="${f(1.65 * s)}" fill="${col}"/><circle cx="${f(x + (u - .55) * s)}" cy="${f(g + (v - .55) * s)}" r="${f(.5 * s)}" fill="#ffffff" opacity=".75"/>`;
+      o += `<circle cx="${f(x + u * s)}" cy="${f(g + v * s)}" r="${f(1.65 * s)}" fill="${col}" stroke="rgba(0,0,0,.18)" stroke-width="${f(.2 * s)}"/><circle cx="${f(x + (u - .55) * s)}" cy="${f(g + (v - .55) * s)}" r="${f(.5 * s)}" fill="#ffffff" opacity=".75"/>`;
     });
-    LIGHTS.forEach(([u, v]) => { o += `<circle cx="${f(x + u * s)}" cy="${f(g + v * s)}" r="${f(.62 * s)}" fill="${k.bulb}" opacity=".8"/>`; });
-    return o + star(x, g + STAR * s, 3.3 * s, '#f6c445');
-  }
-  /** the glows' gradients (id: the scene's prefix, or the home picture's own) */
-  const glows = (id) => `<defs><radialGradient id="${id}b"><stop offset="0" stop-color="#fff0b8" stop-opacity=".95"/><stop offset=".42" stop-color="#ffd45c" stop-opacity=".5"/><stop offset="1" stop-color="#ffd45c" stop-opacity="0"/></radialGradient>`
-    + `<radialGradient id="${id}s"><stop offset="0" stop-color="#fff3b8" stop-opacity=".75"/><stop offset=".5" stop-color="#ffe08a" stop-opacity=".3"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient></defs>`;
-  /** a light on: a soft glow around a bright bulb */
-  const glow = (x, y, s, id) => `<circle cx="${f(x)}" cy="${f(y)}" r="${f(2.5 * s)}" fill="url(#${id}b)"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(.72 * s)}" fill="#fffbe8"/>`;
-  /** the star shining: a halo, and the star brighter */
-  const shine = (x, y, s, id) => `<circle cx="${f(x)}" cy="${f(y)}" r="${f(7 * s)}" fill="url(#${id}s)"/>` + star(x, y, 3.3 * s, '#ffe36e');
-
-  /* ---------------- the lights' motion ---------------- */
-  // by day (off at rest): each comes on in its turn, all stay a moment, then they go out together
-  // at night (on at rest): they dim together, then come back on one after another
-  const pc = (t, T) => f((t / T) * 100) + '%';
-  const TD = 1.5, TN = 1.5;
-  const keys = [];
-  for (let i = 0; i < N; i++) {
-    const a = .06 + i * .075, b = a + .1;
-    keys.push(`@keyframes ng-d${i}{0%{opacity:0}${pc(a, TD)}{opacity:0;transform:scale(.5)}${pc(b, TD)},76%{opacity:1;transform:none}100%{opacity:0;transform:none}}`);
-    const c = .3 + i * .075, d = c + .13;
-    keys.push(`@keyframes ng-n${i}{0%{opacity:1}12%,${pc(c, TN)}{opacity:.1;transform:scale(.6)}${pc(d, TN)},100%{opacity:1;transform:none}}`);
-    keys.push(`.hol-tap .ng-off.ng-k${i}{animation:ng-d${i} ${TD}s linear both}.hol-tap .ng-on.ng-k${i}{animation:ng-n${i} ${TN}s linear both}`);
+    TREE_LIGHTS.forEach(([u, v]) => { o += `<circle cx="${f(x + u * s)}" cy="${f(g + v * s)}" r="${f(.62 * s)}" fill="#fff4cf" opacity=".85"/>`; });
+    return o + star(x, g + STAR * s, 3.3 * s, '#f6c445', '#d99a1e');
   }
 
-  /* ---------------- the snow ---------------- */
+  /* ---------------- the snow on the edge, and the string of lights in it ---------------- */
+  // the top of the heap: x, height above the edge (a mound under the tree)
+  const BANK = [[26, 0], [33, 6], [46, 9.5], [60, 7.5], [78, 10], [98, 8], [118, 10.5], [140, 8], [160, 10], [182, 8.5], [204, 10.5], [224, 9], [244, 11], [262, 13], [284, 14], [306, 13], [322, 9], [329, 5], [334, 0]];
+  const bankY = (x) => { for (let i = 1; i < BANK.length; i++) { const [x0, h0] = BANK[i - 1], [x1, h1] = BANK[i]; if (x <= x1) { const t = (x - x0) / (x1 - x0); return 80 - (h0 + (h1 - h0) * (1 - Math.cos(Math.PI * t)) / 2); } } return 80; };
+  // its outline through the points, smooth (each point a soft top or dip)
+  function bankPath() {
+    const p = BANK.map(([x, h]) => [x, 80 - h]);
+    let top = `M${p[0][0]} ${p[0][1]}`;
+    for (let i = 1; i < p.length; i++) { const [x0, y0] = p[i - 1], [x1, y1] = p[i], m = (x0 + x1) / 2; top += ` C${f(m)} ${f(y0)} ${f(m)} ${f(y1)} ${x1} ${y1}`; }
+    return { body: `M${p[0][0]} 82 L` + top.slice(1) + ` L${p[p.length - 1][0]} 82 Z`, top };
+  }
+  // the bulbs of the string: where (on the snow), their colours in turn, and which way each leans
+  const BULB_COLS = ['#ff4d4d', '#ffc83d', '#3ccf6e', '#4da3ff', '#ff6fb5'];
+  const BULBS = [];
+  for (let i = 0; i < 11; i++) { const x = 38 + i * 20.5; BULBS.push([x, bankY(x) + 2, BULB_COLS[i % BULB_COLS.length], i % 2 ? 15 : -15]); }
+  const Z = 1.3; // the bulbs' size
+  const bulb = (x, y, col, tilt, fill, glint) => { const P = (u, v) => f(x + u * Z) + ' ' + f(y + v * Z);
+    return `<g transform="rotate(${tilt} ${f(x)} ${f(y + 1.5 * Z)})"><path d="M${P(-3.1, -1)} C${P(-3.8, -5.4)} ${P(-1.6, -10)} ${P(0, -10.4)} C${P(1.6, -10)} ${P(3.8, -5.4)} ${P(3.1, -1)} Z" fill="${fill || col}" stroke="rgba(0,0,0,.22)" stroke-width=".8"/>`
+      + (glint ? `<path d="M${P(-1.4, -3)} C${P(-1.9, -5.6)} ${P(-1, -7.8)} ${P(0, -8.6)}" stroke="#ffffff" stroke-width="1.3" stroke-linecap="round" fill="none" opacity=".6"/>` : '')
+      + `<rect x="${f(x - 2.2 * Z)}" y="${f(y - 1.6 * Z)}" width="${f(4.4 * Z)}" height="${f(3.4 * Z)}" rx="1.1" fill="#3b4a40"/></g>`; };
+  // a colour towards white (a bulb lit)
+  const lighter = (c, t) => '#' + [1, 3, 5].map((i) => { const v = parseInt(c.slice(i, i + 2), 16); return Math.round(v + (255 - v) * t).toString(16).padStart(2, '0'); }).join('');
+
+  /** the glows' gradients: one for each bulb colour, the tree's warm one, the star's */
+  const glows = () => '<defs>' + BULB_COLS.map((c, i) => `<radialGradient id="ng-b${i}"><stop offset="0" stop-color="${lighter(c, .5)}" stop-opacity=".85"/><stop offset=".4" stop-color="${c}" stop-opacity=".35"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>`).join('')
+    + '<radialGradient id="ng-w"><stop offset="0" stop-color="#fff0b8" stop-opacity=".95"/><stop offset=".42" stop-color="#ffd45c" stop-opacity=".5"/><stop offset="1" stop-color="#ffd45c" stop-opacity="0"/></radialGradient>'
+    + '<radialGradient id="ng-s"><stop offset="0" stop-color="#fff3b8" stop-opacity=".8"/><stop offset=".5" stop-color="#ffe08a" stop-opacity=".32"/><stop offset="1" stop-color="#ffe08a" stop-opacity="0"/></radialGradient></defs>';
+
+  /* ---------------- the snow in the sky ---------------- */
   // the flakes' places are their own (the same every time it is drawn): a small seeded random
   const rng = (seed) => () => { seed |= 0; seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   // two layers: near flakes (a few of them little crystals) and far, smaller and slower ones. Each layer falls one
@@ -107,34 +113,49 @@
     '.sky .ng-sn,.sky .ng-sn2{animation:ng-fall 24s linear infinite;animation-delay:var(--sk0,0s)}',
     '.sky .ng-sn2{animation-duration:36s}',
     '@keyframes ng-fall{to{transform:translate(calc(var(--ngx,0) * var(--sku,1) * 1px),calc(var(--skh,330) * var(--sku,1) * 1px))}}',
-    ...keys,
+    // a tap, each light in its turn (--nd): by day it comes on, stays a moment and goes out; at night it flares
+    '.hol-tap .ng-off{animation:ng-up .85s linear both;animation-delay:var(--nd,0s)}',
+    '.hol-tap .ng-on{animation:ng-fl .45s cubic-bezier(.3,.7,.4,1) both;animation-delay:var(--nd,0s)}',
+    '@keyframes ng-up{0%{opacity:0}2%{opacity:0;transform:scale(.6)}18%{opacity:1;transform:none}62%{opacity:1;transform:none}100%{opacity:0;transform:none}}',
+    '@keyframes ng-fl{0%{transform:none}35%{transform:scale(1.6)}100%{transform:none}}',
   ].join('');
 
   A.add('novygod', {
     css,
-    scene(c) {
-      const { look, house: hs } = c, k = c.night ? NIGHT : DAY;
-      // the tree beside the house
-      const x = hs.x - hs.w / 2 - 21, g = hs.base;
-      const s = c.still();
-      const id = c.id + 'ng';
-      s.innerHTML = glows(id) + tree(x, g, 1, k);
-      // its lights, each its own small part (they come on one after another at a tap), the star's shine last
-      const on = look.lit ? 'ng-on' : 'ng-off';
-      LIGHTS.forEach(([u, v], i) => { const b = c.box(`ng-lt ng-k${i} ${on}`, x + u - 3, g + v - 3, 6, 6); b.innerHTML = glow(x + u, g + v, 1, id); });
-      const st = c.box(`ng-lt ng-k${N - 1} ${on}`, x - 7, g + STAR - 7, 14, 14);
-      st.innerHTML = shine(x, g + STAR, 1, id);
-      snow(c);
+    sky: snow,
+    perch(look, h, o) {
+      // the snow heaped on the edge, the string of lights lying in it, the tree in its mound at the end
+      const lit = !!(look.lit || (o && o.night)), tx = 290, tg = 76, ts = 1.98;
+      const bank = bankPath();
+      let s = glows();
+      s += `<path d="${bank.body}" fill="#ffffff"/><path d="M27 82 V78.6 H333 V82 Z" fill="#d9e5f2"/><path d="${bank.top}" fill="none" stroke="#b9cbe0" stroke-width="1.1" stroke-linecap="round"/>`;
+      s += tree(tx, tg, ts);
+      // the snow round the tree's foot, over the trunk
+      const mound = `M${tx - 22} 80 Q${tx - 14} ${tg - 4} ${tx} ${tg - 3} Q${tx + 14} ${tg - 4} ${tx + 22} 80`;
+      s += `<path d="${mound} Z" fill="#ffffff"/><path d="${mound}" fill="none" stroke="#b9cbe0" stroke-width="1"/>`;
+      // the wire, in swags from bulb to bulb, into the tree's mound
+      let wire = `M${BULBS[0][0] - 12} ${f(bankY(BULBS[0][0] - 12) + 1)}`;
+      BULBS.forEach(([x, y]) => { wire += ` Q${f(x - 10)} ${f(y + 3.4)} ${f(x)} ${f(y + 1.4)}`; });
+      wire += ` Q${tx - 30} ${tg + 3} ${tx - 21} ${tg}`;
+      s += `<path d="${wire}" fill="none" stroke="#24563a" stroke-width="1.4" stroke-linecap="round"/>`;
+      BULBS.forEach(([x, y, col, tilt]) => { s += bulb(x, y, col, tilt, null, true); });
+      let out = h.svg(s);
+      // each light its own part, in the order they come on: the string from the far end, the tree, the star
+      const state = lit ? 'ng-on' : 'ng-off';
+      let i = 0;
+      const d = () => `--nd:${(i++ * .03).toFixed(2)}s`;
+      BULBS.forEach(([x, y, col, tilt], b) => {
+        const cy = y - 6.8;
+        out += h.part(`ng-lt ${state}`, `<circle cx="${f(x)}" cy="${f(cy)}" r="13" fill="url(#ng-b${b % BULB_COLS.length})"/>` + bulb(x, y, col, tilt, lighter(col, .45)), `${h.origin(x, cy)};${d()}`);
+      });
+      TREE_LIGHTS.forEach(([u, v]) => {
+        const x = tx + u * ts, y = tg + v * ts;
+        out += h.part(`ng-lt ${state}`, `<circle cx="${f(x)}" cy="${f(y)}" r="${f(2.6 * ts)}" fill="url(#ng-w)"/><circle cx="${f(x)}" cy="${f(y)}" r="${f(.75 * ts)}" fill="#fffbe8"/>`, `${h.origin(x, y)};${d()}`);
+      });
+      const sy = tg + STAR * ts;
+      out += h.part(`ng-lt ${state}`, `<circle cx="${tx}" cy="${f(sy)}" r="${f(7.5 * ts)}" fill="url(#ng-s)"/>` + star(tx, sy, 3.3 * ts, '#ffe36e', '#e0a92a'), `${h.origin(tx, sy)};${d()}`);
+      return out;
     },
-    home(look, h) {
-      // the tree alone, bold; its lights on at night
-      const x = 40, g = 55.5, sc = 1.52, on = look.lit ? 'ng-on' : 'ng-off';
-      let s = h.svg(glows('ng-g') + tree(x, g, sc, DAY));
-      LIGHTS.forEach(([u, v], i) => { const lx = x + u * sc, ly = g + v * sc; s += h.part(`ng-lt ng-k${i} ${on}`, glow(lx, ly, sc, 'ng-g'), h.origin(lx, ly)); });
-      s += h.part(`ng-lt ng-k${N - 1} ${on}`, shine(x, g + STAR * sc, sc, 'ng-g'), h.origin(x, g + STAR * sc));
-      return s;
-    },
-    homeZone: () => 'side',
     sticker(look, h) {
       // a ball for the tree: red glass with a gold band, its cap and its loop
       const shape = '<circle cx="20" cy="23.5" r="12.6"/><rect x="16" y="8.6" width="8" height="5.6" rx="1.2"/><circle cx="20" cy="7" r="2.5" fill="none" stroke="#000" stroke-width="1.4"/>';
