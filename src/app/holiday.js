@@ -250,7 +250,7 @@
     if (!el) return;
     const op = el.offsetParent || el.parentNode, r = el.getBoundingClientRect(), pr = op.getBoundingClientRect();
     Object.assign(v.style, { position: 'absolute', left: (r.left - pr.left - op.clientLeft + op.scrollLeft) + 'px', top: (r.top - pr.top - op.clientTop + op.scrollTop) + 'px', width: r.width + 'px', height: r.height + 'px', margin: '0', translate: 'none', transform: 'none', pointerEvents: 'none', animationDuration: ms + 'ms' });
-    if (op === el.parentNode) el.after(v); else op.appendChild(v);
+    if (root.Dom) root.Dom.own(v, el); if (op === el.parentNode) el.after(v); else op.appendChild(v);
     setTimeout(() => v.remove(), ms + 120);
   }
 
