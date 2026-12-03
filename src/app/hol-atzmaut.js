@@ -87,10 +87,10 @@
   }
   const trailGrad = (id) => `<linearGradient id="${id}"><stop offset="0" stop-color="#ffffff" stop-opacity=".9"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient>`;
 
-  /** The colours coming back after Yom HaZikaron (holiday.js colorsBack): the whole screen crossfading (vt-colors), or
+  /** The colours coming back after Yom HaZikaron (holiday.js colorsBack): the grey fading off (hol-back), or
    *  the first seconds of the day. There the flags unfurl before the fireworks. */
   const comingBack = (look) => {
-    try { if (document.documentElement.classList.contains('vt-colors')) return true; } catch (e) { /* none */ }
+    try { if (document.documentElement.classList.contains('hol-back')) return true; } catch (e) { /* none */ }
     return !!look.after && Date.now() - look.start < 8000;
   };
 

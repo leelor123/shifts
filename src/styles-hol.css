@@ -59,12 +59,12 @@ html.hol-grey .home-sky + .home-top .icon-btn { background: rgba(255, 255, 255, 
 @media (prefers-reduced-transparency: reduce) { html.hol-grey .home-sky + .home-top .icon-btn { background: #47484c; } }
 html.hol-grey[data-theme="dark"] { --surface: #111214; --surface-1: #19191c; --surface-2: #1f2023; --surface-3: #28292c; --surface-hi: #1f2023; }
 @media (prefers-color-scheme: dark) { html.hol-grey:not([data-theme="light"]) { --surface: #111214; --surface-1: #19191c; --surface-2: #1f2023; --surface-3: #28292c; --surface-hi: #1f2023; } }
-/* the colours come back as Yom HaAtzmaut comes in (a crossfade where the browser has one: holiday.js) */
-html.vt-colors::view-transition-old(root), html.vt-colors::view-transition-new(root) { animation-duration: 2.4s; animation-timing-function: ease; }
-html.vt-colors::view-transition-old(root) { animation-name: hol-vt-out; }
-html.vt-colors::view-transition-new(root) { animation-name: hol-vt-in; }
-@keyframes hol-vt-out { to { opacity: 0; } }
-@keyframes hol-vt-in { from { opacity: 0; } }
+/* the colours come back as Yom HaAtzmaut comes in (holiday.js colorsBack): grey copies of the skies and the perch
+   fade off what they cover, the app's colours turn over the same seconds, a grey veil fades off the pay card */
+.hol-veil { z-index: 2; animation: hol-veil-out 2.4s ease forwards; }
+@keyframes hol-veil-out { to { opacity: 0; } }
+html.hol-back body * { transition: background-color 2.4s ease, color 2.4s ease, border-color 2.4s ease, fill 2.4s ease, filter 2.4s ease !important; }
+html.hol-back .home-hero::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; background: radial-gradient(120% 90% at 85% 0%, #4a4b4d 0%, #2f3032 45%, #1c1d1f 100%); animation: hol-veil-out 2.4s ease forwards; }
 
 /* ---- the sirens: the screen dims to a candle, "standing still"; it comes back by itself, or at a tap ---- */
 #hol-siren { position: fixed; inset: 0; z-index: 10001; display: grid; place-items: center; background: rgba(8, 8, 10, .95); color: #f2f0ea; opacity: 0; transition: opacity 1.4s ease; }

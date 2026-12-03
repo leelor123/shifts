@@ -199,11 +199,13 @@
         const k = ((Date.now() - live) / 1000).toFixed(3) + 's';
         if (lit) { el.style.setProperty('--hl', k); el.classList.add('hol-live'); } else { el.style.setProperty('--hp', k); el.classList.add('hol-play'); }
       });
+      // home: drawn again with the new look, its moment set in the same task as the drawing (no frame shows the perch
+      // before it hides what is to come)
+      const box = document.querySelector('#view .hol-perch');
+      if (box && App.tab === 'home' && App.render) { App.render({ keepScroll: true }); const b = document.querySelector('#view .hol-perch'); if (b) { const k = ((Date.now() - live) / 1000).toFixed(3) + 's'; if (lit) { b.style.setProperty('--hl', k); b.classList.add('hol-live'); } else { b.style.setProperty('--hp', k); b.classList.add('hol-play'); } } }
     };
+    // (the colours coming back: all of it inside the crossfade, so its first picture is the grey screen as it was)
     if (back) colorsBack(draw); else draw();
-    const box = document.querySelector('#view .hol-perch');
-    // (the moment set in the same task as the drawing: no frame shows the perch before it hides what is to come)
-    if (box && App.tab === 'home' && App.render) { App.render({ keepScroll: true }); const b = document.querySelector('#view .hol-perch'); if (b) { const k = ((Date.now() - live) / 1000).toFixed(3) + 's'; if (lit) { b.style.setProperty('--hl', k); b.classList.add('hol-live'); } else { b.style.setProperty('--hp', k); b.classList.add('hol-play'); } } }
   }
   /** draws a sky again with the look of now (its city and weather as before), playing a moment from `o` */
   HL.redraw = function (host, o) {
@@ -219,13 +221,37 @@
    *  browser has one, View Transitions), then the flags. Without one, the colours just come. */
   function colorsBack(draw) {
     const de = document.documentElement;
-    const swap = () => { de.classList.remove('hol-grey'); draw(); };
-    if (typeof document.startViewTransition !== 'function' || !(root.Fx ? root.Fx.motion() : true)) { swap(); return; }
-    de.classList.add('vt-colors');
-    try {
-      const vt = document.startViewTransition(swap);
-      vt.finished.finally(() => de.classList.remove('vt-colors'));
-    } catch (e) { de.classList.remove('vt-colors'); swap(); }
+    if (!(root.Fx ? root.Fx.motion() : true)) { de.classList.remove('hol-grey'); draw(); return; }
+    // a grey copy of each sky and each perch is laid over the new one and fades away; the app's own colours turn back
+    // over the same seconds (html.hol-back: colour transitions, a grey veil fading off the pay card). Nothing moves:
+    // each copy sits exactly on what it covers (a whole-page crossfade showed two pictures at different places).
+    // The copies are taken before the drawing and laid after it, since home is drawn again
+    const copies = VEILED.map((sel) => { const el = first(sel); return el ? [sel, copy(el)] : null; }).filter(Boolean);
+    de.classList.add('hol-back');
+    de.classList.remove('hol-grey');
+    draw();
+    copies.forEach(([sel, v]) => lay(first(sel), v, BACK_MS));
+    clearTimeout(colorsBack.t);
+    colorsBack.t = setTimeout(() => de.classList.remove('hol-back'), BACK_MS + 200);
+  }
+  const BACK_MS = 2400;
+  const VEILED = ['.skyscreen .sky', '.home-sky .sky', '#view .hol-perch', '.skyscreen .hol-perch'];
+  const first = (sel) => [...document.querySelectorAll(sel)].find((el) => el.isConnected && !el.closest('#intro') && !el.classList.contains('hol-veil'));
+  function copy(el) {
+    const v = el.cloneNode(true);
+    v.removeAttribute('id');
+    v.classList.add('hol-veil');
+    v.classList.remove('hol-play', 'hol-tap', 'hol-live');
+    v.setAttribute('aria-hidden', 'true');
+    return v;
+  }
+  /** The copy laid exactly over el (positioned in el's offset parent, just after it), fading out, then gone. */
+  function lay(el, v, ms) {
+    if (!el) return;
+    const op = el.offsetParent || el.parentNode, r = el.getBoundingClientRect(), pr = op.getBoundingClientRect();
+    Object.assign(v.style, { position: 'absolute', left: (r.left - pr.left - op.clientLeft + op.scrollLeft) + 'px', top: (r.top - pr.top - op.clientTop + op.scrollTop) + 'px', width: r.width + 'px', height: r.height + 'px', margin: '0', translate: 'none', transform: 'none', pointerEvents: 'none', animationDuration: ms + 'ms' });
+    if (op === el.parentNode) el.after(v); else op.appendChild(v);
+    setTimeout(() => v.remove(), ms + 120);
   }
 
   /** Starts watching the clock (once the app is up; the opening calls the parts it needs itself). */
