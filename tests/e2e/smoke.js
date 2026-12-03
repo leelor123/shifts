@@ -43,6 +43,17 @@ const HIT = () => {
   });
   return out;
 };
+// Cards that come by the calendar (the year card in Dec/Jan, the last month's recap the first 13 days of a period) are
+// marked seen through the app's own card functions, not by reading home: home shows two cards, so the one below the
+// first was never on screen to be found (the saving and rating steps failed every December, 3 Dec 2026).
+const CLOCK_OFF = process.env.QCLOCK ? ((c) => new Date(c[0], c[1], c[2], c[3], c[4]).getTime() - Date.now())(JSON.parse(process.env.QCLOCK)) : 0;
+const NOW = () => Date.now() + CLOCK_OFF; // the page's time, for a step that compares with it here
+const SEE_CALENDAR_CARDS = async () => {
+  const pk = (h) => (/data-pk="([^"]+)"/.exec(h || '') || [])[1];
+  const W = App.wrappedCard && pk(App.wrappedCard()), R = App.recapCard && pk(App.recapCard());
+  if (W) await Store.setMeta({ wrappedSeen: W });
+  if (R) await Store.setMeta({ recapSeen: R });
+};
 const results = [];
 let errors = [];
 (async () => {
@@ -50,6 +61,9 @@ let errors = [];
   const browser = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe', headless: true, args: ['--hide-scrollbars'].concat(process.env.NOGPU ? ['--disable-gpu'] : []) }); // NOGPU=1: drawn without the graphics card (its path stopped giving frames on the test PC, 27 Nov 2026)
   const page = await browser.newPage();
   await require('./quiet.js').quiet(page);
+  // QCLOCK='[y,m0,d,h,min]': the whole run on a chosen day, the clock running on from it (checks for date-bound steps).
+  // One offset for the run, so a reload does not turn the clock back, and NOW() here agrees with the page.
+  if (CLOCK_OFF) await page.evaluateOnNewDocument((OFF) => { const R = Date; class D extends R { constructor(...a) { if (a.length) super(...a); else super(R.now() + OFF); } static now() { return R.now() + OFF; } } window.Date = D; }, CLOCK_OFF);
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/vibrate|favicon|ERR_|net::|Failed to launch 'shaati-signin:/.test(m.text())) errors.push('console: ' + m.text()); });
   page.on('dialog', async (d) => { errors.push('native dialog: ' + d.message()); await d.dismiss(); });
@@ -223,7 +237,7 @@ let errors = [];
     if (!got || !Array.isArray(got.plan)) throw new Error('no list sent');
     const up = got.plan.find((n) => n.tag === 'up-e2e-plan-60');
     if (!up) throw new Error('the reminder before the planned shift is not in the list: ' + got.plan.map((n) => n.tag).join(','));
-    if (!up.title || !up.body || up.ch !== 'shifts' || !up.acts.length || !(up.at > Date.now()) || !up.url.includes('action=note')) throw new Error('its look: ' + JSON.stringify(up));
+    if (!up.title || !up.body || up.ch !== 'shifts' || !up.acts.length || !(up.at > NOW()) || !up.url.includes('action=note')) throw new Error('its look: ' + JSON.stringify(up));
   });
   // (22 Nov 2026: people said the app looked like it ran "inside Google") in the Android app, Google opens Android's
   // own account picker: the page asks the app over the channel, and only a token with the page's nonce counts
@@ -616,9 +630,8 @@ let errors = [];
       await Store.setSettings((s) => { s.statsAsked = true; s.backup.lastBackup = Date.now(); s.home = Object.assign({}, s.home, { highlight: false }); });
       // (and the pay day is not today: on it the payday card comes first; this step failed on 9 Nov, a 9th)
       const e = Store.S.employers[0]; await Store.apply([{ store: 'employers', put: Object.assign({}, e, { payDay: (new Date().getDate() % 27) + 1 }) }], 'x');
-      App.go('home');
-      for (const c of document.querySelectorAll('#view .recap-card')) await Store.setMeta(/^Y/.test(c.dataset.pk) ? { wrappedSeen: c.dataset.pk } : { recapSeen: c.dataset.pk });
     });
+    await ev(SEE_CALENDAR_CARDS);
     await ev(() => { App.go('home'); App.render(); }); await sleep(400);
     if (!(await ev(() => App.homeCardKeys.includes('saving')))) throw new Error('no place for the saving card: ' + (await ev(() => App.homeCardKeys.join())));
     const c = await ev(() => { const x = document.querySelector('.save-card'); return x ? x.innerText : ''; });
@@ -630,6 +643,7 @@ let errors = [];
     if (await ev(() => !!document.querySelector('.save-card'))) throw new Error('still shown after removing');
   });
   await step('rating ask: a light card in the home queue after a good moment, never a screen; "not now" puts it away', async () => {
+    await ev(SEE_CALENDAR_CARDS);
     await ev(async () => {
       await Store.setSettings((s) => { s.home = Object.assign({}, s.home, { highlight: false }); });
       // the card never shows at night (Moments.quietHour): this step runs as if it were midday
