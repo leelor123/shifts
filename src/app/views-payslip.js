@@ -212,6 +212,7 @@
      */
     R.cells = function (row, numsFirst) {
       const src = numsFirst ? row.slice().reverse() : row;
+      const rowH = heightOf(row);
       const segs = [];
       let cur = [], seenN = false, seenDec = false;
       for (let i = 0; i < src.length; i++) {
@@ -228,19 +229,58 @@
           // "חופשה: יתרה קודמת 1.75 זיכוי 1.00 ניצול 0.00 יתרה 2.75" cut into four, the first piece gave the PREVIOUS
           // balance as the balance (round 3, the parser's never-seen agency family: 1,196 balances wrong)
           const subColumn = run.every((x) => BAL_COL.test(x.text)) && !named(label);
-          if (!(run.length === 1 && UNIT.test(run[0].text)) && (seenDec || named(label)) && !cur.every(isCode) && !subColumn) {
+          // A column of words inside the line (the department or the site: "90 שעות רגילות 64.95 40.22 א מזנון
+          // 2,612.29"): the hours and the rate before it multiply out to the amount after it. Cut there, the line
+          // lost its amount to the department and every hours line was asked for (the owner's Malam payslip, 9 Dec)
+          const inner = !named(label) && innerColumn(cur, src[j]);
+          if (!(run.length === 1 && UNIT.test(run[0].text)) && (seenDec || named(label)) && !cur.every(isCode) && !subColumn && !inner) {
             const code = [];
             // a code, or a percentage that is part of the name ("שעות נוספות 125%"), right before the name goes with it
             while (cur.length > 1 && (isCode(cur[cur.length - 1]) || isPct(cur[cur.length - 1])) && cur.slice(0, -1).some(hasDec)) code.unshift(cur.pop());
             segs.push(cur); cur = code; seenN = false; seenDec = false;
           }
         }
+        // A side panel's "name: value" whose row sits a little off the table's row beside it ("ותק לשכר: 0.97", the
+        // years, with the section's total 364.26 far to its left): a number far from a "name: value" cell is not that
+        // name's. Read as one line it was a seniority supplement of 364.26 (the owner's Malam payslip, 9 Dec)
+        if (isNum(w) && cur.length && labelValue(cur) && farFrom(cur[cur.length - 1], w, rowH)) { segs.push(cur); cur = []; seenN = false; seenDec = false; }
         cur.push(w);
         if (isNum(w)) { seenN = true; if (hasDec(w)) seenDec = true; }
       }
       if (cur.length) segs.push(cur);
       return numsFirst ? segs.map((x) => order(x.reverse())).reverse() : segs.map(codeLast);
     };
+    const valOf = (w) => { const m = Payslip.numbersIn(w.text)[0]; return m ? Math.abs(m.v) : 0; };
+    /**
+     * Do two numbers of the cell so far multiply out to `next` (hours x rate = the amount after a column of words),
+     * while the cell has no amount of its own yet (no number in it is two others multiplied)? Each factor printed
+     * to two places may be half an agora off, so the product may be off by half a percent of their sum.
+     */
+    function innerColumn(cell, next) {
+      if (!next || !isNum(next)) return false;
+      const ns = cell.filter(isNum).map(valOf).filter((x) => x > 0), amt = valOf(next);
+      if (ns.length < 2 || !(amt > 0)) return false;
+      const fits = (a, b, c) => Math.abs(a * b - c) <= 0.005 * (a + b) + 0.02;
+      for (let i = 0; i < ns.length; i++) for (let j = i + 1; j < ns.length; j++) for (let k = 0; k < ns.length; k++) if (k !== i && k !== j && fits(ns[i], ns[j], ns[k])) return false;
+      for (let i = 0; i < ns.length; i++) for (let j = i + 1; j < ns.length; j++) if (fits(ns[i], ns[j], amt)) return true;
+      return false;
+    }
+    /** The row's usual word height (0 when its words have no boxes: lines of text). */
+    function heightOf(row) {
+      const hs = row.map((w) => (w.y1 || 0) - (w.y0 || 0)).filter((x) => x > 0).sort((a, b) => a - b);
+      return hs[hs.length >> 1] || 0;
+    }
+    /** A cell that holds a "name:" label with a number after it ("ותק לשכר: 0.97"). */
+    function labelValue(cell) {
+      let c = -1;
+      cell.forEach((w, i) => { if (w.k === 'H' && /:$/.test(w.text)) c = i; });
+      return c >= 0 && cell.slice(c + 1).some(isNum);
+    }
+    /** Are two words of a row more than six word heights apart, side to side? (never for words without boxes) */
+    function farFrom(a, b, h) {
+      if (!h || ![a.x0, a.x1, b.x0, b.x1].every(Number.isFinite)) return false;
+      return Math.max(a.x0 - b.x1, b.x0 - a.x1) > 6 * h;
+    }
     /**
      * A line code printed after the amount ("704 | נסיעות | 82.60" read right to left: "נסיעות 82.60 704"): a short
      * whole number at the end of a cell, right after an amount with agorot, is the code, and goes before the name where
@@ -311,7 +351,14 @@
             if (w.k === 'H' || w.k === 'X') { if (last && last.label) last.ws.push(w); else anchors.push({ label: true, ws: [w] }); } else anchors.push({ ws: [w] });
           }
           const k = anchors.length;
-          if (k >= 2 && k <= head.length) {
+          // (a row whose name stands outside the columns, under no column name of its own, is a named row of a table:
+          // "חופשה 2.33 1.17 3.00 0.49" under "י.פתיחה זיכוי ניצול הפרשים י.סגירה". Paired one by one, its name took
+          // the first column and every number the column next to its own, the vacation balance was lost and "הפרשים
+          // 3.00" became wage differences (the owner's Malam payslip, 9 Dec). The parser reads such a row as it is. A
+          // fund's name under the table's "name" column is paired as before)
+          const under = (a) => head.some((hw) => a.ws.some((x) => Math.min(x.x1, hw.x1) > Math.max(x.x0, hw.x0)));
+          const rowName = anchors[0].label && !under(anchors[0]);
+          if (k >= 2 && k <= head.length && !rowName) {
             const gaps = [];
             for (let i = 1; i < head.length; i++) gaps.push({ i, g: head[i - 1].x0 - head[i].x1 });
             const cut = gaps.slice().sort((a, b) => b.g - a.g).slice(0, k - 1);

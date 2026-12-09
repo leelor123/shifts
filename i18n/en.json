@@ -4189,5 +4189,6 @@
  "מעקב משמרות וחישוב שכר לפי החוק: שבתות וחגים, שעות נוספות, נסיעות, נטו משוער ובדיקת תלוש. עובד גם בלי אינטרנט.": "Track shifts and work out your pay by the law: Shabbat and holidays, overtime, travel, estimated net pay and a payslip check. Works offline too.",
  "ניווט ראשי": "Main navigation",
  "Shaati: מעקב משמרות, חישוב שכר ובדיקת תלושים. עובד גם בלי אינטרנט": "Shaati: shift tracking, pay calculation and payslip checks. Works offline too",
- "הוסף משמרת": "Add shift"
+ "הוסף משמרת": "Add shift",
+ "בדיקת התלוש קוראת שוב נכון תלושי PDF שבהם שם המחלקה מודפס בשורה, בין התעריף לסכום. שורות השעות כבר לא נשארות \"להשלים\", יתרת ימי החופשה נקראת, ולא מופיעה יותר תוספת ותק שאין בתלוש.": "The payslip check reads PDF payslips correctly again when the department name is printed in the line, between the rate and the amount. Hours lines no longer stay \"To complete\", the vacation days balance is read, and a seniority bonus that is not on the payslip no longer shows up."
 }

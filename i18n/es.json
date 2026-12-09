@@ -4189,5 +4189,6 @@
  "מעקב משמרות וחישוב שכר לפי החוק: שבתות וחגים, שעות נוספות, נסיעות, נטו משוער ובדיקת תלוש. עובד גם בלי אינטרנט.": "Registra turnos y calcula tu sueldo según la ley: sábado y festivos, horas extra, transporte, neto estimado y revisión de la nómina. Funciona sin conexión.",
  "ניווט ראשי": "Navegación principal",
  "Shaati: מעקב משמרות, חישוב שכר ובדיקת תלושים. עובד גם בלי אינטרנט": "Shaati: registro de turnos, cálculo del salario y revisión de nóminas. También funciona sin conexión",
- "הוסף משמרת": "Añadir turno"
+ "הוסף משמרת": "Añadir turno",
+ "בדיקת התלוש קוראת שוב נכון תלושי PDF שבהם שם המחלקה מודפס בשורה, בין התעריף לסכום. שורות השעות כבר לא נשארות \"להשלים\", יתרת ימי החופשה נקראת, ולא מופיעה יותר תוספת ותק שאין בתלוש.": "La revisión de la nómina vuelve a leer bien las nóminas en PDF que imprimen el nombre del departamento en la línea, entre la tarifa y el importe. Las líneas de horas ya no se quedan «Por completar», se lee el saldo de días de vacaciones y ya no aparece un plus de antigüedad que no está en la nómina."
 }

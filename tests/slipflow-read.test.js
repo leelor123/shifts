@@ -480,3 +480,49 @@ T.test('a month the file does not say is not filled in for the person', () => {
   T.ok(!/defaultPeriod\(\)/.test(start), 'no guessed month on a read file');
   T.ok(/UI\.invalid\('בחרו את חודש התלוש'\)/.test(src), '"continue" asks for the month');
 });
+
+T.test('a Malam PDF: a department column inside the hours lines, a side panel, a subtotal strip, a balance table', () => {
+  // The layout of a real Malam payslip (9 Dec 2026), its numbers made up. Through SlipRead every hours line lost its
+  // amount to the department column ("א קופה 3,200.00" apart), the years of seniority beside the overtime's section
+  // total were a seniority supplement, the summary strip's "שכר בסיס" doubled the base pay, and the vacation row was
+  // paired with the wrong columns ("הפרשים 2.00" as wage differences, no vacation balance).
+  const items = [];
+  const put = (y, x, w, str, size) => items.push({ str, dir: 'rtl', transform: [size || 8, 0, 0, size || 8, x, y], width: w, height: size || 8 });
+  const pay = (y, code, name, qty, rate, dept, amt) => {
+    put(y, code.length > 2 ? 400.3 : 404.7, code.length > 2 ? 13.3 : 8.9, code); put(y, 335.3, 39.1, name);
+    put(y, 287.9, 20, qty); put(y, 247.2, 20, rate); if (dept) put(y, 207.5, 21.3, dept); put(y, 114.3, 31.1, amt);
+  };
+  put(717, 404.7, 120, 'סמל שם סמל כמות תעריף זיהוי נוסף סכום סה"כ');
+  pay(709.2, '90', 'שעות רגילות', '10.00', '35.50', 'א קופה', '355.00');
+  put(701, 575.8, 22.5, 'כתובת:'); put(701, 487.5, 80.1, 'רחוב הדוגמה 1 עיר');
+  pay(699.4, '90', 'שעות רגילות', '80.00', '40.00', 'א קופה', '3,200.00');
+  pay(679.6, '91', 'שבת/חג 150%', '4.00', '60.00', 'א קופה', '240.00');
+  pay(669.7, '125', 'דמי חופשה', '2.00', '280.00', '', '560.00');
+  put(659.5, 74.2, 31.1, '4,355.00');
+  put(644.2, 347.4, 59.2, '- עבודה נוספת -', 9);
+  pay(633.5, '300', '125% נ.ש', '2.00', '50.00', 'א קופה', '100.00');
+  pay(623.7, '301', '150% נ.ש', '1.00', '60.00', 'א קופה', '60.00');
+  put(617.2, 562.8, 32.9, 'ותק לשכר:'); put(617.2, 503.9, 15.6, '1.50');
+  put(613.4, 80.8, 24.5, '160.00');
+  pay(587.4, '60', 'נסיעות', '20.00', '15.00', '', '300.00');
+  put(577.2, 80.8, 24.5, '300.00');
+  put(562, 224.8, 42.7, 'ברוטו שוטף', 9); put(562.6, 74.2, 31.1, '4,815.00');
+  put(507.7, 222.2, 45.4, 'סה"כ ניכויים', 9); put(508.3, 89.7, 15.6, '0.00');
+  put(325, 541.9, 25.3, 'י.פתיחה'); put(325, 516.6, 12.6, 'זיכוי'); put(325, 496.7, 14.3, 'ניצול'); put(325, 458.1, 25.6, 'הפרשים'); put(325, 429.4, 22.8, 'י.סגירה');
+  put(315.3, 575.5, 21.5, 'חופשה'); put(315.8, 553.6, 15.6, '3.00'); put(315.3, 518.9, 15.6, '1.25'); put(315.3, 495.5, 15.6, '2.00'); put(315.5, 439, 15.6, '2.25');
+  put(304.2, 578.9, 18.1, 'מחלה'); put(304.7, 549.2, 20, '10.00'); put(304.2, 518.9, 15.6, '1.50'); put(304.4, 434.5, 20, '11.50');
+  const strip = [['שכר בסיס', 565.6, 27.1, '4,355.00', 564.9], ['תוספות', 527.1, 20.3, '0.00', 529.7], ['עבודה נוספת', 477.7, 35.4, '160.00', 484.7], ['החזר הוצאות', 434.7, 36, '300.00', 443.4], ["תש' אחרים", 396.4, 30.2, '0.00', 406.6], ['ברוטו שוטף', 355.5, 31.5, '4,815.00', 359.1], ['הפרשים', 319.6, 22.4, '0.00', 324.2], ['סך תשלומים', 273.5, 33.9, '4,815.00', 276.4], ['ניכויי חובה', 235.1, 28.4, '0.00', 242], ['שכר נטו', 196.5, 21.9, '4,815.00', 194.4]];
+  for (const [name, x, wd, v, vx] of strip) { put(60.4, x, wd, name, 7); put(37.1, vx, v.length * 3.4, v, 7); }
+  const lines = R.pdfLines(globalThis.Timesheet.wordsFromPdfItems(items, 0));
+  const p = Payslip.parseText(lines.map((l) => l.text).join('\n'));
+  R.review(p, lines, 'pdf');
+  const F = p.fields;
+  T.eq(val(F, 'base'), 3555, 'the two hours lines, each with its amount'); T.eq(F.base.qty, 90);
+  T.eq(val(F, 'rest150'), 240); T.eq(F.rest150.qty, 4);
+  T.eq(val(F, 'ot125'), 100); T.eq(val(F, 'ot150'), 60); T.eq(val(F, 'travel'), 300); T.eq(val(F, 'vacationPay'), 560);
+  T.ok(!F.seniority, 'no seniority supplement from the years beside the section total: ' + JSON.stringify(F.seniority));
+  T.ok(!F.diff || val(F, 'diff') === 0, 'no wage differences from the vacation table: ' + JSON.stringify(F.diff));
+  T.eq(val(F, 'gross'), 4815); T.eq(val(F, 'net'), 4815); T.eq(val(F, 'totalDeductions'), 0);
+  T.eq(val(F, 'vacationBalance'), 2.25); T.eq(val(F, 'sickBalance'), 11.5);
+  T.ok(!Object.values(F).some((f) => f && f.asked), 'nothing asked: ' + Object.keys(F).filter((k) => F[k] && F[k].asked).join(','));
+});

@@ -4189,5 +4189,6 @@
  "מעקב משמרות וחישוב שכר לפי החוק: שבתות וחגים, שעות נוספות, נסיעות, נטו משוער ובדיקת תלוש. עובד גם בלי אינטרנט.": "Suivi des services et calcul du salaire selon la loi : chabbat et fêtes, heures sup, transport, net estimé et contrôle de la fiche de paie. Marche hors ligne.",
  "ניווט ראשי": "Navigation principale",
  "Shaati: מעקב משמרות, חישוב שכר ובדיקת תלושים. עובד גם בלי אינטרנט": "Shaati: suivi des services, calcul du salaire et vérification des fiches de paie. Fonctionne aussi hors ligne",
- "הוסף משמרת": "Ajouter le service"
+ "הוסף משמרת": "Ajouter le service",
+ "בדיקת התלוש קוראת שוב נכון תלושי PDF שבהם שם המחלקה מודפס בשורה, בין התעריף לסכום. שורות השעות כבר לא נשארות \"להשלים\", יתרת ימי החופשה נקראת, ולא מופיעה יותר תוספת ותק שאין בתלוש.": "La vérification de la fiche de paie lit de nouveau correctement les fiches PDF où le nom du service est imprimé dans la ligne, entre le taux et le montant. Les lignes d'heures ne restent plus « À compléter », le solde de jours de congé est lu, et une prime d'ancienneté absente de la fiche n'apparaît plus."
 }

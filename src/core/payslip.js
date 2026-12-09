@@ -389,6 +389,10 @@
    * names a count ("מחלה" alone, "ותק" alone) needs an amount column. */
   // i18n-keep-start (the words printed on an Israeli payslip)
   const BALANCE_WORD = /יתר[הת]|צביר|נצבר|ניצול|נוצל|זכאות|קודמת/;
+  // the column names of a balance table (opening, credited, used, closing), "י.פתיחה" and "י.סגירה" with their י.
+  const BAL_HEAD_WORD = /^(?:י?פתיחה|י?סגירה|זיכוי|ניצול|נוצל|יתרה|יתרת|קודמת|צבירה|נצבר|מימוש|זכאות)$/;
+  /** A line of a balance table's column names: two of its words or more are such names. */
+  const balanceHead = (line) => String(line).split(/\s+/).filter((w) => BAL_HEAD_WORD.test(w.replace(/[^א-ת]/g, ''))).length >= 2;
   const QTY_WORD = /ימי|ימים|שנים|שנות|שנה|חודשים|חודש|תאריך|שעות/;
   /** Lines named by a word that also names a count: the words that make them a payment for sure. */
   const WEAK_PAY = {
@@ -1070,6 +1074,20 @@
       else if (f.kind !== 'info') { ask(f, line); if (f.kind === 'pay') unsure.add(f.key); }
       return;
     }
+    /**
+     * Do this payment and at least one other payment read so far add up to `amt` (to the agora)? The same amount
+     * alone is not enough: two roles may be paid the same.
+     */
+    function subtotalOf(key, amt) {
+      const own = Math.abs(fields[key].value);
+      const others = FIELDS.filter((x) => x.kind === 'pay' && x.key !== key && fields[x.key] && fields[x.key].value != null).map((x) => Math.abs(fields[x.key].value)).slice(0, 14);
+      for (let m = 1; m < (1 << others.length); m++) {
+        let s = own;
+        for (let i = 0; i < others.length; i++) if (m & (1 << i)) s += others[i];
+        if (Math.abs(s - amt) <= 0.02) return true;
+      }
+      return false;
+    }
     /** A line of names with no numbers: a row of column names, a fund table's heading, the year's block. Returns true
      *  when it opened the year's block (the line is read no further). */
     function heading(raw) {
@@ -1218,7 +1236,9 @@
       // (every number on it unreadable, "נטו לתשלום 3,898.9l": the line is not read, it does not wait for a number)
       if (!nums.length && numbersIn(line).dirty) { notRead(f, line); return; }
       // (a percent alone is the name's tier, "שעות שבת 175%": the name still waits for its numbers)
-      if (!nums.some((x) => !x.pct) && !numbersIn(line).dirty) { if (line.split(' ').length <= 5) pending = { f, line }; return; }
+      // (a row of a balance table's column names, "י.פתיחה זיכוי ניצול הפרשים י.סגירה", names no line: its "הפרשים" is
+      // the days' differences, and waiting for a number it asked for wage differences, the owner's Malam payslip, 9 Dec)
+      if (!nums.some((x) => !x.pct) && !numbersIn(line).dirty) { if (line.split(' ').length <= 5 && !balanceHead(line)) pending = { f, line }; return; }
       if (f.kind === 'info') {
         // the number right after the name: on a merged line ("ימי עבודה 22 שעות עבודה 176.00") the first number
         // belonged to the line before it, and 22 days were read as the hours (deep review, Nov 2026)
@@ -1278,6 +1298,11 @@
       // 56.32, round 4. Settled by the sums below, else asked for)
       if (fields[f.key] && f.kind !== 'pay' && fields[f.key].value != null && pv.value != null && Math.abs(Math.abs(pv.value) - Math.abs(fields[f.key].value)) > 0.011) conflicts.add(f.key);
       if (fields[f.key]) {
+        // a subtotal under the same name ("שכר בסיס 6,226.07" in a summary strip: the base pay's hours lines with the
+        // Shabbat hours and the vacation pay of their section): an amount with no hours of its own that the payments
+        // read so far add up to is their total, not one more payment. Added, the base pay came out as twice the sum and
+        // was asked for (the owner's Malam payslip, 9 Dec 2026)
+        if (f.kind === 'pay' && pv.qty == null && pv.value != null && fields[f.key].value != null && subtotalOf(f.key, Math.abs(pv.value))) return;
         // a second line for the same field: sum earnings (e.g. two roles' base pay), keep first for others
         if (f.kind === 'pay') {
           const cur = fields[f.key];
