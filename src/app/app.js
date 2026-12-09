@@ -1394,6 +1394,8 @@
     // open; an open for a shortcut, a widget or a notification asks nothing
     const asked = !action && App.statsAsk && App.statsAsk();
     if (!asked && App.whatsNew) App.whatsNew();
+    // the Android app's testers: a request for feedback in Google Play, when nothing above asked (review.js)
+    if (!asked && !action && App.testerAsk) App.testerAsk();
     if (root.FriendsView) root.FriendsView.boot(); // an invitation that came with the address, accepted ones of mine
     if (root.Invite) root.Invite.boot(); // a month of Plus for inviting a friend (or being invited)
     if (root.WorkplaceCode) root.WorkplaceCode.boot(); // a workplace code that came with the address (its rules, to check and apply)

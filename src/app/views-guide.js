@@ -168,7 +168,9 @@
 
   /* ---------------- what's new (once per big update, for people who already used the app) ---------------- */
   const WHATS_NEW = {
-    id: '1.49.2',
+    id: '1.49.3',
+    // 1.49.3 (the Android testers' request for feedback comes as the app opens, not as a card on home) opens no sheet:
+    // a what's-new sheet would take that open's one ask.
     // 1.49.2 (the holiday drawing on home moves once the opening is gone) opens no sheet.
     // 1.49.1 (the payslip check reads a Malam PDF with the department inside the line again) opens no sheet.
     // 1.49.0 (the holiday looks) opens no sheet: each look says itself, with no notes (the user, 2 Dec 2026).
@@ -238,6 +240,7 @@
   /* ---------------- every update (settings › about › all the updates) ---------------- */
   // newest first: [version, the day it went out, what changed — said to the user, not to a developer]
   const CHANGELOG = [
+    ['1.49.3', '2026-12-09', 'לבודקים באפליקציה מ-⁠Google Play: הבקשה לכתוב משוב מופיעה כשפותחים את האפליקציה, במקום כרטיס במסך הבית.'],
     ['1.49.2', '2026-12-09', 'קישוטי חגים: הציור של החג במסך הבית מתחיל לזוז רק אחרי שמסך הפתיחה נעלם, ואפשר לראות את כל התנועה מההתחלה.'],
     ['1.49.1', '2026-12-09', 'בדיקת התלוש קוראת שוב נכון תלושי PDF שבהם שם המחלקה מודפס בשורה, בין התעריף לסכום. שורות השעות כבר לא נשארות "להשלים", יתרת ימי החופשה נקראת, ולא מופיעה יותר תוספת ותק שאין בתלוש.'],
     ['1.49.0', '2026-12-03','קישוטי חגים: בכל חג יש ציור גדול של החג במסך הבית, ברכה, מדבקה על כפתור המשמרת ושעתי בתחפושת. בימי הזיכרון האפליקציה אפורה ויש נר זיכרון, וביום כיפור שעתי נחה עד צאת הצום. אפשר לכבות בהגדרות › מראה.'],

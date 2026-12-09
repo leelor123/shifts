@@ -163,62 +163,95 @@
   /** Shaati's page in the Play Store app (Chrome hands the intent over; the web page when the store app is missing). */
   App.openPlayStore = function (href) { root.location.href = href || STORE_APP; };
 
-  /* ---------------- the testers' card: feedback while the app is in testing on Google Play ----------------
-   * Google turned down production access (23 Nov 2026) for too little tester feedback. Until the app is in
-   * production, everyone in the Android app is a tester, so a quiet card on home asks them once or twice.
-   * Who: the Android app only (never the website), after 3 days of use, past the guide, not the demo.
-   * When: decided once per open, on the first home screen drawn with the app ready, so the card is there from the
-   * first frame (under the opening show) and never slides in under the user's eyes. Never on an open with the
-   * what's-new sheet, the rating card or Google's rating window, and only when no other card waits on home.
-   * How often: at most 2 days in all, 5 days apart; "not now" hides it until then; either feedback button ends it
-   * for good. One record per account (meta.testerNudge, store.js ACCOUNT_META), so another phone does not ask again. */
-  // turn off when production access is granted (or let the date pass): the card never shows after this day
+  /* ---------------- the testers' ask: feedback while the app is in testing on Google Play ----------------
+   * Google turned down production access twice (23 Nov and 9 Dec 2026) for too little tester feedback. Until the app
+   * is in production, everyone in the Android app installed from Google Play is a tester. A quiet card on home
+   * (24 Nov) was seen by almost no one (3 days of use, only with no other card, twice in all), so on 9 Dec the owner
+   * asked for the request at the app's opening: a sheet, a moment after the opening show has gone (Intro.after), the
+   * way the what's-new sheet comes.
+   * Who: the Android app only (never the website), from the second day of use, past the guide, not the demo, not
+   * the owner (App.isAdmin, checked when the sheet is about to open).
+   * When: on an open of the app (app.js afterLogin), or on a return to it after 30 minutes or more in the background
+   * (a phone often brings the app back instead of starting it again). Never on an open for a shortcut, a widget or a
+   * notification, with the statistics question or the what's-new sheet, with a rating ask, at night, or over a screen
+   * or a question already open.
+   * How often: one sheet a day at most, 2 days apart, 4 in all; it closes by "not now", the X, a swipe or Back, all the
+   * same. The Play button ends it for good (nothing tells the page whether they wrote). One record per account
+   * (meta.testerNudge, store.js ACCOUNT_META), so another phone does not ask again. */
+  // turn off when production access is granted (or let the date pass): the sheet never shows after this day
   const TESTER_NUDGE = { until: '2027-01-31' };
-  const TN_MAX = 2, TN_GAP = 5 * DAY, TN_DAYS = 3;
-  const tester = { decided: false, open: false }; // this open's decision, in memory only
+  const TN_MAX = 4, TN_GAP = 2 * DAY, TN_DAYS = 2, TN_AWAY = 30 * 60 * 1000, TN_AFTER_SHOW = 900;
+  const tester = { open: false, armed: false, hiddenAt: 0 }; // this open's ask, in memory only
   const tnState = () => S.meta.testerNudge || {};
   const dayKey = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   async function tnNote(patch) { await Store.setMeta({ testerNudge: Object.assign({}, tnState(), patch) }); }
-  /** May this person see the card now? (open: also no other ask in this open) */
-  function testerMay(now, open) {
+  /** May this person be asked now? (the person, the count and the gap; the moment is App.testerAsk's) */
+  function testerMay(now) {
     if (!App.androidApp || dayKey(now) > TESTER_NUDGE.until) return false;
     if (!S.settings.onboarded || S.settings.demo || (S.meta.guide && !S.meta.guideDone) || !App.model) return false;
     if ((S.meta.activeDays || 0) < TN_DAYS) return false;
     const st = tnState();
-    if (st.done) return false;
-    if (open && (App.whatsNewThisOpen || (App.whatsNewPending && App.whatsNewPending()) || pending)) return false;
-    const today = dayKey(now);
-    if (st.day === today) return st.later !== today; // the same day's card again after a reopen (not after "not now")
-    if ((st.n || 0) >= TN_MAX) return false;
+    if (st.done || (st.n || 0) >= TN_MAX || st.day === dayKey(now)) return false;
     return !st.at || now - st.at >= TN_GAP;
   }
-  /** The home queue's card (views-home.js HOME_QUEUE). others: the cards already given a place in this draw. */
-  App.testerCard = function (others) {
+  // no other ask on this open, and nothing open on the screen
+  const tnBusy = () => !!(App.whatsNewThisOpen || (App.whatsNewPending && App.whatsNewPending()) || pending);
+  const tnClear = () => clear() && !document.querySelector('.sheet, .coach') && App.tab === 'home';
+
+  function tnSheet(preview) {
+    const m = App.mascotSays ? App.mascotSays('love', `<b>${'תודה שהצטרפת לבודקים הראשונים'}</b>`, { size: 64 }) : '';
+    let how = '';
+    UI.openSheet({
+      title: 'משוב מהבודקים',
+      cls: 'tn-sheet',
+      body: `<div class="tn-ask">${m}
+        <p>${'מה חסר לך בשעתי, ומה לא ברור? משפט אחד ממך ב-⁠Google Play עוזר לנו לקבל אישור לפתוח את האפליקציה לכולם.'}</p>
+        <p class="small muted">${'בעמוד של שעתי ב-⁠Google Play יש מקום לכתוב משוב. הוא מגיע רק אלינו ולא מתפרסם.'}</p></div>`,
+      // the way to Play across the whole width (side by side, "Google" and "Play" fell on two lines), "not now" under it
+      foot: `<button class="btn" data-tn-play>${icon('chat', 's')} ${'לכתוב משוב ב-⁠Google Play'}</button><button class="btn text" data-tn-later>${'לא עכשיו'}</button>`,
+      onMount: (el) => {
+        el.querySelector('[data-tn-play]').onclick = () => { how = 'play'; UI.closeTop(); };
+        el.querySelector('[data-tn-later]').onclick = () => { how = 'later'; UI.closeTop(); };
+      },
+      onClose: () => {
+        tester.open = false;
+        if (preview) return;
+        if (how === 'play') {
+          tnNote({ done: 'play', at: Date.now() }).catch(() => {});
+          setTimeout(() => App.openPlayStore(STORE_APP), 200);
+        } else if (how === 'later') UI.toast((tnState().n || 0) >= TN_MAX ? 'בסדר, לא נשאל שוב' : 'בסדר, נזכיר בעוד כמה ימים');
+      },
+    });
+  }
+  /** Ask now if this is the time: from app.js on an open (the opening show, then a moment), or from a return after a
+   *  while in the background. Counted when the sheet opens, never before. */
+  App.testerAsk = function (back) {
+    tester.armed = true;
     const now = Date.now();
-    if (!tester.decided) {
-      // the first home screen of this open with the app ready decides; an earlier one (setup, sign-in) does not
-      if (!App.model || !S.settings.onboarded) return '';
-      tester.decided = true;
-      tester.open = !(others && others.length) && testerMay(now, true);
-      if (tester.open && tnState().day !== dayKey(now)) setTimeout(() => tnNote({ day: dayKey(now), at: Date.now(), n: (tnState().n || 0) + 1 }).catch(() => {}), 0);
-    }
-    if (!tester.open || !testerMay(now, false)) return '';
-    return `<div class="card ios-card tn-card" role="region" aria-label="${'משוב מהבודקים'}"><div class="ic-head"><span class="ic-app">${icon('chat')}</span><div class="ic-t"><b>${'תודה שהצטרפת לבודקים הראשונים'}</b>
-        <div class="small">${'מה חסר לך בשעתי, ומה לא ברור? משפט אחד ממך ב-⁠Google Play עוזר לנו לקבל אישור לפתוח את האפליקציה לכולם.'}</div>
-        <div class="small tn-how">${'בעמוד של שעתי ב-⁠Play יש "שליחת משוב למפתח".'}</div></div></div>
-      <button class="btn block tn-play" data-act="tn-play">${icon('star', 's')} ${'לכתוב משוב ב-⁠Google Play'}</button>
-      <div class="btn-row tn-btns"><button class="btn tonal" data-act="tn-here">${icon('chat', 's')} ${'לכתוב לנו כאן'}</button><button class="btn text" data-act="tn-later">${'לא עכשיו'}</button></div></div>`;
+    if (tester.open || tnBusy() || quiet(now) || !testerMay(now)) return false;
+    tester.open = true; // on its way: the rating ask keeps out of this open (mayAsk)
+    const show = () => {
+      const t = Date.now();
+      if (App.isAdmin || App.blocking || tnBusy() || quiet(t) || !testerMay(t) || !tnClear()) { tester.open = false; return; }
+      tnNote({ day: dayKey(t), at: t, n: (tnState().n || 0) + 1 }).catch(() => {});
+      tnSheet(false);
+    };
+    if (back) setTimeout(show, 1200);
+    else if (root.Intro && root.Intro.after) root.Intro.after(show, TN_AFTER_SHOW);
+    else setTimeout(show, 1400);
+    return true;
   };
-  const tnEnd = (patch) => { tester.open = false; tnNote(Object.assign({ at: Date.now() }, patch)).catch(() => {}); App.rerender(); };
-  App.actions['tn-play'] = () => { tnEnd({ done: 'play' }); setTimeout(() => App.openPlayStore(STORE_APP), 200); };
-  App.actions['tn-here'] = () => { tnEnd({ done: 'here' }); setTimeout(() => root.Support && root.Support.newTicket('idea'), 200); };
-  App.actions['tn-later'] = () => {
-    const last = (tnState().n || 0) >= TN_MAX;
-    tnEnd({ later: dayKey(Date.now()) });
-    UI.toast(last ? 'בסדר, לא נשאל שוב' : 'בסדר, נזכיר בעוד כמה ימים');
-  };
+  // a return to the app after 30 minutes or more is an open too (only once afterLogin has asked once)
+  if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { tester.hiddenAt = Date.now(); return; }
+    const away = tester.hiddenAt ? Date.now() - tester.hiddenAt : 0;
+    tester.hiddenAt = 0;
+    if (tester.armed && away >= TN_AWAY) App.testerAsk(true);
+  });
+  /** The admin's preview: the sheet as testers see it, without counting as an ask. */
+  App.actions['tn-preview'] = () => { if (!App.isAdmin) return; UI.closeAll(); setTimeout(() => tnSheet(true), 350); };
 
   // for the tests
-  App._tester = { may: testerMay, TESTER_NUDGE, STORE_APP, get open() { return tester.open; }, reset() { tester.decided = false; tester.open = false; } };
+  App._tester = { may: testerMay, TESTER_NUDGE, STORE_APP, TN_MAX, get open() { return tester.open; }, reset() { tester.open = false; tester.armed = false; tester.hiddenAt = 0; } };
   App._review = { mayAsk, cardHtml, get pending() { return pending; }, set pending(p) { pending = p; }, reset() { pending = null; native = false; errorAt = 0; } };
 })(typeof window !== 'undefined' ? window : globalThis);

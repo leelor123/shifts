@@ -27,11 +27,18 @@ function load(opts) {
   };
   if (o.wnPending) App.whatsNewPending = () => true;
   const Store = { S: { meta, settings: { demo: !!o.demo, onboarded: true }, payslips: [] }, async setMeta(p) { Object.assign(meta, p); } };
-  const UI = { icon: () => '', esc: (s) => String(s), sheets: [], toast() {}, closeAll() {} };
+  const sheets = [], toasts = [], docListeners = {};
+  const UI = {
+    icon: () => '', esc: (s) => String(s), sheets: [], toast(t) { toasts.push(t); }, closeAll() {},
+    // a sheet: its buttons as objects with onclick, closed by closeTop (the X, a swipe and Back close it the same way)
+    openSheet(opts) { const btns = {}; opts.el = { querySelector: (q) => (btns[q] = btns[q] || {}) }; opts.btns = btns; sheets.push(opts); if (opts.onMount) opts.onMount(opts.el); },
+    closeTop() { const o = sheets.pop(); if (o && o.onClose) o.onClose(); },
+  };
   const ctx = {
     App, Store, UI,
     Moments: { quietHour: (ms) => { const h = new Date(ms).getHours(); return h >= 23 || h < 6; } },
-    document: { querySelector: () => null, visibilityState: 'visible' },
+    document: { querySelector: () => null, visibilityState: 'visible', hidden: false, addEventListener: (k, fn) => { docListeners[k] = fn; } },
+    Intro: { after: (fn) => { timeouts.push(fn); } },
     location: { href: '' },
     addEventListener: (k, fn) => { listeners[k] = fn; },
     setInterval: (fn) => { intervals.push(fn); return intervals.length; },
@@ -46,7 +53,8 @@ function load(opts) {
   vm.runInContext(SRC, ctx);
   const tick = (ms) => { for (let t = 0; t < ms; t += 500) { now += 500; intervals.forEach((f) => f && f()); } };
   const flush = () => { while (timeouts.length) timeouts.shift()(); };
-  return { App, meta, posted, listeners, UI, ctx, tick, flush, later: (ms) => { now += ms; } };
+  const away = (ms) => { ctx.document.hidden = true; docListeners.visibilitychange(); now += ms; ctx.document.hidden = false; docListeners.visibilitychange(); };
+  return { App, meta, posted, listeners, UI, ctx, tick, flush, sheets, toasts, away, later: (ms) => { now += ms; } };
 }
 
 T.section('rating ask');
@@ -109,8 +117,10 @@ T.test('the Android app asks Google only when it said it can; the card when Goog
   r.App.reviewNative('shaati:review:no'); T.ok(r.App.reviewCard().includes('rv-card'), 'card after a failed ask');
 });
 T.test('wired: home queue, payslip moments, the widgets channel, the Android build', () => {
-  T.ok(!/openSheet|UI\.confirm/.test(SRC), 'never a screen over the app');
-  T.ok(!/מתנה|פרס|בונוס/.test(SRC), 'no reward for rating');
+  // the rating ask (the testers' ask below it is a sheet at the opening: the owner's call, 9 Dec 2026)
+  T.ok(SRC.includes('the testers\' ask') && !/openSheet|UI\.confirm/.test(SRC.slice(0, SRC.indexOf('the testers\' ask'))), 'never a screen over the app');
+  // the testers' ask too (Google: no reward for feedback either); פרס as a word, not inside מתפרסם
+  T.ok(!/מתנה|(^|[\s'"`(])פרס|בונוס/.test(SRC), 'no reward for rating');
   T.ok(/\['review', \(\) => \(App\.reviewCard/.test(read('src/app/views-home.js')), 'home queue');
   const ps = read('src/app/views-payslip.js');
   T.ok(ps.includes("'payslip-owed'") && ps.includes("'payslip-match'") && ps.includes("reviewMoment('money-back')"), 'payslip moments');
@@ -121,59 +131,82 @@ T.test('wired: home queue, payslip moments, the widgets channel, the Android bui
   T.ok(fs.existsSync(path.join(ROOT, 'android/widgets/java/PlayReview.java')), 'PlayReview.java');
 });
 
-/* The testers' card (review.js App.testerCard): the Android app only, after 3 days, decided once per open, at most 2
- * days in all and 5 days apart, gone for good after either feedback button, off after TESTER_NUDGE.until. */
-T.section('testers\' card');
-const card = (r, others) => r.App.testerCard(others || []);
-T.test('the website never; the Android app only after 3 days of use', () => {
-  T.eq(card(load({ android: false })), '', 'website');
-  T.eq(card(load({ android: true, activeDays: 2 })), '', 'two days');
-  T.eq(card(load({ android: true, demo: true })), '', 'demo');
-  const html = card(load({ android: true, activeDays: 3 }));
-  T.ok(html.includes('tn-card'), 'three days in the Android app');
-  for (const a of ['tn-play', 'tn-here', 'tn-later']) T.ok(html.includes(`data-act="${a}"`), a);
+/* The testers' ask (review.js App.testerAsk): the Android app only, from the second day of use, a sheet a moment after
+ * the opening show (or on a return after 30 minutes away), counted when it opens, one a day, 2 days apart, 4 in all,
+ * never for the owner, ended for good by the Play button, off after TESTER_NUDGE.until. */
+T.section('testers\' ask');
+// an open: the ask, then the opening show's wait (Intro.after) runs
+const open = (r) => { const asked = r.App.testerAsk(); r.flush(); return asked; };
+const AT = new Date(2026, 10, 10, 12).getTime(); // the tests' clock (load's date and hour)
+const shown = (r) => r.sheets.length === 1 && r.sheets[0].cls === 'tn-sheet';
+T.test('the website never; the Android app from the second day of use', () => {
+  let r = load({ android: false }); T.eq(open(r), false, 'website'); T.eq(r.sheets.length, 0);
+  r = load({ android: true, activeDays: 1 }); T.eq(open(r), false, 'first day');
+  r = load({ android: true, demo: true }); T.eq(open(r), false, 'demo');
+  r = load({ android: true, activeDays: 2 }); T.eq(open(r), true, 'second day'); T.ok(shown(r), 'the sheet');
+  const o = r.sheets[0];
+  T.ok(/Google Play/.test(o.body) && /מה חסר/.test(o.body) && /לא מתפרסם/.test(o.body), 'what, where, private');
+  T.ok(/data-tn-play/.test(o.foot) && /data-tn-later/.test(o.foot), 'two buttons');
 });
-T.test('decided once per open: never beside another card, the what\'s-new sheet or a rating ask', () => {
-  let r = load({ android: true });
-  T.eq(card(r, ['salary']), '', 'another card waits'); T.eq(card(r), '', 'and not later in the same open');
-  r = load({ android: true, wnPending: true }); T.eq(card(r), '', 'what\'s new pending');
-  r = load({ android: true }); r.App.whatsNewThisOpen = true; T.eq(card(r), '', 'what\'s new shown');
-  r = load({ android: true }); r.App._review.pending = { why: 'milestone', n: 10, until: Date.now() + DAY }; T.eq(card(r), '', 'rating card');
-  r = load({ android: true }); r.App.androidApp = false; T.eq(card(r), '', 'website');
-  r = load({ android: true }); r.App.androidApp = true; T.ok(card(r) !== '', 'shown'); r.later(61000);
-  T.eq(r.App.reviewDue(), false, 'no rating ask while the testers\' card is on home');
+T.test('never with another ask, at night, over an open screen or for the owner', () => {
+  let r = load({ android: true, wnPending: true }); T.eq(open(r), false, 'what\'s new pending');
+  r = load({ android: true }); r.App.whatsNewThisOpen = true; T.eq(open(r), false, 'what\'s new shown');
+  r = load({ android: true }); r.App._review.pending = { why: 'milestone', n: 10, until: Date.now() + DAY }; T.eq(open(r), false, 'rating card');
+  r = load({ android: true, hour: 23 }); T.eq(open(r), false, 'night');
+  r = load({ android: true, hour: 5 }); T.eq(open(r), false, 'before six');
+  // decided when the sheet is about to open: nothing shown, nothing counted
+  r = load({ android: true }); r.App.testerAsk(); r.App.isAdmin = true; r.flush(); T.eq(r.sheets.length, 0, 'the owner'); T.eq(r.meta.testerNudge, undefined, 'not counted');
+  r = load({ android: true }); r.App.testerAsk(); r.UI.sheets.push({}); r.flush(); T.eq(r.sheets.length, 0, 'a sheet already open');
+  r = load({ android: true }); r.App.testerAsk(); r.App.tab = 'pay'; r.flush(); T.eq(r.sheets.length, 0, 'not on home');
+  r = load({ android: true }); r.App.testerAsk(); r.App.blocking = true; r.flush(); T.eq(r.sheets.length, 0, 'the code lock');
+  r = load({ android: true }); r.App.testerAsk(); r.flush(); r.later(61000); T.eq(r.App.reviewDue(), false, 'no rating ask in the same open');
+  T.ok(/if \(!asked && !action && App\.testerAsk\) App\.testerAsk\(\);/.test(read('src/app/app.js')), 'app.js: after what\'s new, not for a shortcut');
+  T.ok(!/testerCard|'tester'/.test(read('src/app/views-home.js')), 'no card on home');
 });
-T.test('counted once a day; the same day after a reopen; at most 2 days, 5 days apart', () => {
+T.test('counted when it opens; one a day, 2 days apart, 4 in all', () => {
   const at = new Date(2026, 10, 10, 12).getTime();
-  let r = load({ android: true }); card(r); r.flush(); card(r); r.flush();
-  T.eq(r.meta.testerNudge.n, 1, 'one show'); T.eq(r.meta.testerNudge.day, '2026-11-10');
-  r = load({ android: true, tester: { n: 1, day: '2026-11-10', at: at - 3600000 } }); T.ok(card(r) !== '', 'same day reopen'); r.flush(); T.eq(r.meta.testerNudge.n, 1, 'not counted again');
-  T.eq(card(load({ android: true, tester: { n: 1, day: '2026-11-07', at: at - 3 * DAY } })), '', '3 days later');
-  r = load({ android: true, tester: { n: 1, day: '2026-11-05', at: at - 5 * DAY } }); T.ok(card(r) !== '', '5 days later'); r.flush(); T.eq(r.meta.testerNudge.n, 2);
-  T.eq(card(load({ android: true, tester: { n: 2, day: '2026-10-01', at: at - 40 * DAY } })), '', 'two shows: done');
+  let r = load({ android: true }); open(r);
+  T.eq(r.meta.testerNudge.n, 1, 'one'); T.eq(r.meta.testerNudge.day, '2026-11-10');
+  r.UI.closeTop(); r.App._tester.reset(); T.eq(open(r), false, 'not again the same day');
+  T.eq(open(load({ android: true, tester: { n: 1, day: '2026-11-09', at: at - DAY } })), false, 'a day later');
+  r = load({ android: true, tester: { n: 1, day: '2026-11-08', at: at - 2 * DAY } }); T.eq(open(r), true, '2 days later'); T.eq(r.meta.testerNudge.n, 2);
+  T.eq(open(load({ android: true, tester: { n: 4, day: '2026-10-01', at: at - 40 * DAY } })), false, 'four: done');
+  // the card's record from before (2 in all) still counts toward the 4
+  T.eq(open(load({ android: true, tester: { n: 2, day: '2026-11-01', at: at - 9 * DAY, later: '2026-11-01' } })), true, 'after the old card');
 });
-T.test('"not now" hides it for 5 days; either feedback button ends it for good', () => {
-  let r = load({ android: true }); card(r); r.flush();
-  r.App.actions['tn-later'](); r.flush();
-  T.eq(r.meta.testerNudge.later, '2026-11-10'); T.eq(card(r), '', 'gone after not now');
-  r = load({ android: true, tester: r.meta.testerNudge }); T.eq(card(r), '', 'not on a reopen the same day');
-  r.later(4 * DAY); r.App._tester.reset(); T.eq(card(r), '', '4 days after not now');
-  r.later(DAY + 1000); r.App._tester.reset(); T.ok(card(r) !== '', '5 days after not now');
-  for (const [act, done] of [['tn-play', 'play'], ['tn-here', 'here']]) {
-    r = load({ android: true }); let opened = '', ticket = '';
-    r.App.openPlayStore = (h) => { opened = h; }; r.ctx.Support = { newTicket: (k) => { ticket = k; } };
-    card(r); r.flush(); r.App.actions[act](); r.flush();
-    T.eq(r.meta.testerNudge.done, done, act);
-    if (act === 'tn-play') T.ok(opened.includes('details?id=io.github.leelor123.shifts') && opened.includes(encodeURIComponent('https://play.google.com/store/apps/details?id=io.github.leelor123.shifts')), 'the Play listing');
-    else T.eq(ticket, 'idea', 'the support form');
-    r.later(400 * DAY); r.App._tester.reset(); T.eq(card(r), '', 'never again after ' + act);
-  }
+T.test('Play ends it for good; not now, the X or a swipe close it for 2 days', () => {
+  let r = load({ android: true }); let opened = '';
+  r.App.openPlayStore = (h) => { opened = h; };
+  open(r); r.sheets[0].btns['[data-tn-play]'].onclick(); r.flush();
+  T.eq(r.meta.testerNudge.done, 'play', 'done');
+  T.ok(opened.includes('details?id=io.github.leelor123.shifts') && opened.includes(encodeURIComponent('https://play.google.com/store/apps/details?id=io.github.leelor123.shifts')), 'the Play listing');
+  r.later(400 * DAY); r.App._tester.reset(); T.eq(open(r), false, 'never again');
+  r = load({ android: true }); open(r); r.sheets[0].btns['[data-tn-later]'].onclick(); r.flush();
+  T.ok(!r.meta.testerNudge.done && /בעוד כמה ימים/.test(r.toasts.join()), 'not now: a short note');
+  r = load({ android: true, tester: { n: 3, day: '2026-11-01', at: AT - 9 * DAY } }); open(r); r.sheets[0].btns['[data-tn-later]'].onclick();
+  T.ok(/לא נשאל שוב/.test(r.toasts.join()), 'the last one says so');
+  r = load({ android: true }); open(r); r.UI.closeTop(); r.flush();
+  T.ok(!r.meta.testerNudge.done && !r.toasts.length && !r.App._tester.open, 'the X: closed quietly, counted');
+  r.later(2 * DAY + 1000); r.App._tester.reset(); T.eq(open(r), true, 'again 2 days later');
+});
+T.test('a return after 30 minutes away asks too (only once the app asked on its open)', () => {
+  let r = load({ android: true }); r.away(60 * 60000); r.flush(); T.eq(r.sheets.length, 0, 'not before the open asked');
+  r = load({ android: true, tester: { n: 1, day: '2026-11-08', at: AT - 2 * DAY } });
+  r.App.isAdmin = true; open(r); r.App.isAdmin = false; T.eq(r.sheets.length, 0, 'the open skipped it');
+  r.away(10 * 60000); r.flush(); T.eq(r.sheets.length, 0, '10 minutes away');
+  r.away(31 * 60000); r.flush(); T.ok(shown(r), '31 minutes away'); T.eq(r.meta.testerNudge.n, 2);
+});
+T.test('the admin\'s preview counts nothing', () => {
+  const r = load({ android: true }); r.App.isAdmin = true; let opened = '';
+  r.App.openPlayStore = (h) => { opened = h; };
+  r.App.actions['tn-preview'](); r.flush(); T.ok(shown(r), 'shown');
+  r.sheets[0].btns['[data-tn-play]'].onclick(); r.flush();
+  T.eq(r.meta.testerNudge, undefined, 'nothing kept'); T.eq(opened, '', 'no store');
 });
 T.test('kill switch: off after TESTER_NUDGE.until', () => {
   const r = load({ android: true });
   T.ok(/turn off when production access is granted/.test(SRC) && /const TESTER_NUDGE = \{ until: '\d{4}-\d\d-\d\d' \}/.test(SRC), 'one constant, with its note');
   const u = r.App._tester.TESTER_NUDGE.until.split('-').map(Number);
-  T.ok(card(load({ android: true, date: [u[0], u[1] - 1, u[2]] })) !== '', 'on the last day');
-  T.eq(card(load({ android: true, date: [u[0], u[1] - 1, u[2] + 1] })), '', 'the day after');
-  T.ok(/\['tester', \(keys\) => \(App\.testerCard/.test(read('src/app/views-home.js')), 'home queue');
+  T.eq(open(load({ android: true, date: [u[0], u[1] - 1, u[2]] })), true, 'on the last day');
+  T.eq(open(load({ android: true, date: [u[0], u[1] - 1, u[2] + 1] })), false, 'the day after');
 });
