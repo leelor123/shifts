@@ -94,10 +94,12 @@
   function close() {
     if (closed) return;
     closed = true;
-    if (HL && HL.opened && !full) HL.opened(); // the screen under the short splash plays its holiday motion now (the full show played its own)
     leaveFns.splice(0).forEach((fn) => { try { fn(); } catch (e) { console.warn('intro', e); } });
     el.classList.add('out');
-    setTimeout(() => { el.remove(); if (root.App && root.App.applyTheme) root.App.applyTheme(); }, mode === 'home' && full ? 620 : 320);
+    // the screen under the short splash plays its holiday motion once the splash is gone, so it is seen from its start (begun
+    // as the splash began to fade, most drawings started moving behind it: Purim's at 23% of it, 9 Dec 2026). The full show
+    // played its own on its sheet.
+    setTimeout(() => { el.remove(); if (HL && HL.opened && !full) HL.opened(); if (root.App && root.App.applyTheme) root.App.applyTheme(); }, mode === 'home' && full ? 620 : 320);
   }
   function maybeClose() {
     if (closed || leaving || !ready || !played || quickOn) return;

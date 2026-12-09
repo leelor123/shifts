@@ -64,9 +64,9 @@
     host.style.setProperty('--hp', ((Date.now() - at) / 1000).toFixed(3) + 's');
     host.classList.add('hol-play');
   };
-  /** the app has opened (the opening has started to leave): what is on the screen plays its motion */
+  /** the app has opened (the opening's short splash is gone): what is on the screen plays its motion, a few frames on */
   HL.opened = function () {
-    HL.playAt = Date.now() + 120;
+    HL.playAt = Date.now() + 40;
     document.querySelectorAll('.skyscreen .sky, .home-sky .sky, .hol-perch').forEach((h) => { if (!h.closest('#intro') && !h.classList.contains('hol-play')) HL.play(h, HL.playAt); });
   };
   /** a drawing made in the moment right after the open plays its motion too */
