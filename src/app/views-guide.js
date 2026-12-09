@@ -168,7 +168,8 @@
 
   /* ---------------- what's new (once per big update, for people who already used the app) ---------------- */
   const WHATS_NEW = {
-    id: '1.49.0',
+    id: '1.49.1',
+    // 1.49.1 (the payslip check reads a Malam PDF with the department inside the line again) opens no sheet.
     // 1.49.0 (the holiday looks) opens no sheet: each look says itself, with no notes (the user, 2 Dec 2026).
     // 1.48.1 (a notification tap with the app open goes there without a reload; the list opens at once) opens no sheet.
     // 1.48.0 (a tap on a notification opens what it is about, the app open or closed) opens no sheet.
