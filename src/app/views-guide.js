@@ -168,7 +168,8 @@
 
   /* ---------------- what's new (once per big update, for people who already used the app) ---------------- */
   const WHATS_NEW = {
-    id: '1.49.3',
+    id: '1.49.4',
+    // 1.49.4 (no sparkle signs in titles and messages; the games in the app's own colours) opens no sheet.
     // 1.49.3 (the Android testers' request for feedback comes as the app opens, not as a card on home) opens no sheet:
     // a what's-new sheet would take that open's one ask.
     // 1.49.2 (the holiday drawing on home moves once the opening is gone) opens no sheet.
@@ -220,7 +221,7 @@
     later(() => {
       if (App.blocking || document.querySelector('.sheet, .dialog, .coach')) return;
       UI.openSheet({
-        title: 'מה חדש? ✨',
+        title: 'מה חדש?',
         body: `<div class="whats-new">${App.mascotSays('party', 'עדכנו את האפליקציה בשבילך! 🎉', { size: 72 })}
           ${WHATS_NEW.items.map(([ic, tint, t, s], i) => `<div class="wn" style="--d:${i}">${UI.tile(ic, tint)}<div><b>${esc(t)}</b><div class="small muted">${esc(s)}</div></div></div>`).join('')}</div>`,
         foot: '<button class="btn tonal" data-act="changelog" style="flex:0 0 auto">כל העדכונים</button><button class="btn" data-wn-ok>הבנתי, תודה</button>',
@@ -240,6 +241,7 @@
   /* ---------------- every update (settings › about › all the updates) ---------------- */
   // newest first: [version, the day it went out, what changed — said to the user, not to a developer]
   const CHANGELOG = [
+    ['1.49.4', '2026-12-11', 'מראה: בכותרות ובהודעות כבר אין סימן ניצוץ. ברשימת המשחקים כל כרטיס בצבע של הסמל שלו, ב"נכון או לא?" המסגרת בצבע אחד, וב"זוגות" לכל הקלפים אותו גב בצבע של האפליקציה, עם ₪.'],
     ['1.49.3', '2026-12-09', 'לבודקים באפליקציה מ-⁠Google Play: הבקשה לכתוב משוב מופיעה כשפותחים את האפליקציה, במקום כרטיס במסך הבית.'],
     ['1.49.2', '2026-12-09', 'קישוטי חגים: הציור של החג במסך הבית מתחיל לזוז רק אחרי שמסך הפתיחה נעלם, ואפשר לראות את כל התנועה מההתחלה.'],
     ['1.49.1', '2026-12-09', 'בדיקת התלוש קוראת שוב נכון תלושי PDF שבהם שם המחלקה מודפס בשורה, בין התעריף לסכום. שורות השעות כבר לא נשארות "להשלים", יתרת ימי החופשה נקראת, ולא מופיעה יותר תוספת ותק שאין בתלוש.'],

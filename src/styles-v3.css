@@ -960,7 +960,7 @@ body { overflow-wrap: break-word; }
 .role-chip .rc-n { min-width: 0; max-width: 60vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---------- monthly recap (views-recap.js) ---------- */
-.recap-card { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 14px; padding: 14px 16px; border: 0; border-radius: 20px; background: linear-gradient(120deg, #5b21b6, #7c3aed 55%, #db2777); color: #fff; font: inherit; text-align: start; cursor: pointer; box-shadow: var(--sh-brand); position: relative; overflow: hidden; }
+.recap-card { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 14px; padding: 14px 16px; border: 0; border-radius: 20px; color: #fff; font: inherit; text-align: start; cursor: pointer; box-shadow: var(--sh-brand); position: relative; overflow: hidden; }
 body.fx .recap-card:active { transform: scale(.98); }
 .rc-spark { font-size: 1.6rem; animation: rc-spark 2.4s ease-in-out infinite; }
 @keyframes rc-spark { 50% { transform: rotate(14deg) scale(1.15); } }
@@ -1333,13 +1333,15 @@ body.fx .pk-field, body.fx .ach-card, body.fx .home-hero .hh-skin { transition: 
   :root:not([data-theme="light"]) .game-sheet.gs-hours { --gm-base: #0a1a2c; }
 }
 
-/* the hub: each game card carries its game's colour */
-.gm-card { --gc: #8b5cf6; background: linear-gradient(to left, color-mix(in srgb, var(--gc) 15%, var(--surface-1)) 0%, var(--surface-1) 70%); border-color: color-mix(in srgb, var(--gc) 30%, var(--line)); }
-.gm-card[data-game="coins"] { --gc: #f59e0b; }
-.gm-card[data-game="quiz"] { --gc: #8b5cf6; }
-.gm-card[data-game="facts"] { --gc: #10b981; }
-.gm-card[data-game="pairs"] { --gc: #ec4899; }
-.gm-card[data-game="hours"] { --gc: #0ea5e9; }
+/* the hub: each game card carries its game's colour, the app's own tint that its icon tile has (views-games.js
+   LIST), so the games speak the same colours as the rest of the app; the wash starts at the tile's side */
+.gm-card { --gc: var(--violet); --gm-fade: to left; background: linear-gradient(var(--gm-fade), color-mix(in srgb, var(--gc) 11%, var(--surface-1)) 0%, var(--surface-1) 70%); border-color: color-mix(in srgb, var(--gc) 24%, var(--line)); }
+.gm-card:dir(ltr) { --gm-fade: to right; }
+.gm-card[data-game="coins"] { --gc: var(--amber); }
+.gm-card[data-game="quiz"] { --gc: var(--violet); }
+.gm-card[data-game="facts"] { --gc: var(--mint); }
+.gm-card[data-game="pairs"] { --gc: var(--pink); }
+.gm-card[data-game="hours"] { --gc: var(--sky); }
 
 /* the effects layer (gamefx.js): made with the game, gone with it */
 .gfx-canvas, .gfx-glow, .gfx-banner { position: absolute; pointer-events: none; }
@@ -1388,8 +1390,8 @@ body.fx .qz-opt:active:not(:disabled) { transform: translateY(4px); box-shadow: 
 @keyframes qz-hurry { to { scale: 1 1.7; } }
 .qz-score { font-size: 1.35rem; }
 
-/* true / false: a card with a colourful frame, the verdict lands like a rubber stamp, buttons that press down */
-.tf-card { border: 2px solid transparent; background: linear-gradient(var(--surface-1), var(--surface-1)) padding-box, linear-gradient(135deg, #34d399, #22d3ee 50%, #a78bfa) border-box; }
+/* true / false: a card framed in the game's own tint (mint), the verdict lands like a rubber stamp, buttons that press down */
+.tf-card { --tf-frame: color-mix(in srgb, var(--mint) 55%, var(--surface-1)); border: 2px solid transparent; background: linear-gradient(var(--surface-1), var(--surface-1)) padding-box, linear-gradient(var(--tf-frame), var(--tf-frame)) border-box; }
 .tf-card.ok { background: linear-gradient(color-mix(in srgb, var(--good) 10%, var(--surface-1)), color-mix(in srgb, var(--good) 10%, var(--surface-1))) padding-box, linear-gradient(var(--good), var(--good)) border-box; }
 .tf-card.no { background: linear-gradient(color-mix(in srgb, #e5484d 9%, var(--surface-1)), color-mix(in srgb, #e5484d 9%, var(--surface-1))) padding-box, linear-gradient(#e5484d, #e5484d) border-box; }
 .tf-verdict { top: 10px; inset-inline-end: 12px; padding: 4px 12px; border-radius: 10px; background: var(--surface-1); border: 2.5px solid currentColor; font: 800 .95rem var(--display); rotate: -9deg; animation: tf-stamp .38s cubic-bezier(.2, 1.5, .4, 1) both; }
@@ -1399,15 +1401,9 @@ body.fx .qz-opt:active:not(:disabled) { transform: translateY(4px); box-shadow: 
 .tf-btns .btn { min-height: 60px; font-size: 1.1rem; box-shadow: 0 5px 0 rgba(0, 0, 0, .24), 0 12px 18px -10px rgba(0, 0, 0, .4); transition: transform .14s var(--pop), box-shadow .14s; }
 body.fx .tf-btns .btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0, 0, 0, .24), 0 4px 10px -10px rgba(0, 0, 0, .4); }
 
-/* pairs: every card back has its own colour; a pair found pops, a miss shakes (on the inner card, so the
-   card's own entrance never plays again) */
-.pr-card:nth-child(6n+1) { --pb: linear-gradient(135deg, #8b5cf6, #d946ef); }
-.pr-card:nth-child(6n+2) { --pb: linear-gradient(135deg, #f43f5e, #fb923c); }
-.pr-card:nth-child(6n+3) { --pb: linear-gradient(135deg, #0ea5e9, #6366f1); }
-.pr-card:nth-child(6n+4) { --pb: linear-gradient(135deg, #10b981, #0ea5e9); }
-.pr-card:nth-child(6n+5) { --pb: linear-gradient(135deg, #f59e0b, #ef4444); }
-.pr-card:nth-child(6n) { --pb: linear-gradient(135deg, #ec4899, #8b5cf6); }
-.pr-back { background: radial-gradient(rgba(255, 255, 255, .2) 1.2px, transparent 1.7px) 0 0 / 12px 12px, var(--pb, var(--grad-brand)); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .25), 0 6px 12px -6px rgba(0, 0, 0, .4); }
+/* pairs: one deck, every back in the app's own colour (--grad-brand) with the ₪ mark, like a real deck of cards;
+   a pair found pops, a miss shakes (on the inner card, so the card's own entrance never plays again) */
+.pr-back { background: radial-gradient(rgba(255, 255, 255, .2) 1.2px, transparent 1.7px) 0 0 / 12px 12px, var(--grad-brand); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .25), 0 6px 12px -6px rgba(0, 0, 0, .4); }
 .pr-back::after { color: rgba(255, 255, 255, .9); text-shadow: 0 2px 5px rgba(0, 0, 0, .25); }
 .pr-card.done .pr-in { animation: pr-pop .5s var(--pop) .15s; }
 @keyframes pr-pop { 45% { scale: 1.12; } }

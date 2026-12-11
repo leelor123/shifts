@@ -59,7 +59,7 @@
     if (root.Plus && !root.Plus.use('analysis')) return;
     const left = root.Plus ? root.Plus.left('analysis') : Infinity;
     UI.openSheet({
-      title: 'ניתוח מתקדם ✨',
+      title: 'ניתוח מתקדם',
       full: true,
       cls: 'an-sheet',
       body: body(a) + (left !== Infinity ? `<div class="an-left tiny">${left ? `נשארו החודש ${left === 1 ? 'ניתוח אחד' : `${left} ניתוחים`} חינם` : 'זה היה הניתוח החינמי האחרון החודש'} · <button class="btn text sm" data-act="plus-open">בלי הגבלה עם Plus</button></div>` : ''),

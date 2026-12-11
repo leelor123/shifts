@@ -528,14 +528,14 @@
     await Store.setMeta({ skinPhoto: canvas.toDataURL('image/jpeg', 0.82) });
     if (opts && opts.keep) {
       if (Plus.skin() === PHOTO) App.applyTheme(); // the card already shows the photo: the new one
-      UI.toast('התמונה מוכנה ✨');
+      UI.toast('התמונה מוכנה');
       return true;
     }
     await Store.setSettings((st) => { st.skin = PHOTO; });
     App.applyTheme();
     App.rerender();
     if (root.Fx) root.Fx.celebrate('small');
-    UI.toast('התמונה על כרטיס השכר ✨');
+    UI.toast('התמונה על כרטיס השכר');
     return true;
   };
 
@@ -619,7 +619,7 @@
       if (opened) { const i = el.querySelector('#plus-key'); if (i) i.focus(); }
     };
     UI.openSheet({
-      title: 'Shaati Plus ✨',
+      title: 'Shaati Plus',
       cls: 'plus-sheet',
       body: '<div data-plus-body></div>',
       onMount: (el) => {
@@ -709,7 +709,7 @@
     App.applyTheme();
     App.rerender();
     if (root.Fx) root.Fx.celebrate('small');
-    UI.toast(`${TRIAL_DAYS} ימים של Shaati Plus במתנה ✨`);
+    UI.toast(`${TRIAL_DAYS} ימים של Shaati Plus במתנה`);
     return true;
   };
   /** This user's average pay per hour: the last three months of shifts done (Shabbat, overtime and all), else the job's rate. */
@@ -913,7 +913,7 @@
       if ((S.meta.activeDays || 0) < 4 || done < 5 || S.settings.demo) return '';
     }
     return `<div class="card plus-nudge sk-galaxy">${close}
-      <div class="pn-t">✨ כרטיס השכר שלך יכול להיראות ככה</div><div class="pn-s">השוואת תלושים בין חודשים, דוח תלושים מפורט ו-${Object.keys(SKINS).length} עיצובים לכרטיס. ${Plus.canTrial() ? `אפשר לנסות ${TRIAL_DAYS} ימים בחינם.` : (Plus.priceText() ? esc(Plus.priceText()) + ', ' : '') + termsWord() + '.'}</div>
+      <div class="pn-t">כרטיס השכר שלך יכול להיראות ככה</div><div class="pn-s">השוואת תלושים בין חודשים, דוח תלושים מפורט ו-${Object.keys(SKINS).length} עיצובים לכרטיס. ${Plus.canTrial() ? `אפשר לנסות ${TRIAL_DAYS} ימים בחינם.` : (Plus.priceText() ? esc(Plus.priceText()) + ', ' : '') + termsWord() + '.'}</div>
       <div class="pn-a"><button class="btn sm" data-act="plus-design">${icon('palette', 's')} ${Plus.canTrial() ? 'לנסות על הכרטיס שלי' : 'לראות'}</button><button class="btn text sm" data-act="plus-nudge-x">לא עכשיו</button><button class="btn text sm" data-act="plus-nudge-never">לא להציג שוב</button></div></div>`;
   };
   /** "Don't show again": the offer on home ends for good, on every phone of the account (store.js ACCOUNT_META; the Plus page in Settings stays). */
