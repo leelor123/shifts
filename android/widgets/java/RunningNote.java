@@ -92,7 +92,13 @@ final class RunningNote {
             try { nm.deleteNotificationChannel("shaati_running"); } catch (Exception e) { /* none */ }
         }
         long start = a.optLong("start"), now = System.currentTimeMillis();
-        boolean onBreak = a.optLong("breakAt", 0) > 0 || run.optBoolean("onBreak", false);
+        long breakAt = a.optLong("breakAt", 0), breaks = Math.max(0, a.optLong("breakMs", 0));
+        boolean onBreak = breakAt > 0 || run.optBoolean("onBreak", false);
+        // the live time is the time worked, as on the widget and in the app (ShaatiWidget.clock): counted from the start
+        // moved on by the breaks already taken. Until 1.49.4 it counted from the start, breaks and all. On a break it
+        // stands still and shows the start's time of day, as the words below it say ("התחלת ב-…").
+        long worked = Math.max(0, (breakAt > 0 ? breakAt : now) - start - breaks);
+        long when = onBreak ? start : start + breaks;
         String title = run.optString("title"), body = run.optString("body"), pub = run.optString("pub", title);
         long total = Math.max(60 * MIN, run.optLong("total", 8 * 60 * MIN));
         Bitmap coin = NoteCenter.bitmap(c, R.drawable.w_coin_happy);
@@ -100,14 +106,14 @@ final class RunningNote {
         Notification n;
         if (Build.VERSION.SDK_INT >= 36) {
             // Android's own live look: the bar from the start to the usual length, the coin riding on it
-            int max = (int) (total / MIN), done = (int) Math.min(max, Math.max(0, (now - start) / MIN));
+            int max = (int) (total / MIN), done = (int) Math.min(max, worked / MIN);
             Notification.ProgressStyle ps = new Notification.ProgressStyle()
                     .setStyledByProgress(true)
                     .setProgressSegments(Collections.singletonList(new Notification.ProgressStyle.Segment(max).setColor(COLOR)))
                     .setProgress(done);
             if (coin != null) ps.setProgressTrackerIcon(Icon.createWithBitmap(coin));
-            Notification.Builder pb = platform(c, start, onBreak, open).setContentTitle(pub);
-            Notification.Builder b = platform(c, start, onBreak, open)
+            Notification.Builder pb = platform(c, when, onBreak, open).setContentTitle(pub);
+            Notification.Builder b = platform(c, when, onBreak, open)
                     .setContentTitle(title)
                     .setContentText(body)
                     .setStyle(ps)
@@ -116,8 +122,8 @@ final class RunningNote {
             // the coin rides on the bar: no second one in the corner
             n = b.build();
         } else {
-            Notification pubN = compat(c, start, onBreak, open).setContentTitle(pub).build();
-            NotificationCompat.Builder b = compat(c, start, onBreak, open)
+            Notification pubN = compat(c, when, onBreak, open).setContentTitle(pub).build();
+            NotificationCompat.Builder b = compat(c, when, onBreak, open)
                     .setContentTitle(title)
                     .setContentText(body)
                     .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
@@ -130,7 +136,7 @@ final class RunningNote {
         nm.notify(TAG, 1, n);
     }
 
-    private static Notification.Builder platform(Context c, long start, boolean onBreak, PendingIntent open) {
+    private static Notification.Builder platform(Context c, long when, boolean onBreak, PendingIntent open) {
         return new Notification.Builder(c, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification_icon)
                 .setColor(COLOR)
@@ -139,12 +145,12 @@ final class RunningNote {
                 .setCategory(Notification.CATEGORY_STOPWATCH)
                 .setVisibility(Notification.VISIBILITY_PRIVATE)
                 .setContentIntent(open)
-                .setWhen(start)
+                .setWhen(when)
                 .setShowWhen(true)
                 .setUsesChronometer(!onBreak);
     }
 
-    private static NotificationCompat.Builder compat(Context c, long start, boolean onBreak, PendingIntent open) {
+    private static NotificationCompat.Builder compat(Context c, long when, boolean onBreak, PendingIntent open) {
         return new NotificationCompat.Builder(c, CHANNEL)
                 .setSmallIcon(R.drawable.ic_notification_icon)
                 .setColor(COLOR)
@@ -155,8 +161,8 @@ final class RunningNote {
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
                 .setContentIntent(open)
-                // the time since the start counts by itself; on a break it stands still at the start
-                .setWhen(start)
+                // the time worked counts by itself; on a break it stands still at the start
+                .setWhen(when)
                 .setShowWhen(true)
                 .setUsesChronometer(!onBreak);
     }

@@ -20,6 +20,7 @@ public class ShiftTile extends TileService {
     @Override
     public void onStartListening() {
         show();
+        WidgetLink.wake(this, false); // the panel pulled down: back to the page's channel if Android ended the app (WidgetLink)
     }
 
     @Override

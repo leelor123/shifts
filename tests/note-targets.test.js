@@ -136,13 +136,15 @@ T.test('a tap while the app is open reaches the page over its channel (no second
   T.ok(!/LauncherActivity\.class/.test(nc + sw), 'nothing starts the launcher around it');
   T.ok(/static volatile Sink sink;/.test(no) && /isTaskRoot\(\)/.test(no) && /LauncherActivity\.class/.test(no), 'NoteOpen: to the open page, else the launcher with the address');
   T.ok(/overridePendingTransition\(0, 0\)/.test(no), 'it never shows a frame of its own');
-  const and = read('tools/android.js');
-  T.ok(/NoteOpen\.sink = /.test(and) && /"shaati:open " \+ url/.test(and) && /RESULT_SUCCESS/.test(and), 'the launcher hands the address to the page, and says whether the page took it');
+  const and = read('tools/android.js'), wl = read('android/widgets/java/WidgetLink.java');
+  T.ok(/NoteOpen\.sink = /.test(wl) && /"shaati:open " \+ url/.test(wl) && /RESULT_SUCCESS/.test(wl), 'the channel hands the address to the page, and says whether the page took it');
   // the launcher finishes itself right after Chrome opens (seen on the phone, 30 Nov 2026): what goes to the page later
   // must not hang on it, or every tap on a notification starts the app again and the page loads again
-  const ready = and.slice(and.indexOf('public void onMessageChannelReady'), and.indexOf('public void onPostMessage'));
-  T.ok(ready.length > 0 && !/isFinishing\(\)|runOnUiThread/.test(ready), 'the later messages to the page do not depend on the launcher being alive');
-  T.ok((ready.match(/sessionOf\(tl\)/g) || []).length >= 3 && /final com\.google\.androidbrowserhelper\.trusted\.TwaLauncher tl = mShaatiLauncher;/.test(ready), 'sign-in, the notification target and the workplace status go over the session itself');
-  T.ok(!/NoteOpen\.sink = null/.test(and), 'the open page is not forgotten when the launcher goes');
+  const ready = wl.slice(wl.indexOf('public void onMessageChannelReady'), wl.indexOf('public void onPostMessage'));
+  T.ok(ready.length > 0 && !/isFinishing\(\)|runOnUiThread|LauncherActivity/.test(ready), 'the later messages to the page do not depend on the launcher being alive');
+  T.ok(/SignInActivity\.sink = \(m\) -> MAIN\.post\(\(\) -> post\(m\)\);/.test(ready) && /NoteOpen\.sink = \(url\) -> post\(/.test(ready) && /WorkGeo\.sink = \(st\) -> MAIN\.post\(\(\) -> post\(st\)\);/.test(ready),
+    'sign-in, the notification target and the workplace status go over the session that reaches the page then');
+  T.ok(/static boolean post\(String message\) \{\s*CustomTabsSession s = session\(\);/.test(wl), 'post() looks the session up at the time');
+  T.ok(!/NoteOpen\.sink = null/.test(and + wl), 'the open page is not forgotten when the launcher goes');
   T.ok(/<activity android:name="\.NoteOpen"[^>]*android:theme="@style\/SignInTheme"[^>]*android:noHistory="true"/.test(and) && /<activity android:name="\.NoteOpen"[^>]*android:exported="false"/.test(and), 'registered: see-through, not kept, not open to other apps');
 });

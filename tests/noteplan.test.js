@@ -134,7 +134,7 @@ T.section('the path to the phone while closed');
 T.test('the Android app shows them itself: hello, the list and each one now, over the widgets\' channel', () => {
   const pn = read('src/app/phone-notes.js');
   const w = read('src/app/widgets.js');
-  const launcher = read('tools/android.js');
+  const launcher = read('tools/android.js') + read('android/widgets/java/WidgetLink.java');
   const nc = read('android/widgets/java/NoteCenter.java') + read('android/widgets/java/NoteAlarm.java');
   T.ok(w.includes("data === 'shaati:notes'") && launcher.includes('"shaati:notes"'), 'the Android app says it can, the page hears it');
   T.ok(pn.includes('{ notes: 1, plan }') && pn.includes('notes: 1, show:'), 'the list and the ones of now');

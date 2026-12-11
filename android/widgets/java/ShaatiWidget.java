@@ -41,6 +41,9 @@ abstract class ShaatiWidget extends AppWidgetProvider {
         JSONObject d = WidgetData.load(c);
         Context lc = WidgetLang.context(c);
         for (int id : ids) m.updateAppWidget(id, build(lc, d, WidgetLook.forWidget(c, id)));
+        // the home screen's own refresh (every half hour) may start a process Android ended: back to the page's
+        // channel, and the page sends fresh numbers (WidgetLink)
+        WidgetLink.wake(c, false);
     }
 
     /** A start or end button was tapped (tap(), below): done on the home screen, the app saves it when it opens. */

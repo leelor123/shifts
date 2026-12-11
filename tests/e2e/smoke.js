@@ -48,6 +48,8 @@ const HIT = () => {
 // first was never on screen to be found (the saving and rating steps failed every December, 3 Dec 2026).
 const CLOCK_OFF = process.env.QCLOCK ? ((c) => new Date(c[0], c[1], c[2], c[3], c[4]).getTime() - Date.now())(JSON.parse(process.env.QCLOCK)) : 0;
 const NOW = () => Date.now() + CLOCK_OFF; // the page's time, for a step that compares with it here
+/** In a page: its clock moved by OFF ms, running on. */
+const FAKE_DATE = (OFF) => { const R = Date; class D extends R { constructor(...a) { if (a.length) super(...a); else super(R.now() + OFF); } static now() { return R.now() + OFF; } } window.Date = D; };
 const SEE_CALENDAR_CARDS = async () => {
   const pk = (h) => (/data-pk="([^"]+)"/.exec(h || '') || [])[1];
   const W = App.wrappedCard && pk(App.wrappedCard()), R = App.recapCard && pk(App.recapCard());
@@ -63,7 +65,7 @@ let errors = [];
   await require('./quiet.js').quiet(page);
   // QCLOCK='[y,m0,d,h,min]': the whole run on a chosen day, the clock running on from it (checks for date-bound steps).
   // One offset for the run, so a reload does not turn the clock back, and NOW() here agrees with the page.
-  if (CLOCK_OFF) await page.evaluateOnNewDocument((OFF) => { const R = Date; class D extends R { constructor(...a) { if (a.length) super(...a); else super(R.now() + OFF); } static now() { return R.now() + OFF; } } window.Date = D; }, CLOCK_OFF);
+  if (CLOCK_OFF) await page.evaluateOnNewDocument(FAKE_DATE, CLOCK_OFF);
   page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/vibrate|favicon|ERR_|net::|Failed to launch 'shaati-signin:/.test(m.text())) errors.push('console: ' + m.text()); });
   page.on('dialog', async (d) => { errors.push('native dialog: ' + d.message()); await d.dismiss(); });
@@ -1155,6 +1157,12 @@ let errors = [];
   async function newUserPage() {
     const ctx = await (browser.createBrowserContext ? browser.createBrowserContext() : browser.createIncognitoBrowserContext());
     const p = await ctx.newPage();
+    // the run's clock (QCLOCK) here too; and at quiet hours (23:00-06:00, Moments.quietHour) the statistics question
+    // never comes, so a run at night has this page at noon of the same day (the step failed at 03:26, 11 Dec 2026)
+    const h = new Date(NOW()).getHours();
+    const noon = new Date(NOW()); noon.setHours(12, 0, 0, 0);
+    const off = h >= 23 || h < 6 ? noon.getTime() - Date.now() : CLOCK_OFF;
+    if (off) await p.evaluateOnNewDocument(FAKE_DATE, off);
     p.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
     // this page has no network (every request off localhost is refused below): a setting saved once the stubbed
     // account is in (the statistics answer, 1.45) sends Firestore looking for its server, and it says so

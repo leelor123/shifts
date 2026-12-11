@@ -15,6 +15,14 @@
  * comes back to the front it gets the taps over the same channel, starts or ends the shift at the tapped time,
  * and its next snapshot carries the last id it has done (wid), so the phone drops those. Nothing here leaves the phone: the channel only reaches the
  * Shaati app it runs in (Chrome checks the app against the site's Digital Asset Links).
+ *
+ * Android ends the app's own process at will, and the channel with it: this page kept its port and sent into nothing,
+ * so a shift started or ended here never reached the widget, the lock-screen notification or the tile (the user,
+ * 11 Dec 2026). An Android app from 1.49.4 answers every snapshot (and a "shaati:ping") with "shaati:got"
+ * (android/widgets/java/WidgetLink.java), attaches to this page again whenever a widget, the tile or an alarm wakes
+ * it, and has a screen that never shows (shaati-link://wake, WakeActivity) for this page to wake it: a snapshot
+ * unanswered right after a tap opens it (Chrome opens an app's screen only from a tap), and the new port comes in as
+ * the first one did (take).
  * ============================================================ */
 (function (root) {
   'use strict';
@@ -149,7 +157,12 @@
     else if ((n || 0) < 60) setTimeout(() => whenReady(fn, (n || 0) + 1), 500);
   }
   function fromPhone(data) {
+    // the widgets' hello opens every channel: whether this app answers comes right after it ("shaati:ack")
+    if (data === 'shaati:widgets') setAcks(false);
     if (data === 'refresh' || data === 'shaati:widgets') { send(true); return; }
+    // the link checks (above): before the sign-in's check of a hello, which they are not
+    if (data === 'shaati:ack') { setAcks(true); return; }
+    if (data === 'shaati:got') { got(); return; }
     // this Android app signs in to Google with Android's own account picker (app/native-signin.js); it says so right
     // after the widgets' hello, so an app whose next hello is another one is an app before 1.44
     if (data === 'shaati:signin') { if (root.NativeSignIn) root.NativeSignIn.hello(); return; }
@@ -174,6 +187,35 @@
   }
 
   let port = null, last = '', timer = 0;
+  // is the link alive (the top of this file): an app that answers is known from its hello, kept for the next opening
+  // (an opening whose channel never came, the process already gone); "dead" when a snapshot or a ping went unanswered
+  const ACK = 'shaati.linkAck', ACK_MS = 1200, WAKE_GAP = 15000, START_MS = 5000;
+  const link = { acks: false, dead: false, timer: 0, woke: 0 };
+  try { link.acks = localStorage.getItem(ACK) === '1'; } catch (e) { /* no storage: as an app that never answers */ }
+  function setAcks(on) {
+    link.acks = on;
+    if (!on) got();
+    try { localStorage.setItem(ACK, on ? '1' : '0'); } catch (e) { /* ignore */ }
+  }
+  function expectAck() {
+    if (!link.acks) return;
+    clearTimeout(link.timer);
+    link.timer = setTimeout(() => { link.dead = true; wake(); }, ACK_MS);
+  }
+  function got() { clearTimeout(link.timer); link.dead = false; }
+  /** Wakes the Android app when its link is gone: only inside an app that answers, right after a tap, once in a while.
+   *  True when it went. */
+  function wake() {
+    if (!link.acks || !App.androidApp || (port && !link.dead)) return false;
+    if (!port && root.performance && root.performance.now() < START_MS) return false; // (the channel comes after the load)
+    const ua = root.navigator && root.navigator.userActivation;
+    if (!ua || !ua.isActive || document.visibilityState !== 'visible') return false;
+    const now = Date.now();
+    if (now - link.woke < WAKE_GAP) return false;
+    link.woke = now;
+    try { root.location.href = 'shaati-link://wake'; } catch (e) { return false; }
+    return true;
+  }
   function send(force) {
     if (!port) return;
     let snap = null;
@@ -183,16 +225,25 @@
     const key = JSON.stringify(Object.assign({}, snap, { at: 0 }));
     if (!force && key === last) return; // nothing new for the widgets
     last = key;
-    try { port.postMessage(JSON.stringify(snap)); setFed(!snap.empty); } catch (e) { port = null; }
+    try { port.postMessage(JSON.stringify(snap)); setFed(!snap.empty); expectAck(); } catch (e) { port = null; }
   }
   App.widgets = {
     /** The numbers may have changed: send them soon (several changes in a row make one message). */
-    push() { if (!port) return; clearTimeout(timer); timer = setTimeout(() => send(false), 700); },
+    push() {
+      // the link gone (no port at all, or the last snapshot unanswered): woken now if a tap just made the change
+      if (!port || link.dead) wake();
+      if (!port) return;
+      clearTimeout(timer);
+      timer = setTimeout(() => send(false), 700);
+    },
     send,
     applyTaps,
     /** A message of its own for the Android app (the notifications' list, app/phone-notes.js). */
     post(text) { if (!port) return false; try { port.postMessage(text); return true; } catch (e) { port = null; return false; } },
     get connected() { return !!port; },
+    /** For the tests: the link's state, and the wake on its own. */
+    get link() { return { acks: link.acks, dead: link.dead, woke: link.woke }; },
+    wake,
   };
 
   // The channel to the Android app: when the app asks for it, Chrome hands this page its end with an empty message
@@ -219,6 +270,7 @@
     if (root.__appPort === p) root.__appPort = null;
     port = p;
     last = '';
+    got(); // a new channel: alive until a snapshot goes unanswered
     // this Android app has widgets: say so once
     if (!Store.S.meta.widgetsTip) {
       Store.setMeta({ widgetsTip: Date.now() }).catch(() => {});
@@ -241,7 +293,13 @@
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
     App.widgets.push();
-    if (port) { try { port.postMessage('ask'); } catch (e) { port = null; } }
+    if (port) {
+      try {
+        port.postMessage('ask');
+        // and whether the link still holds, before a tap needs it (an app that answers says "shaati:got")
+        if (link.acks) { port.postMessage('shaati:ping'); expectAck(); }
+      } catch (e) { port = null; }
+    }
   });
   setInterval(() => { if (document.visibilityState === 'visible') send(false); }, 10 * 60 * 1000);
 })(typeof window !== 'undefined' ? window : globalThis);

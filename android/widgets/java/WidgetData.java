@@ -143,6 +143,9 @@ final class WidgetData {
         p.edit().putString(TAPS, all.toString()).apply(); // (read in this process; a receiver's end waits for the disk)
         updateAll(c);
         WorkGeo.sync(c); // a start on a widget or the tile answers "start a shift?" too
+        // the open page saves it now; a process Android ended attaches to the page again, and sends it with the hello
+        WidgetLink.sendTaps(c);
+        WidgetLink.wake(c, false);
     }
 
     static void updateAll(Context c) {

@@ -145,9 +145,10 @@ function patchLauncher() {
     protected com.google.androidbrowserhelper.trusted.TwaLauncher createTwaLauncher() {
         try {
             if (getPackageManager().getApplicationInfo(CHROME, 0).enabled) {
-                mShaatiLauncher = new com.google.androidbrowserhelper.trusted.TwaLauncher(this, CHROME,
-                        com.google.androidbrowserhelper.trusted.SessionStore.makeSessionId(getTaskId()),
+                int session = com.google.androidbrowserhelper.trusted.SessionStore.makeSessionId(getTaskId());
+                mShaatiLauncher = new com.google.androidbrowserhelper.trusted.TwaLauncher(this, CHROME, session,
                         new com.google.androidbrowserhelper.trusted.SharedPreferencesTokenStore(this));
+                adoptForWidgets(CHROME, session);
                 warmUpForWidgets();
                 return mShaatiLauncher;
             }
@@ -155,6 +156,7 @@ function patchLauncher() {
             // not installed: fall back to the default browser
         }
         mShaatiLauncher = super.createTwaLauncher();
+        adoptForWidgets(null, 0);
         warmUpForWidgets();
         return mShaatiLauncher;
     }
@@ -168,134 +170,25 @@ function patchLauncher() {
         android.util.Log.i("ShaatiWidgets", "warm-up " + browser + ": " + bound);
     }
 
-    // Shaati: the home-screen widgets (WidgetData) get their numbers from the web app over a message channel.
-    // Once the page has loaded, the app asks Chrome for a channel to the site; when it is ready it says hello,
-    // and the page answers with a snapshot (JSON) now and whenever its numbers change. Everything else the
-    // browser helper's own callback does is passed on to it unchanged.
+    // Shaati: the home-screen widgets (WidgetData) get their numbers from the web app over a message channel
+    // (WidgetLink): once the page has loaded, the app asks Chrome for a channel to the site; when it is ready it says
+    // hello, and the page answers with a snapshot (JSON) now and whenever its numbers change. This launcher's session
+    // is the channel's, and its id is kept, so a later process (Android ends this one at will) attaches to the same
+    // session again. Everything else the browser helper's own callback does is passed on to it unchanged.
     private com.google.androidbrowserhelper.trusted.TwaLauncher mShaatiLauncher;
-    private boolean mChannelRequested;
-    private static final android.net.Uri SHAATI_ORIGIN = android.net.Uri.parse("https://leelor123.github.io");
+
+    private void adoptForWidgets(String browser, int session) {
+        final com.google.androidbrowserhelper.trusted.TwaLauncher tl = mShaatiLauncher;
+        WidgetLink.adopt(this, browser, session, () -> sessionOf(tl));
+    }
 
     @Override
     protected androidx.browser.customtabs.CustomTabsCallback getCustomTabsCallback() {
-        final androidx.browser.customtabs.CustomTabsCallback inner = super.getCustomTabsCallback();
-        return new androidx.browser.customtabs.CustomTabsCallback() {
-            @Override
-            public void onNavigationEvent(int navigationEvent, Bundle extras) {
-                if (inner != null) inner.onNavigationEvent(navigationEvent, extras);
-                // every page that finishes loading gets its own channel: Chrome ends a channel when the page changes
-                // (the first open moves to the chosen language's page right after loading), and the page can't ask
-                if (navigationEvent == NAVIGATION_FINISHED) { mChannelRequested = false; requestChannel(0); }
-            }
-
-            @Override
-            public void extraCallback(String callbackName, Bundle args) {
-                if (inner != null) inner.extraCallback(callbackName, args);
-            }
-
-            @Override
-            public Bundle extraCallbackWithResult(String callbackName, Bundle args) {
-                return inner != null ? inner.extraCallbackWithResult(callbackName, args) : null;
-            }
-
-            @Override
-            public void onRelationshipValidationResult(int relation, android.net.Uri origin, boolean result, Bundle extras) {
-                if (inner != null) inner.onRelationshipValidationResult(relation, origin, result, extras);
-            }
-
-            @Override
-            public void onMessageChannelReady(Bundle extras) {
-                if (inner != null) inner.onMessageChannelReady(extras);
-                androidx.browser.customtabs.CustomTabsSession s = widgetSession();
-                int sent = s == null ? -1 : s.postMessage("shaati:widgets", null);
-                android.util.Log.i("ShaatiWidgets", "channel ready; hello sent: " + sent);
-                // Google sign-in in Android's own account picker (SignInActivity): said right after the widgets' hello,
-                // so a page that hears another hello first knows it is in an app without it (src/app/native-signin.js)
-                if (s != null) s.postMessage("shaati:signin", null);
-                // What goes to the page later (sign-in, a notification's target, the workplace status) goes over the
-                // Chrome session itself, never through this activity: it finishes itself right after Chrome opens
-                // (seen on the phone, 30 Nov 2026: a guard on this activity's end turned every tap on a notification into
-                // a new start and a page that loads again). The session lives on with the page; a message the page
-                // no longer takes comes back refused, and then the caller does what it did before.
-                final com.google.androidbrowserhelper.trusted.TwaLauncher tl = mShaatiLauncher;
-                final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
-                SignInActivity.sink = (m) -> main.post(() -> {
-                    androidx.browser.customtabs.CustomTabsSession ss = sessionOf(tl);
-                    if (ss != null) ss.postMessage(m, null);
-                });
-                // a tap on a notification (or a widget) while the page is open: its target goes to the page here, and the
-                // page opens it without loading again (NoteOpen; src/app/widgets.js, App.openTarget). Not taken (the
-                // channel gone, the page loading again): NoteOpen opens the app at that address, as before
-                NoteOpen.sink = (url) -> {
-                    androidx.browser.customtabs.CustomTabsSession os = sessionOf(tl);
-                    return os != null && os.postMessage("shaati:open " + url, null) == androidx.browser.customtabs.CustomTabsService.RESULT_SUCCESS;
-                };
-                // this app shows the notifications itself, at their time, also while closed (NoteCenter): the page
-                // sends it the list of the coming days and the ones of now (src/app/phone-notes.js)
-                if (s != null) s.postMessage("shaati:notes", null);
-                // and the running shift as its own live notification (RunningNote, from 1.46): the page sends its words
-                // with the widgets' snapshot; an app before it never says this, and the page keeps the browser's one
-                if (s != null) s.postMessage("shaati:run", null);
-                // this app can ask for Google Play's In-App Review (PlayReview): the page asks right after a good moment
-                if (s != null) s.postMessage("shaati:review", null);
-${WORK_GEOFENCE ? `                // this app can suggest a shift at the workplace (WorkGeo): the page offers it in Settings
-                if (s != null) s.postMessage("shaati:geo", null);
-                // and its later answers: Google Play services may refuse the circle after the status went out (Location
-                // Accuracy off), and the page shows it as needing attention, not as on
-                WorkGeo.sink = (st) -> main.post(() -> {
-                    androidx.browser.customtabs.CustomTabsSession gs = sessionOf(tl);
-                    if (gs != null) gs.postMessage(st, null);
-                });
-` : ''}                sendTaps(s);
-            }
-
-            @Override
-            public void onPostMessage(String message, Bundle extras) {
-                if (inner != null) inner.onPostMessage(message, extras);
-                // back to the front, the page asks for the starts and ends tapped on a widget meanwhile
-                if ("ask".equals(message)) { sendTaps(widgetSession()); return; }
-                if (NoteCenter.isNotes(message)) { NoteCenter.receive(getApplicationContext(), message); return; }
-                // Google's review window (src/app/review.js), started on the main thread from this activity
-                if ("shaati:review".equals(message)) { runOnUiThread(() -> PlayReview.ask(LauncherActivity.this, widgetSession())); return; }
-                // Google sign-in: the page's ask, the one nonce SignInActivity may go on with
-                if (SignInActivity.isSignIn(message)) { SignInActivity.expect(message); return; }
-                // the suggestion at work: the page asks for its status or turns it off; the answer never holds the spot
-                if (WorkGeo.isGeo(message)) {
-                    String geo = WorkGeo.receive(getApplicationContext(), message);
-                    androidx.browser.customtabs.CustomTabsSession gs = widgetSession();
-                    if (geo != null && gs != null) gs.postMessage(geo, null);
-                    return;
-                }
-                android.util.Log.i("ShaatiWidgets", "numbers received (" + (message == null ? 0 : message.length()) + " chars)");
-                WidgetData.save(getApplicationContext(), message);
-            }
-        };
+        return WidgetLink.callback(getApplicationContext(), super.getCustomTabsCallback(), this);
     }
 
-    // the starts and ends tapped on a widget (WidgetData) go to the page, which saves them as shifts
-    private void sendTaps(androidx.browser.customtabs.CustomTabsSession s) {
-        String taps = WidgetData.tapsMessage(getApplicationContext());
-        if (s == null || taps == null) return;
-        android.util.Log.i("ShaatiWidgets", "taps sent: " + s.postMessage(taps, null));
-    }
-
-    // asks Chrome for the channel; Chrome may still be warming up, so a refusal is tried again a few times
-    private void requestChannel(final int attempt) {
-        if (mChannelRequested) return;
-        androidx.browser.customtabs.CustomTabsSession s = widgetSession();
-        if (s != null) mChannelRequested = s.requestPostMessageChannel(SHAATI_ORIGIN, SHAATI_ORIGIN, new Bundle());
-        android.util.Log.i("ShaatiWidgets", "channel request " + attempt + ": session " + (s != null) + ", accepted " + mChannelRequested);
-        if (!mChannelRequested && attempt < 4) {
-            new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> requestChannel(attempt + 1), 1500);
-        }
-    }
-
-    // the launcher's session (it keeps it private): found by its type, which survives code shrinking
-    private androidx.browser.customtabs.CustomTabsSession widgetSession() {
-        return sessionOf(mShaatiLauncher);
-    }
-
-    // the launcher's Chrome session; TwaLauncher.destroy() (this activity's end) unbinds the service but keeps it
+    // the launcher's Chrome session (it keeps it private): found by its type, which survives code shrinking;
+    // TwaLauncher.destroy() (this activity's end) unbinds the service but keeps it
     private static androidx.browser.customtabs.CustomTabsSession sessionOf(com.google.androidbrowserhelper.trusted.TwaLauncher launcher) {
         if (launcher == null) return null;
         for (java.lang.reflect.Field f : com.google.androidbrowserhelper.trusted.TwaLauncher.class.getDeclaredFields()) {
@@ -362,6 +255,13 @@ function patchWidgets() {
   }
   for (const f of fs.readdirSync(javaDir)) if (/Widget\w*\.java$/.test(f)) fs.rmSync(path.join(javaDir, f));
   for (const f of fs.readdirSync(path.join(SRC, 'java'))) fs.copyFileSync(path.join(SRC, 'java', f), path.join(javaDir, f));
+  // the build without the suggestion at work (SHAATI_GEOFENCE=0): the channel says no hello for it (WidgetLink.GEO)
+  if (!WORK_GEOFENCE) {
+    const wl = path.join(javaDir, 'WidgetLink.java');
+    const src = fs.readFileSync(wl, 'utf8');
+    if (!src.includes('static final boolean GEO = true;')) throw new Error('WidgetLink.java changed: GEO');
+    fs.writeFileSync(wl, src.replace('static final boolean GEO = true;', 'static final boolean GEO = false;'));
+  }
   for (const d of fs.readdirSync(path.join(SRC, 'res'))) {
     fs.mkdirSync(path.join(main, 'res', d), { recursive: true });
     for (const f of fs.readdirSync(path.join(SRC, 'res', d))) fs.copyFileSync(path.join(SRC, 'res', d, f), path.join(main, 'res', d, f));
@@ -414,6 +314,17 @@ function patchWidgets() {
                 <data android:scheme="shaati-signin" android:host="google" />
             </intent-filter>
         </activity>
+        <!-- the page's own wake when its numbers go unanswered right after a tap (WakeActivity, WidgetLink; src/app/widgets.js
+             opens it): it never shows (closed in onCreate), in the app's own task over the page, and nothing comes in
+             with it, so any page or app that opens it gets only a new channel for the app's own site -->
+        <activity android:name=".WakeActivity" android:exported="true" android:theme="@android:style/Theme.NoDisplay" android:noHistory="true" android:excludeFromRecents="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="shaati-link" android:host="wake" />
+            </intent-filter>
+        </activity>
         <!-- a tap on a notification, a widget or the tile (NoteOpen): to the open page over its channel, else the app opens
              at the address. See-through, never kept, not open to other apps. -->
         <activity android:name=".NoteOpen" android:exported="false" android:theme="@style/SignInTheme" android:noHistory="true"
@@ -461,7 +372,7 @@ ${geo}    </application>`);
   // and Sign in with Google's option and token
   g = g.replace(abh, (line, sp) => `${line}${['androidx.credentials:credentials:1.5.0', 'androidx.credentials:credentials-play-services-auth:1.5.0', 'com.google.android.libraries.identity.googleid:googleid:1.1.1'].map((d) => `${sp}implementation '${d}'\n`).join('')}`);
   fs.writeFileSync(gf, g);
-  fs.writeFileSync(path.join(TWA, 'app', 'shaati-rules.pro'), '# Shaati: the widgets bridge reads the launcher\'s session (LauncherActivity.widgetSession)\n-keepclassmembers class com.google.androidbrowserhelper.trusted.TwaLauncher { androidx.browser.customtabs.CustomTabsSession *; }\n'
+  fs.writeFileSync(path.join(TWA, 'app', 'shaati-rules.pro'), '# Shaati: the widgets bridge reads the launcher\'s session (LauncherActivity.sessionOf, WidgetLink)\n-keepclassmembers class com.google.androidbrowserhelper.trusted.TwaLauncher { androidx.browser.customtabs.CustomTabsSession *; }\n'
     // Google sign-in (SignInActivity): Credential Manager finds its Google Play services part by its name
     + '-if class androidx.credentials.CredentialManager\n-keep class androidx.credentials.playservices.** { *; }\n');
 }

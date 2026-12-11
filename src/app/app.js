@@ -568,9 +568,19 @@
   let tickId = 0;
   App.armTick = function () {
     const want = !!(S && S.activeShift) && document.visibilityState !== 'hidden';
-    if (want && !tickId) tickId = setInterval(App.tickTimer, 1000);
-    else if (!want && tickId) { clearInterval(tickId); tickId = 0; }
+    if (want && !tickId) nextTick();
+    else if (!want && tickId) { clearTimeout(tickId); tickId = 0; }
   };
+  // each tick lands just after the running clock's next whole second (the time worked, as the timer card shows it), so
+  // its seconds turn together with the widget's and the notification's: Android's clock turns on the whole seconds from
+  // its start, and an interval from whenever the app happened to start it ran up to a second behind (11 Dec 2026)
+  function nextTick() {
+    const a = S.activeShift, now = Date.now();
+    const brk = a ? (a.breaks || []).reduce((t, b) => t + ((b.to || now) - b.from), 0) : 0;
+    let into = a ? (now - a.start - brk) % 1000 : 0;
+    if (!(into >= 0)) into = (into % 1000 + 1000) % 1000 || 0; // (a start in the future, a broken record: still a second)
+    tickId = setTimeout(() => { tickId = 0; App.tickTimer(); }, 1000 - into + 15);
+  }
   App.armTick();
   document.addEventListener('visibilitychange', () => App.armTick());
 

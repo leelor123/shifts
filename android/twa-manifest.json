@@ -21,8 +21,8 @@
     "path": "C:\\Users\\User\\ShiftPay-Android\\keys\\shiftpay-upload.jks",
     "alias": "shiftpay"
   },
-  "appVersionName": "1.48.1",
-  "appVersionCode": 14801,
+  "appVersionName": "1.49.4",
+  "appVersionCode": 14904,
   "shortcuts": [
     {
       "name": "התחל משמרת",
@@ -91,5 +91,5 @@
   "fileHandlers": [],
   "launchHandlerClientMode": "",
   "displayOverride": [],
-  "appVersion": "1.48.1"
+  "appVersion": "1.49.4"
 }

@@ -287,14 +287,14 @@ T.test('the widgets\' channel hands the hello, the other hellos and the answers 
 });
 
 T.section('the Android app\'s side');
-T.test('LauncherActivity: the hello right after the widgets\' one, the ask taken before anything else reads it, the answers to the page', () => {
-  const a = read('tools/android.js');
+T.test('the channel (WidgetLink): the hello right after the widgets\' one, the ask taken before anything else reads it, the answers to the page', () => {
+  const a = read('android/widgets/java/WidgetLink.java');
   const ready = a.slice(a.indexOf('public void onMessageChannelReady'), a.indexOf('public void onPostMessage'));
   const hw = ready.indexOf('postMessage("shaati:widgets"'), hs = ready.indexOf('postMessage("shaati:signin"');
   T.ok(hw > 0 && hs > hw, 'the sign-in hello after the widgets\' hello');
-  for (const other of ['shaati:notes', 'shaati:review', 'shaati:geo']) T.ok(ready.indexOf('"' + other + '"') > hs, 'before ' + other);
-  T.ok(/SignInActivity\.sink = \(m\) -> main\.post\(\(\) -> \{\s*androidx\.browser\.customtabs\.CustomTabsSession ss = sessionOf\(tl\);\s*if \(ss != null\) ss\.postMessage\(m, null\)/.test(ready), 'answers go to the page');
-  const post = a.slice(a.indexOf('public void onPostMessage'), a.indexOf('// the starts and ends tapped on a widget'));
+  for (const other of ['shaati:ack', 'shaati:notes', 'shaati:review', 'shaati:geo']) T.ok(ready.indexOf('"' + other + '"') > hs, 'before ' + other);
+  T.ok(/SignInActivity\.sink = \(m\) -> MAIN\.post\(\(\) -> post\(m\)\);/.test(ready), 'answers go to the page');
+  const post = a.slice(a.indexOf('public void onPostMessage'));
   const take = post.indexOf('if (SignInActivity.isSignIn(message)) { SignInActivity.expect(message); return; }');
   T.ok(take > 0 && take < post.indexOf('WidgetData.save'), 'the ask never reaches the widgets\' numbers');
 });

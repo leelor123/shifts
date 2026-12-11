@@ -40,9 +40,10 @@ T.test('the page keeps the port from old and new Chrome alike, and only from thi
 });
 
 T.test('the app asks for the channel again on every page load (the first open changes page)', () => {
-  const a = read('tools/android.js');
-  T.ok(/if \(navigationEvent == NAVIGATION_FINISHED\) \{ mChannelRequested = false; requestChannel\(0\); \}/.test(a),
-    'LauncherActivity: a new channel request for each finished page');
+  const a = read('android/widgets/java/WidgetLink.java');
+  T.ok(/if \(navigationEvent == NAVIGATION_FINISHED\) MAIN\.post\(\(\) -> \{ sChannelUp = false; sRequested = false; request\(0\); \}\);/.test(a),
+    'WidgetLink: a new channel request for each finished page');
+  T.ok(read('tools/android.js').includes('return WidgetLink.callback(getApplicationContext(), super.getCustomTabsCallback(), this);'), 'the launcher\'s session uses it');
 });
 
 T.test('the page never offers a translation: its language is set, and Chrome is told not to translate', () => {
@@ -81,7 +82,7 @@ T.test('the workplace is "saved" and "on" only after Google Play services accept
   T.ok(/if \(resultCode == RESULT_OK\) retry\(\);\s*else refused\(\);/.test(a), 'then one more try');
   const refused = a.slice(a.indexOf('private void refused()'), a.indexOf('private void notesStep()'));
   T.ok(/WorkGeo\.off\(/.test(refused) && /w_geo_no_fence/.test(refused), 'refused again: the feature is off and the line says why');
-  T.ok(/WorkGeo\.sink = /.test(read('tools/android.js')), 'a later answer reaches the open page');
+  T.ok(/WorkGeo\.sink = /.test(read('android/widgets/java/WidgetLink.java')), 'a later answer reaches the open page');
   const page = read('src/app/arrive.js');
   T.ok(/status && status\.attn\) return '/.test(page) && /const attn = status && status\.attn;/.test(page), 'the page shows it as needing attention, with Save again');
 });

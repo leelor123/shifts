@@ -127,7 +127,8 @@ T.test('wired: home queue, payslip moments, the widgets channel, the Android bui
   T.ok(/startsWith\('shaati:review'\)\) \{ if \(App\.reviewNative\)/.test(read('src/app/widgets.js')), 'widgets channel');
   const an = read('tools/android.js');
   T.ok(an.includes("implementation 'com.google.android.play:review:"), 'gradle dependency');
-  T.ok(an.includes('s.postMessage("shaati:review", null)') && an.includes('PlayReview.ask('), 'launcher hello and ask');
+  const wl = read('android/widgets/java/WidgetLink.java');
+  T.ok(wl.includes('s.postMessage("shaati:review", null)') && wl.includes('PlayReview.ask(activity, session())'), 'the channel\'s hello and ask');
   T.ok(fs.existsSync(path.join(ROOT, 'android/widgets/java/PlayReview.java')), 'PlayReview.java');
 });
 

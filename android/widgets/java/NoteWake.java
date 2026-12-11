@@ -16,6 +16,8 @@ public class NoteWake extends BroadcastReceiver {
         String a = i == null ? null : i.getAction();
         if (a == null) return;
         final Context app = c.getApplicationContext();
+        // a process Android ended, started again by its own alarm: back to the page's channel (WidgetLink)
+        WidgetLink.wake(app, false);
         // the running shift's bar moves on (RunningNote): its own alarm, while a shift runs (Android 16 and later)
         if (RunningNote.TICK.equals(a)) { RunningNote.sync(app); return; }
         if (!NoteCenter.ACTION.equals(a)) return;

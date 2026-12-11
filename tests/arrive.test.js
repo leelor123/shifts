@@ -200,7 +200,9 @@ T.test('the Android build: the permissions, the screen and the receiver go in to
   T.ok(/if \(WORK_GEOFENCE\) \{\s*m = m\.replace\('<application', `<uses-permission android:name="android\.permission\.ACCESS_COARSE_LOCATION" \/>\s*<uses-permission android:name="android\.permission\.ACCESS_FINE_LOCATION" \/>\s*<uses-permission android:name="android\.permission\.ACCESS_BACKGROUND_LOCATION" \/>/.test(t), 'permissions behind the switch');
   T.ok(/const geo = !WORK_GEOFENCE \? '' :/.test(t) && t.includes('android:scheme="shaati-geo" android:host="save"'), 'the screen behind the switch, its link as the page builds it');
   T.ok(t.includes('<receiver android:name=".WorkGeoReceiver" android:exported="false" />'), 'the receiver is not exported');
-  T.ok(/\$\{WORK_GEOFENCE \? `[^`]*postMessage\("shaati:geo", null\)/.test(t), 'the hello behind the switch');
+  const wl = read('android/widgets/java/WidgetLink.java');
+  T.ok(/if \(GEO\) \{\s*\/\/[^\n]*\n\s*s\.postMessage\("shaati:geo", null\);/.test(wl) && wl.includes('static final boolean GEO = true;'), 'the hello behind the switch (WidgetLink.GEO)');
+  T.ok(/if \(!WORK_GEOFENCE\) \{[\s\S]{0,500}'static final boolean GEO = true;', 'static final boolean GEO = false;'/.test(t), 'the build without it sets the switch off');
   T.ok(t.includes("play-services-location:"), 'the location library');
   for (const f of ['android.hardware.location', 'android.hardware.location.gps', 'android.hardware.location.network']) {
     T.ok(t.includes(`<uses-feature android:name="${f}" android:required="false" />`), `${f} is optional, so Play keeps devices without it`);

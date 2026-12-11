@@ -41,7 +41,7 @@ T.test('App.webNote refuses inside the Android app, first thing', () => {
   // the one let through: the running shift of an Android app before 1.46 (it has no RunningNote), only from run-note.js
   const users = files('src').filter((f) => /oldApp: true/.test(code(read(f))));
   T.eq(users.join(' '), 'src/app/run-note.js');
-  T.ok(code(read('src/app/widgets.js')).includes("if (data === 'shaati:run') { App.nativeRun = true;") && read('tools/android.js').includes('s.postMessage("shaati:run", null);'), 'the phone says it can');
+  T.ok(code(read('src/app/widgets.js')).includes("if (data === 'shaati:run') { App.nativeRun = true;") && read('android/widgets/java/WidgetLink.java').includes('s.postMessage("shaati:run", null);'), 'the phone says it can');
 });
 T.test('push(): inside the Android app before its channel is up, the notification waits for it', () => {
   const c = code(read('src/app/app.js'));
@@ -60,7 +60,10 @@ T.test('the running shift inside the Android app is the phone\'s own live notifi
   T.ok(/if \(App\.nativeRun\) \{[\s\S]{0,1200}?nativeRun = \{[\s\S]{0,400}?total:/.test(rn), 'the words go to the phone, with the bar\'s length');
   T.ok(code(read('src/app/widgets.js')).includes('run: active && App.runNote && App.runNote.native ? App.runNote.native() : null'), 'with the snapshot');
   const j = read('android/widgets/java/RunningNote.java');
-  for (const s of ['n.extras.putBoolean(PROMOTED, true);', '"android.requestPromotedOngoing"', '.setOngoing(true)', '.setUsesChronometer(!onBreak)', '.setWhen(start)', 'ShaatiWidget.tap(c, "stop", 7401)', 'new Notification.ProgressStyle()', 'setProgressTrackerIcon', 'nm.cancel(TAG, 1);']) T.ok(j.includes(s), s);
+  for (const s of ['n.extras.putBoolean(PROMOTED, true);', '"android.requestPromotedOngoing"', '.setOngoing(true)', '.setUsesChronometer(!onBreak)', '.setWhen(when)', 'ShaatiWidget.tap(c, "stop", 7401)', 'new Notification.ProgressStyle()', 'setProgressTrackerIcon', 'nm.cancel(TAG, 1);']) T.ok(j.includes(s), s);
+  // the time worked, as the widget and the app count it: breaks taken are left out, a break stands still (11 Dec 2026)
+  T.ok(/long worked = Math\.max\(0, \(breakAt > 0 \? breakAt : now\) - start - breaks\);/.test(j) && /long when = onBreak \? start : start \+ breaks;/.test(j), 'the live time leaves the breaks out');
+  T.ok(/done = \(int\) Math\.min\(max, worked \/ MIN\)/.test(j), 'and so does the bar');
   T.ok(read('android/widgets/java/WidgetData.java').includes('RunningNote.sync(c);'), 'follows every snapshot and tap');
   T.ok(read('android/widgets/java/NoteWake.java').includes('if (RunningNote.TICK.equals(a)) { RunningNote.sync(app); return; }'), 'the bar moves on with the app closed (its own alarm, NoteWake)');
   T.ok(j.includes('tick(c, Build.VERSION.SDK_INT >= 36);'), 'the 5-minute alarm only on Android 16+, where the bar needs it (the chronometer counts below)');
