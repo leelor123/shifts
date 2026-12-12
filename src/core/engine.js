@@ -905,6 +905,19 @@
   /** The net with the learned correction of the person's deductions, when the model has one (core/netlearn.js). */
   const learned = (n, model) => (model.ctx.netAdj && root.NetLearn ? root.NetLearn.apply(n, model.ctx.netAdj) : n);
 
+  /** Learns the correction from the salaries that arrived (meta.salaryAns), each against its month as this model
+   *  calculates it, and puts it on the model: { adj, n } or null. empId: the employer the answers are about. */
+  function learnNet(model, answers, resetKey, empId) {
+    const L = root.NetLearn ? root.NetLearn.learn(answers, resetKey, (pk) => {
+      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(pk)) return null;
+      const s = periodSummary(model, pk, empId);
+      return { gross: s.gross, raw: s.net.rawNet != null ? s.net.rawNet : s.net.net };
+    }) : null;
+    model.ctx.netAdj = model.data.netAdj = L ? L.adj : 0;
+    model.netLearned = L;
+    return L;
+  }
+
   /** Totals + net estimate for a pay period. */
   function periodSummary(model, pk, empId) {
     const emp = model.ctx.employer(empId);
@@ -1291,7 +1304,7 @@
     LAW_YEARS, LAW_DUE, LAW_KEYS, lawYear, travelCap, LAW_BREAK, validShift, validEntry, otByLaw, otLawToTurnOn, lawDayHours, otDayHours, otWeekHours, WEEK_REG_H, WEEK_REG_H_MINOR, legalMinWage, minWageFor, youthRules, pensionMinAge, MIN_WAGE, BL_YEARS, RECUP_YEARS, recupYearOf, RECUP_CUT, recupCut, TAX_YEARS, taxLaw, blLimits, recuperationRate,
     makeCtx, roleRate, roundMinutes, monthsBetween, buildSegments, hasOverrides, computeShift, computeAll, shiftContext, creditPointsForGender,
     periodByKey, periodOf, dayValue, computeEntries, travelByDay, incomeTaxRaw, netEstimate, pensionActive,
-    buildModel, totals, periodSummary, rangeSummary, pensionBaseOf, leaveBalances, holidayPay, vacationEntitlement, recuperationDays, ageAt, isMinor, youthCreditPoint, pointsFromSlip,
+    buildModel, learnNet, totals, periodSummary, rangeSummary, pensionBaseOf, leaveBalances, holidayPay, vacationEntitlement, recuperationDays, ageAt, isMinor, youthCreditPoint, pointsFromSlip,
     dataIssues, ADJ_LABELS,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

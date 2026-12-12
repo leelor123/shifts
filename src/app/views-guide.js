@@ -168,7 +168,8 @@
 
   /* ---------------- what's new (once per big update, for people who already used the app) ---------------- */
   const WHATS_NEW = {
-    id: '1.49.4',
+    id: '1.49.5',
+    // 1.49.5 (the estimated net is never above the gross) opens no sheet.
     // 1.49.4 (a shift started or ended in the Android app reaches the widget and the notification again; no sparkle
     // signs; the games in the app's own colours) opens no sheet.
     // 1.49.3 (the Android testers' request for feedback comes as the app opens, not as a card on home) opens no sheet:
@@ -242,6 +243,7 @@
   /* ---------------- every update (settings › about › all the updates) ---------------- */
   // newest first: [version, the day it went out, what changed — said to the user, not to a developer]
   const CHANGELOG = [
+    ['1.49.5', '2026-12-12', 'הנטו המשוער כבר לא עובר את הברוטו. זה קרה אחרי שנכנסו משכורות גבוהות מהחישוב: שעתי העלתה את הנטו גם כשלא ירדו ממנו מיסים. היעד, הצפי לסוף החודש והווידג׳ט הציגו את אותו מספר, ותוקנו יחד איתו.'],
     ['1.49.4', '2026-12-11', 'באפליקציה לאנדרואיד, משמרת שמתחילים או מסיימים בתוך האפליקציה מגיעה לווידג׳ט ולהתראה במסך הנעילה, גם אחרי שהטלפון סגר את האפליקציה ברקע. השעון בהתראה סופר רק זמן עבודה, בלי ההפסקות. מראה: בכותרות ובהודעות כבר אין סימן ניצוץ. ברשימת המשחקים כל כרטיס בצבע של הסמל שלו, ב"נכון או לא?" המסגרת בצבע אחד, וב"זוגות" לכל הקלפים אותו גב בצבע של האפליקציה, עם ₪.'],
     ['1.49.3', '2026-12-09', 'לבודקים באפליקציה מ-⁠Google Play: הבקשה לכתוב משוב מופיעה כשפותחים את האפליקציה, במקום כרטיס במסך הבית.'],
     ['1.49.2', '2026-12-09', 'קישוטי חגים: הציור של החג במסך הבית מתחיל לזוז רק אחרי שמסך הפתיחה נעלם, ואפשר לראות את כל התנועה מההתחלה.'],
